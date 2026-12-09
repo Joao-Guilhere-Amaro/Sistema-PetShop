@@ -280,11 +280,19 @@ JWT_SECRET="sua_chave_secreta"
 
 ### 3. Configurar o Prisma
 
-```bash
-npx prisma generate
+O projeto usa Prisma 8 em modo *contract-first* (`prisma/contract/*.prisma`),
+não o fluxo clássico de `schema.prisma`. Os artefatos (`contract.json` e
+`contract.d.ts`) são gerados a partir do contrato e versionados.
 
-npx prisma migrate dev
+```bash
+npx prisma contract emit   # regenera contract.json + contract.d.ts
+npx prisma db migrate      # aplica as migrações planejadas
+npx prisma db verify       # confere o banco contra o contrato
 ```
+
+As migrações ficam em `migrations/app/` e os snapshots do contrato em
+`migrations/snapshots/`. Detalhes das decisões de modelagem em
+[`docs/modelo-de-dados.md`](docs/modelo-de-dados.md).
 
 ### 4. Iniciar o backend
 
