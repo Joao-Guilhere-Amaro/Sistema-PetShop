@@ -1,0 +1,44 @@
+// use prisma-8
+//
+// PetManager — contrato base.
+//
+// Este arquivo concentra apenas construções reutilizáveis pelos demais
+// arquivos de domínio: o mixin de auditoria temporal e os enums comuns.
+// Ele não declara nenhum modelo de negócio.
+
+/// Colunas de auditoria temporal presentes em praticamente todas as tabelas.
+/// `createdAt` recebe default no banco; `updatedAt` é preenchido pelo ORM.
+model mixin Timestamps {
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+}
+
+/// Perfil de acesso do usuário do sistema.
+/// `@@type` define o codec de armazenamento (texto) e o Prisma gera o CHECK
+/// de pertinência aos membros do enum.
+enum PapelUsuario {
+  @@type("pg/text@1")
+  ADMIN = "ADMIN"
+  GERENTE = "GERENTE"
+  ATENDENTE = "ATENDENTE"
+  TOSADOR = "TOSADOR"
+  VETERINARIO = "VETERINARIO"
+}
+
+/// Espécie do animal atendido.
+enum Especie {
+  @@type("pg/text@1")
+  CACHORRO = "CACHORRO"
+  GATO = "GATO"
+  AVE = "AVE"
+  ROEDOR = "ROEDOR"
+  REPTIL = "REPTIL"
+  OUTRO = "OUTRO"
+}
+
+/// Sexo do animal.
+enum SexoAnimal {
+  @@type("pg/text@1")
+  MACHO = "MACHO"
+  FEMEA = "FEMEA"
+}
