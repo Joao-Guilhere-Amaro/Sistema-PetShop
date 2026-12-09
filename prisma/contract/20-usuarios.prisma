@@ -1,0 +1,57 @@
+// use prisma-8
+//
+// PetManager — usuários do sistema e vínculo de funcionário.
+//
+// O contrato original declarava `User` (login) e `Post` (conteúdo
+// demonstrativo). `Post` foi removido nesta etapa por não pertencer a nenhum
+// domínio do petshop, e a referência `User.posts` saiu junto. `User` mantém
+// os campos, tipos e unicidade originais; os campos novos são todos
+// opcionais ou têm default, de modo que nenhuma linha existente precise ser
+// reescrita.
+
+/// Usuário que acessa o sistema (credenciais e permissão).
+model User {
+  id          Int          @id @default(autoincrement())
+  email       String       @unique
+  username    String?
+  name        String?
+  /// Hash da senha (bcrypt/argon2). Nulo apenas enquanto o convite não for
+  /// aceito; a aplicação deve exigir preenchimento antes do primeiro login.
+  senhaHash   String?
+  papel       PapelUsuario @default(ATENDENTE)
+  ativo       Boolean      @default(true)
+  ultimoLogin DateTime?
+  funcionario Funcionario?
+  +Timestamps
+
+  @@index([papel])
+  @@index([ativo])
+}
+
+/// Dados trabalhistas do usuário que também é funcionário do petshop.
+///
+/// O vínculo com `User` é opcional e único: existe funcionário que não
+/// acessa o sistema (ex.: banhista sem login) e existe usuário que não é
+/// funcionário (ex.: administrador do estabelecimento). Quando o usuário é
+/// excluído, o cadastro funcional é preservado e o vínculo é anulado
+/// (`SetNull`), porque históricos de agendamento e venda apontam para ele.
+model Funcionario {
+  id           Int                             @id @default(autoincrement())
+  nome         String
+  cpf          String?                         @unique
+  cargo        String?
+  telefone     String?
+  /// Percentual de comissão sobre os serviços executados (0 a 100).
+  comissao     Decimal(precision: 5, scale: 2) @default(0)
+  admissao     Date?
+  desligamento Date?
+  ativo        Boolean                         @default(true)
+  userId       Int?                            @unique
+  user         User?                           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  +Timestamps
+
+  @@index([ativo])
+  @@index([nome])
+  @@check(expression: sql`comissao >= 0 AND comissao <= 100`, name: "funcionario_comissao_valida")
+  @@check(expression: sql`desligamento IS NULL OR admissao IS NULL OR desligamento >= admissao`, name: "funcionario_periodo_valido")
+}

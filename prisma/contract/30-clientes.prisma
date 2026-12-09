@@ -1,0 +1,94 @@
+// use prisma-8
+//
+// PetManager — clientes (tutores) e animais.
+//
+// Um cliente possui vários animais; um animal pertence a exatamente um
+// cliente. A exclusão de cliente é restrita enquanto houver animais, para
+// que o histórico do animal não fique órfão: a aplicação deve inativar
+// (soft delete via `deletedAt`/`ativo`) em vez de apagar.
+
+/// Tutor do animal (pessoa física ou jurídica).
+///
+/// `cpfCnpj` é opcional porque o cadastro rápido no balcão não pode ser
+/// bloqueado; quando preenchido, é único entre os clientes **não excluídos**
+/// — por isso a unicidade é um índice parcial e não `@unique`. Índices
+/// parciais exigem nome explícito no contrato.
+///
+/// O predicado é SQL cru e `deletedAt` é um identificador com maiúsculas:
+/// sem as aspas duplas o Postgres o dobra para `deletedat` e a migração falha
+/// com "column deletedat does not exist".
+model Cliente {
+  id          Int                                  @id @default(autoincrement())
+  nome        String
+  cpfCnpj     String?
+  email       String?
+  telefone    String
+  /// Indica que o telefone aceita WhatsApp.
+  whatsapp    Boolean                              @default(false)
+  logradouro  String?
+  numero      String?
+  complemento String?
+  bairro      String?
+  cidade      String?
+  uf          String(storage: char, length: 2)?
+  cep         String(storage: varchar, length: 9)?
+  observacoes String?
+  ativo       Boolean                              @default(true)
+  deletedAt   DateTime?
+  animais     Animal[]
+  +Timestamps
+
+  @@index([nome])
+  @@index([telefone])
+  @@index([email])
+  @@index([cpfCnpj], unique: true, where: sql`"deletedAt" IS NULL`, name: "uq_cliente_cpfcnpj_ativo")
+}
+
+/// Animal atendido pelo petshop, sempre vinculado a um tutor.
+///
+/// `pesoKg` usa `Decimal` (nunca ponto flutuante) porque entra em cálculos
+/// de dose de medicamento e de preço por porte. `nascimento` é data de
+/// calendário, sem hora. O índice em `clienteId` é criado pela relação, e
+/// por isso não é repetido em `@@index`.
+model Animal {
+  id          Int                              @id @default(autoincrement())
+  nome        String
+  especie     Especie
+  raca        String?
+  sexo        SexoAnimal?
+  nascimento  Date?
+  pesoKg      Decimal(precision: 6, scale: 3)?
+  castrado    Boolean                          @default(false)
+  pelagem     String?
+  observacoes String?
+  /// Alerta operacional exibido no ato do agendamento (ex.: "agressivo").
+  alerta      String?
+  clienteId   Int
+  cliente     Cliente                          @relation(fields: [clienteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  anexos      AnexoAnimal[]
+  ativo       Boolean                          @default(true)
+  deletedAt   DateTime?
+  +Timestamps
+
+  @@index([nome])
+  @@index([especie])
+}
+
+/// Arquivo (foto, laudo, carteira de vacinação) anexado ao animal.
+///
+/// O binário não fica no banco: `chave` aponta para o objeto no storage e é
+/// única. `mimeType` e `tamanhoBytes` permitem validar o download sem
+/// consultar o storage. A exclusão do animal remove os anexos em cascata.
+/// O índice de `animalId` é criado pela própria relação, por isso não é
+/// declarado em `@@index`.
+model AnexoAnimal {
+  id           Int                                   @id @default(autoincrement())
+  animalId     Int
+  animal       Animal                                @relation(fields: [animalId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  nome         String
+  chave        String                                @unique
+  mimeType     String(storage: varchar, length: 100)
+  tamanhoBytes Int
+  descricao    String?
+  +Timestamps
+}
