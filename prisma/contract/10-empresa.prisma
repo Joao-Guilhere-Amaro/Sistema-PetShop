@@ -1,0 +1,37 @@
+// use prisma-8
+//
+// PetManager — empresa e configuração da instalação.
+//
+// Cada instalação do PetManager possui o seu próprio banco de dados
+// (README, "Independência de instalação por estabelecimento"). Por isso não
+// existe noção de multiempresa dentro do mesmo banco e a tabela `Empresa`
+// guarda exatamente uma linha: a identificação do estabelecimento dono da
+// instalação. Nenhuma outra tabela recebe uma coluna `empresaId`, o que
+// evita uma chave estrangeira redundante em todas as tabelas do sistema.
+
+/// Dados cadastrais do estabelecimento dono desta instalação.
+///
+/// A cardinalidade "uma empresa por banco" é garantida no banco por
+/// `@@check(id = 1)` combinado com `@default(1)`: a primeira inserção (sem
+/// informar `id`) grava a linha 1 e qualquer segunda inserção é recusada
+/// pelo CHECK. A aplicação deve tratar a ausência da linha como instalação
+/// ainda não configurada.
+model Empresa {
+  id                Int                                  @id @default(1)
+  razaoSocial       String
+  nomeFantasia      String?
+  cnpj              String                               @unique
+  inscricaoEstadual String?
+  email             String?
+  telefone          String?
+  logradouro        String?
+  numero            String?
+  complemento       String?
+  bairro            String?
+  cidade            String?
+  uf                String(storage: char, length: 2)?
+  cep               String(storage: varchar, length: 9)?
+  +Timestamps
+
+  @@check(expression: sql`id = 1`, name: "empresa_instalacao_unica")
+}
