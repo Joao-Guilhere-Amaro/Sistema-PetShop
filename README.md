@@ -208,6 +208,16 @@ petmanager/
 
 O PostgreSQL será responsável pelo armazenamento das informações.
 
+### Banco local com Docker
+
+Com Docker Compose instalado, inicie o banco na raiz do projeto:
+
+```bash
+docker compose up -d
+```
+
+O serviço fica disponível em `localhost:5432`. A URL padrão já está no `.env.example`; se ainda não houver um `.env`, copie esse arquivo para `.env`. Para parar o banco, execute `docker compose down`. Os dados ficam em um volume nomeado e são preservados.
+
 Principais entidades previstas:
 
 - Empresas
