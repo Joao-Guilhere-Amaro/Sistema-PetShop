@@ -102,7 +102,7 @@ export class HorarioFuncionamento implements HorarioFuncionamentoProps {
   }
 
   private validarFormatoHorario(horario: string): void {
-    const regexHora = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    const regexHora = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/;
     if (!regexHora.test(horario)) {
       throw new Error(
         `Horário inválido: "${horario}". O formato esperado é HH:mm (ex: 08:30).`,
