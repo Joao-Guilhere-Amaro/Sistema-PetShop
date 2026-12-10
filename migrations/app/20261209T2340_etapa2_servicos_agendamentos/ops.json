@@ -1,0 +1,889 @@
+[
+  {
+    "id": "table.Agendamento",
+    "label": "Create table \"Agendamento\"",
+    "summary": "Creates table \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Agendamento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Agendamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Agendamento\"",
+        "sql": "CREATE TABLE \"public\".\"Agendamento\" (\n  \"animalId\" int4 NOT NULL,\n  \"canceladoEm\" timestamptz(3),\n  \"clienteId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fim\" timestamptz(3) NOT NULL,\n  \"funcionarioId\" int4,\n  \"id\" SERIAL NOT NULL,\n  \"inicio\" timestamptz(3) NOT NULL,\n  \"motivoCancelamento\" text,\n  \"observacoes\" text,\n  \"status\" text DEFAULT 'AGENDADO' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Agendamento_status_check_a30d1b82\" CHECK (\"status\" IN ('AGENDADO', 'CONFIRMADO', 'EM_ANDAMENTO', 'CONCLUIDO', 'CANCELADO', 'NAO_COMPARECEU')),\n  CONSTRAINT \"agendamento_intervalo_valido_257763ec\" CHECK (fim > inicio)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Agendamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Agendamento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.AgendamentoServico",
+    "label": "Create table \"AgendamentoServico\"",
+    "summary": "Creates table \"AgendamentoServico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AgendamentoServico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AgendamentoServico\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AgendamentoServico\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AgendamentoServico\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AgendamentoServico\"",
+        "sql": "CREATE TABLE \"public\".\"AgendamentoServico\" (\n  \"agendamentoId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"duracaoMinutos\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"precoAplicado\" numeric(10,2) NOT NULL,\n  \"servicoId\" int4 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"agendamento_servico_duracao_positiva_c8bfcb08\" CHECK (\"duracaoMinutos\" > 0),\n  CONSTRAINT \"agendamento_servico_preco_nao_negativo_093c9cfb\" CHECK (\"precoAplicado\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AgendamentoServico\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AgendamentoServico\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AgendamentoServico\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Servico",
+    "label": "Create table \"Servico\"",
+    "summary": "Creates table \"Servico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Servico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Servico\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Servico\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Servico\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Servico\"",
+        "sql": "CREATE TABLE \"public\".\"Servico\" (\n  \"ativo\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"descricao\" text,\n  \"duracaoMinutos\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"preco\" numeric(10,2) DEFAULT '0.00'::numeric(10,2) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"servico_duracao_positiva_c8bfcb08\" CHECK (\"duracaoMinutos\" > 0),\n  CONSTRAINT \"servico_preco_nao_negativo_e54711fe\" CHECK (preco >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Servico\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Servico\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Servico\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.AgendamentoServico.AgendamentoServico_agendamentoId_servicoId_key",
+    "label": "Add unique constraint on \"AgendamentoServico\" (agendamentoId, servicoId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AgendamentoServico_agendamentoId_servicoId_key",
+        "table": "AgendamentoServico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AgendamentoServico_agendamentoId_servicoId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AgendamentoServico_agendamentoId_servicoId_key",
+          "public",
+          "\"public\".\"AgendamentoServico\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AgendamentoServico_agendamentoId_servicoId_key\" on \"AgendamentoServico\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AgendamentoServico_agendamentoId_servicoId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AgendamentoServico\" ADD CONSTRAINT \"AgendamentoServico_agendamentoId_servicoId_key\" UNIQUE (\"agendamentoId\", \"servicoId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"AgendamentoServico_agendamentoId_servicoId_key\" exists on (agendamentoId, servicoId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "AgendamentoServico_agendamentoId_servicoId_key",
+          "public",
+          "\"public\".\"AgendamentoServico\"",
+          "u",
+          "[\"agendamentoId\",\"servicoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Servico.Servico_nome_key",
+    "label": "Add unique constraint on \"Servico\" (nome)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Servico_nome_key",
+        "table": "Servico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Servico_nome_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Servico_nome_key",
+          "public",
+          "\"public\".\"Servico\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Servico_nome_key\" on \"Servico\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Servico_nome_key\"",
+        "sql": "ALTER TABLE \"public\".\"Servico\" ADD CONSTRAINT \"Servico_nome_key\" UNIQUE (\"nome\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Servico_nome_key\" exists on (nome)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Servico_nome_key",
+          "public",
+          "\"public\".\"Servico\"",
+          "u",
+          "[\"nome\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Agendamento.Agendamento_animalId_idx_ffe1386b",
+    "label": "Create index \"Agendamento_animalId_idx_ffe1386b\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Agendamento_animalId_idx_ffe1386b",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Agendamento_animalId_idx_ffe1386b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_animalId_idx_ffe1386b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Agendamento_animalId_idx_ffe1386b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Agendamento_animalId_idx_ffe1386b\"",
+        "sql": "CREATE INDEX \"Agendamento_animalId_idx_ffe1386b\" ON \"public\".\"Agendamento\" (\"animalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Agendamento_animalId_idx_ffe1386b\" exists on \"Agendamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_animalId_idx_ffe1386b\"",
+          "i",
+          "I",
+          "\"public\".\"Agendamento\"",
+          "btree",
+          "[\"animalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Agendamento.Agendamento_clienteId_idx_7ae16308",
+    "label": "Create index \"Agendamento_clienteId_idx_7ae16308\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Agendamento_clienteId_idx_7ae16308",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Agendamento_clienteId_idx_7ae16308\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_clienteId_idx_7ae16308\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Agendamento_clienteId_idx_7ae16308\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Agendamento_clienteId_idx_7ae16308\"",
+        "sql": "CREATE INDEX \"Agendamento_clienteId_idx_7ae16308\" ON \"public\".\"Agendamento\" (\"clienteId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Agendamento_clienteId_idx_7ae16308\" exists on \"Agendamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_clienteId_idx_7ae16308\"",
+          "i",
+          "I",
+          "\"public\".\"Agendamento\"",
+          "btree",
+          "[\"clienteId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Agendamento.Agendamento_funcionarioId_idx_c2f05cc3",
+    "label": "Create index \"Agendamento_funcionarioId_idx_c2f05cc3\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Agendamento_funcionarioId_idx_c2f05cc3",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Agendamento_funcionarioId_idx_c2f05cc3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_funcionarioId_idx_c2f05cc3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Agendamento_funcionarioId_idx_c2f05cc3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Agendamento_funcionarioId_idx_c2f05cc3\"",
+        "sql": "CREATE INDEX \"Agendamento_funcionarioId_idx_c2f05cc3\" ON \"public\".\"Agendamento\" (\"funcionarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Agendamento_funcionarioId_idx_c2f05cc3\" exists on \"Agendamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_funcionarioId_idx_c2f05cc3\"",
+          "i",
+          "I",
+          "\"public\".\"Agendamento\"",
+          "btree",
+          "[\"funcionarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Agendamento.Agendamento_inicio_idx_01dc9c11",
+    "label": "Create index \"Agendamento_inicio_idx_01dc9c11\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Agendamento_inicio_idx_01dc9c11",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Agendamento_inicio_idx_01dc9c11\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_inicio_idx_01dc9c11\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Agendamento_inicio_idx_01dc9c11\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Agendamento_inicio_idx_01dc9c11\"",
+        "sql": "CREATE INDEX \"Agendamento_inicio_idx_01dc9c11\" ON \"public\".\"Agendamento\" (\"inicio\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Agendamento_inicio_idx_01dc9c11\" exists on \"Agendamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_inicio_idx_01dc9c11\"",
+          "i",
+          "I",
+          "\"public\".\"Agendamento\"",
+          "btree",
+          "[\"inicio\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Agendamento.Agendamento_status_idx_e98638ab",
+    "label": "Create index \"Agendamento_status_idx_e98638ab\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Agendamento_status_idx_e98638ab",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Agendamento_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Agendamento_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Agendamento_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Agendamento_status_idx_e98638ab\" ON \"public\".\"Agendamento\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Agendamento_status_idx_e98638ab\" exists on \"Agendamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Agendamento_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"Agendamento\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AgendamentoServico.AgendamentoServico_agendamentoId_idx_b943086d",
+    "label": "Create index \"AgendamentoServico_agendamentoId_idx_b943086d\" on \"AgendamentoServico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AgendamentoServico_agendamentoId_idx_b943086d",
+        "table": "AgendamentoServico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AgendamentoServico_agendamentoId_idx_b943086d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AgendamentoServico_agendamentoId_idx_b943086d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AgendamentoServico_agendamentoId_idx_b943086d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AgendamentoServico_agendamentoId_idx_b943086d\"",
+        "sql": "CREATE INDEX \"AgendamentoServico_agendamentoId_idx_b943086d\" ON \"public\".\"AgendamentoServico\" (\"agendamentoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AgendamentoServico_agendamentoId_idx_b943086d\" exists on \"AgendamentoServico\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AgendamentoServico_agendamentoId_idx_b943086d\"",
+          "i",
+          "I",
+          "\"public\".\"AgendamentoServico\"",
+          "btree",
+          "[\"agendamentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AgendamentoServico.AgendamentoServico_servicoId_idx_49e97e5d",
+    "label": "Create index \"AgendamentoServico_servicoId_idx_49e97e5d\" on \"AgendamentoServico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AgendamentoServico_servicoId_idx_49e97e5d",
+        "table": "AgendamentoServico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AgendamentoServico_servicoId_idx_49e97e5d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AgendamentoServico_servicoId_idx_49e97e5d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AgendamentoServico_servicoId_idx_49e97e5d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AgendamentoServico_servicoId_idx_49e97e5d\"",
+        "sql": "CREATE INDEX \"AgendamentoServico_servicoId_idx_49e97e5d\" ON \"public\".\"AgendamentoServico\" (\"servicoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AgendamentoServico_servicoId_idx_49e97e5d\" exists on \"AgendamentoServico\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AgendamentoServico_servicoId_idx_49e97e5d\"",
+          "i",
+          "I",
+          "\"public\".\"AgendamentoServico\"",
+          "btree",
+          "[\"servicoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Servico.Servico_ativo_idx_f5f908d7",
+    "label": "Create index \"Servico_ativo_idx_f5f908d7\" on \"Servico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Servico_ativo_idx_f5f908d7",
+        "table": "Servico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Servico_ativo_idx_f5f908d7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Servico_ativo_idx_f5f908d7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Servico_ativo_idx_f5f908d7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Servico_ativo_idx_f5f908d7\"",
+        "sql": "CREATE INDEX \"Servico_ativo_idx_f5f908d7\" ON \"public\".\"Servico\" (\"ativo\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Servico_ativo_idx_f5f908d7\" exists on \"Servico\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Servico_ativo_idx_f5f908d7\"",
+          "i",
+          "I",
+          "\"public\".\"Servico\"",
+          "btree",
+          "[\"ativo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Agendamento.Agendamento_animalId_fkey",
+    "label": "Add foreign key \"Agendamento_animalId_fkey\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Agendamento_animalId_fkey",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Agendamento_animalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Agendamento_animalId_fkey",
+          "public",
+          "\"public\".\"Agendamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Agendamento_animalId_fkey\" on \"Agendamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Agendamento_animalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Agendamento\"\nADD CONSTRAINT \"Agendamento_animalId_fkey\"\nFOREIGN KEY (\"animalId\")\nREFERENCES \"public\".\"Animal\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Agendamento_animalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Agendamento_animalId_fkey",
+          "public",
+          "\"public\".\"Agendamento\"",
+          "f",
+          "[\"animalId\"]",
+          "\"public\".\"Animal\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Agendamento.Agendamento_clienteId_fkey",
+    "label": "Add foreign key \"Agendamento_clienteId_fkey\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Agendamento_clienteId_fkey",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Agendamento_clienteId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Agendamento_clienteId_fkey",
+          "public",
+          "\"public\".\"Agendamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Agendamento_clienteId_fkey\" on \"Agendamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Agendamento_clienteId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Agendamento\"\nADD CONSTRAINT \"Agendamento_clienteId_fkey\"\nFOREIGN KEY (\"clienteId\")\nREFERENCES \"public\".\"Cliente\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Agendamento_clienteId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Agendamento_clienteId_fkey",
+          "public",
+          "\"public\".\"Agendamento\"",
+          "f",
+          "[\"clienteId\"]",
+          "\"public\".\"Cliente\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Agendamento.Agendamento_funcionarioId_fkey",
+    "label": "Add foreign key \"Agendamento_funcionarioId_fkey\" on \"Agendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Agendamento_funcionarioId_fkey",
+        "table": "Agendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Agendamento_funcionarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Agendamento_funcionarioId_fkey",
+          "public",
+          "\"public\".\"Agendamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Agendamento_funcionarioId_fkey\" on \"Agendamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Agendamento_funcionarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Agendamento\"\nADD CONSTRAINT \"Agendamento_funcionarioId_fkey\"\nFOREIGN KEY (\"funcionarioId\")\nREFERENCES \"public\".\"Funcionario\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Agendamento_funcionarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Agendamento_funcionarioId_fkey",
+          "public",
+          "\"public\".\"Agendamento\"",
+          "f",
+          "[\"funcionarioId\"]",
+          "\"public\".\"Funcionario\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AgendamentoServico.AgendamentoServico_agendamentoId_fkey",
+    "label": "Add foreign key \"AgendamentoServico_agendamentoId_fkey\" on \"AgendamentoServico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AgendamentoServico_agendamentoId_fkey",
+        "table": "AgendamentoServico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AgendamentoServico_agendamentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AgendamentoServico_agendamentoId_fkey",
+          "public",
+          "\"public\".\"AgendamentoServico\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AgendamentoServico_agendamentoId_fkey\" on \"AgendamentoServico\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AgendamentoServico_agendamentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AgendamentoServico\"\nADD CONSTRAINT \"AgendamentoServico_agendamentoId_fkey\"\nFOREIGN KEY (\"agendamentoId\")\nREFERENCES \"public\".\"Agendamento\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AgendamentoServico_agendamentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AgendamentoServico_agendamentoId_fkey",
+          "public",
+          "\"public\".\"AgendamentoServico\"",
+          "f",
+          "[\"agendamentoId\"]",
+          "\"public\".\"Agendamento\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AgendamentoServico.AgendamentoServico_servicoId_fkey",
+    "label": "Add foreign key \"AgendamentoServico_servicoId_fkey\" on \"AgendamentoServico\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AgendamentoServico_servicoId_fkey",
+        "table": "AgendamentoServico"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AgendamentoServico_servicoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AgendamentoServico_servicoId_fkey",
+          "public",
+          "\"public\".\"AgendamentoServico\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AgendamentoServico_servicoId_fkey\" on \"AgendamentoServico\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AgendamentoServico_servicoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AgendamentoServico\"\nADD CONSTRAINT \"AgendamentoServico_servicoId_fkey\"\nFOREIGN KEY (\"servicoId\")\nREFERENCES \"public\".\"Servico\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AgendamentoServico_servicoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AgendamentoServico_servicoId_fkey",
+          "public",
+          "\"public\".\"AgendamentoServico\"",
+          "f",
+          "[\"servicoId\"]",
+          "\"public\".\"Servico\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

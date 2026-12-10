@@ -4,6 +4,14 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "Agendamento": {
+      "model": "Agendamento",
+      "namespace": "public"
+    },
+    "AgendamentoServico": {
+      "model": "AgendamentoServico",
+      "namespace": "public"
+    },
     "AnexoAnimal": {
       "model": "AnexoAnimal",
       "namespace": "public"
@@ -22,6 +30,10 @@
     },
     "Funcionario": {
       "model": "Funcionario",
+      "namespace": "public"
+    },
+    "Servico": {
+      "model": "Servico",
       "namespace": "public"
     },
     "User": {
@@ -99,9 +111,378 @@
                 "value": "FEMEA"
               }
             ]
+          },
+          "StatusAgendamento": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "AGENDADO",
+                "value": "AGENDADO"
+              },
+              {
+                "name": "CONFIRMADO",
+                "value": "CONFIRMADO"
+              },
+              {
+                "name": "EM_ANDAMENTO",
+                "value": "EM_ANDAMENTO"
+              },
+              {
+                "name": "CONCLUIDO",
+                "value": "CONCLUIDO"
+              },
+              {
+                "name": "CANCELADO",
+                "value": "CANCELADO"
+              },
+              {
+                "name": "NAO_COMPARECEU",
+                "value": "NAO_COMPARECEU"
+              }
+            ]
           }
         },
         "models": {
+          "Agendamento": {
+            "fields": {
+              "animalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "canceladoEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "clienteId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fim": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "funcionarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "inicio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "motivoCancelamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StatusAgendamento",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "animal": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "animalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Animal",
+                  "namespace": "public"
+                }
+              },
+              "cliente": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "clienteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cliente",
+                  "namespace": "public"
+                }
+              },
+              "funcionario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "funcionarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Funcionario",
+                  "namespace": "public"
+                }
+              },
+              "itens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "agendamentoId"
+                  ]
+                },
+                "to": {
+                  "model": "AgendamentoServico",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "animalId": {
+                  "column": "animalId"
+                },
+                "canceladoEm": {
+                  "column": "canceladoEm"
+                },
+                "clienteId": {
+                  "column": "clienteId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fim": {
+                  "column": "fim"
+                },
+                "funcionarioId": {
+                  "column": "funcionarioId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inicio": {
+                  "column": "inicio"
+                },
+                "motivoCancelamento": {
+                  "column": "motivoCancelamento"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Agendamento"
+            }
+          },
+          "AgendamentoServico": {
+            "fields": {
+              "agendamentoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "duracaoMinutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "precoAplicado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "servicoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "agendamento": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "agendamentoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Agendamento",
+                  "namespace": "public"
+                }
+              },
+              "servico": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "servicoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Servico",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "agendamentoId": {
+                  "column": "agendamentoId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "duracaoMinutos": {
+                  "column": "duracaoMinutos"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "precoAplicado": {
+                  "column": "precoAplicado"
+                },
+                "servicoId": {
+                  "column": "servicoId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AgendamentoServico"
+            }
+          },
           "AnexoAnimal": {
             "fields": {
               "animalId": {
@@ -370,6 +751,21 @@
               }
             },
             "relations": {
+              "agendamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "animalId"
+                  ]
+                },
+                "to": {
+                  "model": "Agendamento",
+                  "namespace": "public"
+                }
+              },
               "anexos": {
                 "cardinality": "1:N",
                 "on": {
@@ -602,6 +998,21 @@
               }
             },
             "relations": {
+              "agendamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clienteId"
+                  ]
+                },
+                "to": {
+                  "model": "Agendamento",
+                  "namespace": "public"
+                }
+              },
               "animais": {
                 "cardinality": "1:N",
                 "on": {
@@ -960,6 +1371,21 @@
               }
             },
             "relations": {
+              "agendamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "funcionarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Agendamento",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1018,6 +1444,123 @@
               },
               "namespaceId": "public",
               "table": "Funcionario"
+            }
+          },
+          "Servico": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "duracaoMinutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "preco": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "itens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "servicoId"
+                  ]
+                },
+                "to": {
+                  "model": "AgendamentoServico",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "duracaoMinutos": {
+                  "column": "duracaoMinutos"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "preco": {
+                  "column": "preco"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Servico"
             }
           },
           "User": {
@@ -1172,6 +1715,372 @@
       "public": {
         "entries": {
           "table": {
+            "Agendamento": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('AGENDADO', 'CONFIRMADO', 'EM_ANDAMENTO', 'CONCLUIDO', 'CANCELADO', 'NAO_COMPARECEU')",
+                  "name": "Agendamento_status_check_a30d1b82",
+                  "prefix": "Agendamento_status_check"
+                },
+                {
+                  "expression": "fim > inicio",
+                  "name": "agendamento_intervalo_valido_257763ec",
+                  "prefix": "agendamento_intervalo_valido"
+                }
+              ],
+              "columns": {
+                "animalId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "canceladoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "clienteId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fim": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "funcionarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "inicio": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "motivoCancelamento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "AGENDADO"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StatusAgendamento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Agendamento_animalId_idx_ffe1386b"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "animalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Agendamento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Animal"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Agendamento_clienteId_idx_7ae16308"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "clienteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Agendamento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cliente"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Agendamento_funcionarioId_idx_c2f05cc3"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "funcionarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Agendamento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Funcionario"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "animalId"
+                  ],
+                  "name": "Agendamento_animalId_idx_ffe1386b",
+                  "prefix": "Agendamento_animalId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "clienteId"
+                  ],
+                  "name": "Agendamento_clienteId_idx_7ae16308",
+                  "prefix": "Agendamento_clienteId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "funcionarioId"
+                  ],
+                  "name": "Agendamento_funcionarioId_idx_c2f05cc3",
+                  "prefix": "Agendamento_funcionarioId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "inicio"
+                  ],
+                  "name": "Agendamento_inicio_idx_01dc9c11",
+                  "prefix": "Agendamento_inicio_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "Agendamento_status_idx_e98638ab",
+                  "prefix": "Agendamento_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "AgendamentoServico": {
+              "checks": [
+                {
+                  "expression": "\"duracaoMinutos\" > 0",
+                  "name": "agendamento_servico_duracao_positiva_c8bfcb08",
+                  "prefix": "agendamento_servico_duracao_positiva"
+                },
+                {
+                  "expression": "\"precoAplicado\" >= 0",
+                  "name": "agendamento_servico_preco_nao_negativo_093c9cfb",
+                  "prefix": "agendamento_servico_preco_nao_negativo"
+                }
+              ],
+              "columns": {
+                "agendamentoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "duracaoMinutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "precoAplicado": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "servicoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AgendamentoServico_agendamentoId_idx_b943086d"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "agendamentoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AgendamentoServico"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Agendamento"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "AgendamentoServico_servicoId_idx_49e97e5d"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "servicoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AgendamentoServico"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Servico"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "agendamentoId"
+                  ],
+                  "name": "AgendamentoServico_agendamentoId_idx_b943086d",
+                  "prefix": "AgendamentoServico_agendamentoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "servicoId"
+                  ],
+                  "name": "AgendamentoServico_servicoId_idx_49e97e5d",
+                  "prefix": "AgendamentoServico_servicoId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "agendamentoId",
+                    "servicoId"
+                  ]
+                }
+              ]
+            },
             "AnexoAnimal": {
               "columns": {
                 "animalId": {
@@ -1928,6 +2837,111 @@
                 }
               ]
             },
+            "Servico": {
+              "checks": [
+                {
+                  "expression": "\"duracaoMinutos\" > 0",
+                  "name": "servico_duracao_positiva_c8bfcb08",
+                  "prefix": "servico_duracao_positiva"
+                },
+                {
+                  "expression": "preco >= 0",
+                  "name": "servico_preco_nao_negativo_e54711fe",
+                  "prefix": "servico_preco_nao_negativo"
+                }
+              ],
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "duracaoMinutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "preco": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "ativo"
+                  ],
+                  "name": "Servico_ativo_idx_f5f908d7",
+                  "prefix": "Servico_ativo_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "nome"
+                  ]
+                }
+              ]
+            },
             "User": {
               "checks": [
                 {
@@ -2080,6 +3094,17 @@
                 "MACHO",
                 "FEMEA"
               ]
+            },
+            "StatusAgendamento": {
+              "kind": "valueSet",
+              "values": [
+                "AGENDADO",
+                "CONFIRMADO",
+                "EM_ANDAMENTO",
+                "CONCLUIDO",
+                "CANCELADO",
+                "NAO_COMPARECEU"
+              ]
             }
           }
         },
@@ -2087,10 +3112,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9ecb5d9c1ce6c36b0788dd7808429926d98855b6123260689e59e1ccab62f2e0"
+    "storageHash": "4942635343cf2f2d00759e1a4d63a8c36974d0e7461732408519bcc9c9a3f873"
   },
   "execution": {
-    "executionHash": "daa67676b6de27af152220619ac86f397c3877c5417a99c06e27e9ed793729c8",
+    "executionHash": "984d270bd67b759fd8d67e9cda01fb01dc1fd33ad32315de77e4470eeb540ccb",
     "mutations": {
       "defaults": [
         {
@@ -2102,6 +3127,76 @@
             }
           },
           "ref": {
+            "entry": "Agendamento",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Agendamento",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "AgendamentoServico",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "AgendamentoServico",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "AnexoAnimal",
             "field": "createdAt",
             "namespace": "public"
@@ -2264,6 +3359,41 @@
           },
           "ref": {
             "entry": "Funcionario",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Servico",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Servico",
             "field": "updatedAt",
             "namespace": "public"
           }

@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9ecb5d9c1ce6c36b0788dd7808429926d98855b6123260689e59e1ccab62f2e0'>;
+  StorageHashBase<'4942635343cf2f2d00759e1a4d63a8c36974d0e7461732408519bcc9c9a3f873'>;
 export type ExecutionHash =
-  ExecutionHashBase<'daa67676b6de27af152220619ac86f397c3877c5417a99c06e27e9ed793729c8'>;
+  ExecutionHashBase<'984d270bd67b759fd8d67e9cda01fb01dc1fd33ad32315de77e4470eeb540ccb'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -273,6 +273,24 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Agendamento: {
+        readonly status: {
+          readonly output:
+            | 'AGENDADO'
+            | 'CONFIRMADO'
+            | 'EM_ANDAMENTO'
+            | 'CONCLUIDO'
+            | 'CANCELADO'
+            | 'NAO_COMPARECEU';
+          readonly input:
+            | 'AGENDADO'
+            | 'CONFIRMADO'
+            | 'EM_ANDAMENTO'
+            | 'CONCLUIDO'
+            | 'CANCELADO'
+            | 'NAO_COMPARECEU';
+        };
+      };
       readonly Animal: {
         readonly especie: {
           readonly output: 'CACHORRO' | 'GATO' | 'AVE' | 'ROEDOR' | 'REPTIL' | 'OUTRO';
@@ -307,6 +325,14 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Agendamento: {
+      readonly status: {
+        readonly output:
+          'AGENDADO' | 'CONFIRMADO' | 'EM_ANDAMENTO' | 'CONCLUIDO' | 'CANCELADO' | 'NAO_COMPARECEU';
+        readonly input:
+          'AGENDADO' | 'CONFIRMADO' | 'EM_ANDAMENTO' | 'CONCLUIDO' | 'CANCELADO' | 'NAO_COMPARECEU';
+      };
+    };
     readonly Animal: {
       readonly especie: {
         readonly output: 'CACHORRO' | 'GATO' | 'AVE' | 'ROEDOR' | 'REPTIL' | 'OUTRO';
@@ -338,6 +364,37 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Agendamento = {
+    animalId: FieldOutputTypes['public']['Agendamento']['animalId'];
+    canceladoEm: FieldOutputTypes['public']['Agendamento']['canceladoEm'];
+    clienteId: FieldOutputTypes['public']['Agendamento']['clienteId'];
+    createdAt: FieldOutputTypes['public']['Agendamento']['createdAt'];
+    fim: FieldOutputTypes['public']['Agendamento']['fim'];
+    funcionarioId: FieldOutputTypes['public']['Agendamento']['funcionarioId'];
+    id: FieldOutputTypes['public']['Agendamento']['id'];
+    inicio: FieldOutputTypes['public']['Agendamento']['inicio'];
+    motivoCancelamento: FieldOutputTypes['public']['Agendamento']['motivoCancelamento'];
+    observacoes: FieldOutputTypes['public']['Agendamento']['observacoes'];
+    status: FieldOutputTypes['public']['Agendamento']['status'];
+    updatedAt: FieldOutputTypes['public']['Agendamento']['updatedAt'];
+    animal: public_Animal;
+    cliente: public_Cliente;
+    funcionario: public_Funcionario | null;
+    itens: public_AgendamentoServico[];
+    readonly [RelationKeys]?: 'animal' | 'cliente' | 'funcionario' | 'itens';
+  };
+  export type public_AgendamentoServico = {
+    agendamentoId: FieldOutputTypes['public']['AgendamentoServico']['agendamentoId'];
+    createdAt: FieldOutputTypes['public']['AgendamentoServico']['createdAt'];
+    duracaoMinutos: FieldOutputTypes['public']['AgendamentoServico']['duracaoMinutos'];
+    id: FieldOutputTypes['public']['AgendamentoServico']['id'];
+    precoAplicado: FieldOutputTypes['public']['AgendamentoServico']['precoAplicado'];
+    servicoId: FieldOutputTypes['public']['AgendamentoServico']['servicoId'];
+    updatedAt: FieldOutputTypes['public']['AgendamentoServico']['updatedAt'];
+    agendamento: public_Agendamento;
+    servico: public_Servico;
+    readonly [RelationKeys]?: 'agendamento' | 'servico';
+  };
   export type public_AnexoAnimal = {
     animalId: FieldOutputTypes['public']['AnexoAnimal']['animalId'];
     chave: FieldOutputTypes['public']['AnexoAnimal']['chave'];
@@ -368,9 +425,10 @@ export namespace Models {
     raca: FieldOutputTypes['public']['Animal']['raca'];
     sexo: FieldOutputTypes['public']['Animal']['sexo'];
     updatedAt: FieldOutputTypes['public']['Animal']['updatedAt'];
+    agendamentos: public_Agendamento[];
     anexos: public_AnexoAnimal[];
     cliente: public_Cliente;
-    readonly [RelationKeys]?: 'anexos' | 'cliente';
+    readonly [RelationKeys]?: 'agendamentos' | 'anexos' | 'cliente';
   };
   export type public_Cliente = {
     ativo: FieldOutputTypes['public']['Cliente']['ativo'];
@@ -391,8 +449,9 @@ export namespace Models {
     uf: FieldOutputTypes['public']['Cliente']['uf'];
     updatedAt: FieldOutputTypes['public']['Cliente']['updatedAt'];
     whatsapp: FieldOutputTypes['public']['Cliente']['whatsapp'];
+    agendamentos: public_Agendamento[];
     animais: public_Animal[];
-    readonly [RelationKeys]?: 'animais';
+    readonly [RelationKeys]?: 'agendamentos' | 'animais';
   };
   export type public_Empresa = {
     bairro: FieldOutputTypes['public']['Empresa']['bairro'];
@@ -426,8 +485,21 @@ export namespace Models {
     telefone: FieldOutputTypes['public']['Funcionario']['telefone'];
     updatedAt: FieldOutputTypes['public']['Funcionario']['updatedAt'];
     userId: FieldOutputTypes['public']['Funcionario']['userId'];
+    agendamentos: public_Agendamento[];
     user: public_User | null;
-    readonly [RelationKeys]?: 'user';
+    readonly [RelationKeys]?: 'agendamentos' | 'user';
+  };
+  export type public_Servico = {
+    ativo: FieldOutputTypes['public']['Servico']['ativo'];
+    createdAt: FieldOutputTypes['public']['Servico']['createdAt'];
+    descricao: FieldOutputTypes['public']['Servico']['descricao'];
+    duracaoMinutos: FieldOutputTypes['public']['Servico']['duracaoMinutos'];
+    id: FieldOutputTypes['public']['Servico']['id'];
+    nome: FieldOutputTypes['public']['Servico']['nome'];
+    preco: FieldOutputTypes['public']['Servico']['preco'];
+    updatedAt: FieldOutputTypes['public']['Servico']['updatedAt'];
+    itens: public_AgendamentoServico[];
+    readonly [RelationKeys]?: 'itens';
   };
   export type public_User = {
     ativo: FieldOutputTypes['public']['User']['ativo'];
@@ -447,11 +519,14 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Agendamento: Models.public_Agendamento;
+    AgendamentoServico: Models.public_AgendamentoServico;
     AnexoAnimal: Models.public_AnexoAnimal;
     Animal: Models.public_Animal;
     Cliente: Models.public_Cliente;
     Empresa: Models.public_Empresa;
     Funcionario: Models.public_Funcionario;
+    Servico: Models.public_Servico;
     User: Models.public_User;
   };
 };
@@ -474,6 +549,264 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Agendamento: {
+              columns: {
+                readonly animalId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly canceladoEm: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly clienteId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fim: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly funcionarioId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly inicio: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly motivoCancelamento: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly observacoes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'AGENDADO'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Agendamento_animalId_idx_ffe1386b';
+                  readonly prefix: 'Agendamento_animalId_idx';
+                  readonly columns: readonly ['animalId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Agendamento_clienteId_idx_7ae16308';
+                  readonly prefix: 'Agendamento_clienteId_idx';
+                  readonly columns: readonly ['clienteId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Agendamento_funcionarioId_idx_c2f05cc3';
+                  readonly prefix: 'Agendamento_funcionarioId_idx';
+                  readonly columns: readonly ['funcionarioId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Agendamento_inicio_idx_01dc9c11';
+                  readonly prefix: 'Agendamento_inicio_idx';
+                  readonly columns: readonly ['inicio'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Agendamento_status_idx_e98638ab';
+                  readonly prefix: 'Agendamento_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Agendamento';
+                    readonly columns: readonly ['animalId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Animal';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Agendamento';
+                    readonly columns: readonly ['clienteId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Cliente';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Agendamento';
+                    readonly columns: readonly ['funcionarioId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Funcionario';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly AgendamentoServico: {
+              columns: {
+                readonly agendamentoId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly duracaoMinutos: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly precoAplicado: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly servicoId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['agendamentoId', 'servicoId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'AgendamentoServico_agendamentoId_idx_b943086d';
+                  readonly prefix: 'AgendamentoServico_agendamentoId_idx';
+                  readonly columns: readonly ['agendamentoId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AgendamentoServico_servicoId_idx_49e97e5d';
+                  readonly prefix: 'AgendamentoServico_servicoId_idx';
+                  readonly columns: readonly ['servicoId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AgendamentoServico';
+                    readonly columns: readonly ['agendamentoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Agendamento';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AgendamentoServico';
+                    readonly columns: readonly ['servicoId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Servico';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly AnexoAnimal: {
               columns: {
                 readonly animalId: {
@@ -1115,6 +1448,85 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Servico: {
+              columns: {
+                readonly ativo: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly descricao: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly duracaoMinutos: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly nome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly preco: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['nome'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Servico_ativo_idx_f5f908d7';
+                  readonly prefix: 'Servico_ativo_idx';
+                  readonly columns: readonly ['ativo'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly ativo: {
@@ -1226,6 +1638,17 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['MACHO', 'FEMEA'];
             };
+            readonly StatusAgendamento: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'AGENDADO',
+                'CONFIRMADO',
+                'EM_ANDAMENTO',
+                'CONCLUIDO',
+                'CANCELADO',
+                'NAO_COMPARECEU',
+              ];
+            };
           };
         };
       };
@@ -1237,6 +1660,14 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Agendamento: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Agendamento';
+    };
+    readonly AgendamentoServico: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AgendamentoServico';
+    };
     readonly AnexoAnimal: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'AnexoAnimal';
@@ -1248,12 +1679,235 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Funcionario';
     };
+    readonly Servico: { readonly namespace: 'public' & NamespaceId; readonly model: 'Servico' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Agendamento: {
+            readonly fields: {
+              readonly animalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly canceladoEm: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly clienteId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fim: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly funcionarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly inicio: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly motivoCancelamento: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly observacoes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly animal: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Animal';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['animalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly cliente: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Cliente';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clienteId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly funcionario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Funcionario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['funcionarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly itens: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AgendamentoServico';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['agendamentoId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Agendamento';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly animalId: { readonly column: 'animalId' };
+                readonly canceladoEm: { readonly column: 'canceladoEm' };
+                readonly clienteId: { readonly column: 'clienteId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fim: { readonly column: 'fim' };
+                readonly funcionarioId: { readonly column: 'funcionarioId' };
+                readonly id: { readonly column: 'id' };
+                readonly inicio: { readonly column: 'inicio' };
+                readonly motivoCancelamento: { readonly column: 'motivoCancelamento' };
+                readonly observacoes: { readonly column: 'observacoes' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly AgendamentoServico: {
+            readonly fields: {
+              readonly agendamentoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly duracaoMinutos: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly precoAplicado: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly servicoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly agendamento: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Agendamento';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['agendamentoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly servico: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Servico';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['servicoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'AgendamentoServico';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly agendamentoId: { readonly column: 'agendamentoId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly duracaoMinutos: { readonly column: 'duracaoMinutos' };
+                readonly id: { readonly column: 'id' };
+                readonly precoAplicado: { readonly column: 'precoAplicado' };
+                readonly servicoId: { readonly column: 'servicoId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly AnexoAnimal: {
             readonly fields: {
               readonly animalId: {
@@ -1419,6 +2073,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly agendamentos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Agendamento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['animalId'];
+                };
+              };
               readonly anexos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1562,6 +2227,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly agendamentos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Agendamento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clienteId'];
+                };
+              };
               readonly animais: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1770,6 +2446,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly agendamentos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Agendamento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['funcionarioId'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -1796,6 +2483,81 @@ type ContractBase = Omit<
                 readonly telefone: { readonly column: 'telefone' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly Servico: {
+            readonly fields: {
+              readonly ativo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly descricao: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly duracaoMinutos: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly preco: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly itens: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AgendamentoServico';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['servicoId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Servico';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly ativo: { readonly column: 'ativo' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly descricao: { readonly column: 'descricao' };
+                readonly duracaoMinutos: { readonly column: 'duracaoMinutos' };
+                readonly id: { readonly column: 'id' };
+                readonly nome: { readonly column: 'nome' };
+                readonly preco: { readonly column: 'preco' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1915,6 +2677,17 @@ type ContractBase = Omit<
               { readonly name: 'FEMEA'; readonly value: 'FEMEA' },
             ];
           };
+          readonly StatusAgendamento: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'AGENDADO'; readonly value: 'AGENDADO' },
+              { readonly name: 'CONFIRMADO'; readonly value: 'CONFIRMADO' },
+              { readonly name: 'EM_ANDAMENTO'; readonly value: 'EM_ANDAMENTO' },
+              { readonly name: 'CONCLUIDO'; readonly value: 'CONCLUIDO' },
+              { readonly name: 'CANCELADO'; readonly value: 'CANCELADO' },
+              { readonly name: 'NAO_COMPARECEU'; readonly value: 'NAO_COMPARECEU' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly Especie: readonly [
@@ -1935,6 +2708,14 @@ type ContractBase = Omit<
           readonly SexoAnimal: readonly [
             { readonly name: 'MACHO'; readonly value: 'MACHO' },
             { readonly name: 'FEMEA'; readonly value: 'FEMEA' },
+          ];
+          readonly StatusAgendamento: readonly [
+            { readonly name: 'AGENDADO'; readonly value: 'AGENDADO' },
+            { readonly name: 'CONFIRMADO'; readonly value: 'CONFIRMADO' },
+            { readonly name: 'EM_ANDAMENTO'; readonly value: 'EM_ANDAMENTO' },
+            { readonly name: 'CONCLUIDO'; readonly value: 'CONCLUIDO' },
+            { readonly name: 'CANCELADO'; readonly value: 'CANCELADO' },
+            { readonly name: 'NAO_COMPARECEU'; readonly value: 'NAO_COMPARECEU' },
           ];
         };
       };
@@ -1974,6 +2755,64 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'Agendamento';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Agendamento';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'AgendamentoServico';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'AgendamentoServico';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'AnexoAnimal';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -2108,6 +2947,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Funcionario';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Servico';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Servico';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

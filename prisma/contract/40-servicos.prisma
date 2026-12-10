@@ -1,0 +1,119 @@
+// use prisma-8
+//
+// PetManager — catálogo de serviços e agenda.
+//
+// Um agendamento pertence a um cliente, a um animal e (opcionalmente) a um
+// funcionário, e contém um ou mais serviços. A ligação N:N entre agendamento e
+// serviço é explícita em `AgendamentoServico`, porque o Prisma 8 rejeita
+// many-to-many implícito e porque o vínculo precisa carregar dados próprios
+// (preço e duração praticados no momento do agendamento).
+
+/// Situação do agendamento no seu ciclo de vida.
+///
+/// Cancelar não apaga o registro: muda o `status` para `CANCELADO`. O
+/// histórico de agenda é preservado, inclusive para relatórios.
+enum StatusAgendamento {
+  @@type("pg/text@1")
+  AGENDADO = "AGENDADO"
+  CONFIRMADO = "CONFIRMADO"
+  EM_ANDAMENTO = "EM_ANDAMENTO"
+  CONCLUIDO = "CONCLUIDO"
+  CANCELADO = "CANCELADO"
+  NAO_COMPARECEU = "NAO_COMPARECEU"
+}
+
+/// Serviço oferecido pelo petshop (banho, tosa, consulta, etc.).
+///
+/// Serviço **não** movimenta estoque: o consumo de produtos é registrado em
+/// `MovimentacaoEstoque` na etapa 3/4. `preco` e `duracaoMinutos` são os
+/// valores atuais; o que foi praticado num agendamento fica congelado em
+/// `AgendamentoServico`.
+///
+/// `nome` é único no catálogo. Serviços antigos não são apagados: são
+/// desativados com `ativo = false`, porque agendamentos históricos os
+/// referenciam (`onDelete: Restrict`).
+model Servico {
+  id             Int                              @id @default(autoincrement())
+  nome           String                           @unique
+  descricao      String?
+  preco          Decimal(precision: 10, scale: 2) @default(0)
+  duracaoMinutos Int
+  ativo          Boolean                          @default(true)
+  itens          AgendamentoServico[]
+  +Timestamps
+
+  @@index([ativo])
+  @@check(expression: sql`preco >= 0`, name: "servico_preco_nao_negativo")
+  @@check(expression: sql`"duracaoMinutos" > 0`, name: "servico_duracao_positiva")
+}
+
+/// Compromisso na agenda do petshop.
+///
+/// `clienteId` é redundante em relação a `animal.clienteId`, mas é mantido de
+/// propósito: o agendamento registra **quem é o responsável naquele dia**
+/// (pode ser outra pessoa do núcleo familiar) e preserva esse vínculo mesmo que
+/// o animal seja transferido para outro tutor depois. A coerência entre os
+/// dois — o animal precisa pertencer ao cliente informado — **não** é
+/// garantida pelo contrato e deve ser validada na aplicação. Um vínculo
+/// composto (FK `[animalId, clienteId]`) foi avaliado e descartado porque
+/// impediria a transferência de tutor sem reescrever o histórico.
+///
+/// `funcionarioId` é opcional: o agendamento pode ser criado antes de definir
+/// o profissional e ser atribuído depois.
+///
+/// O `status` `CANCELADO`/`NAO_COMPARECEU` substitui a exclusão do registro.
+/// `canceladoEm` e `motivoCancelamento` documentam o cancelamento sem
+/// apagar nada.
+///
+/// Conflito de horário do mesmo profissional **não** é garantido pelo
+/// contrato: exigiria uma EXCLUDE constraint (`btree_gist`), que o PSL não
+/// expressa. A validação fica na aplicação.
+model Agendamento {
+  id                 Int                  @id @default(autoincrement())
+  clienteId          Int
+  animalId           Int
+  funcionarioId      Int?
+  inicio             DateTime
+  fim                DateTime
+  status             StatusAgendamento    @default(AGENDADO)
+  observacoes        String?
+  canceladoEm        DateTime?
+  motivoCancelamento String?
+  cliente            Cliente              @relation(fields: [clienteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  animal             Animal               @relation(fields: [animalId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  funcionario        Funcionario?         @relation(fields: [funcionarioId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  itens              AgendamentoServico[]
+  +Timestamps
+
+  @@index([inicio])
+  @@index([status])
+  @@check(expression: sql`fim > inicio`, name: "agendamento_intervalo_valido")
+}
+
+/// Serviço prestado dentro de um agendamento.
+///
+/// `precoAplicado` e `duracaoMinutos` são **cópias** do serviço no momento do
+/// agendamento. Reajustar a tabela de preços depois não pode reescrever o que
+/// já foi combinado com o cliente, e o histórico precisa continuar legível
+/// mesmo que o serviço mude de nome ou seja desativado.
+///
+/// `@@unique([agendamentoId, servicoId])` impede duplicar o mesmo serviço no
+/// mesmo agendamento. Se um dia for necessário atender o mesmo serviço duas
+/// vezes, o caminho é acrescentar `quantidade` em vez de repetir a linha.
+///
+/// Excluir o agendamento remove os itens em cascata; excluir o serviço é
+/// bloqueado enquanto houver itens apontando para ele.
+model AgendamentoServico {
+  id             Int                              @id @default(autoincrement())
+  agendamentoId  Int
+  servicoId      Int
+  precoAplicado  Decimal(precision: 10, scale: 2)
+  duracaoMinutos Int
+  agendamento    Agendamento                      @relation(fields: [agendamentoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  servico        Servico                          @relation(fields: [servicoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  +Timestamps
+
+  @@unique([agendamentoId, servicoId])
+  @@check(expression: sql`"precoAplicado" >= 0`, name: "agendamento_servico_preco_nao_negativo")
+  @@check(expression: sql`"duracaoMinutos" > 0`, name: "agendamento_servico_duracao_positiva")
+}
