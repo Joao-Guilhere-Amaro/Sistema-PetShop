@@ -1,0 +1,1623 @@
+[
+  {
+    "id": "table.Caixa",
+    "label": "Create table \"Caixa\"",
+    "summary": "Creates table \"Caixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Caixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Caixa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Caixa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Caixa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Caixa\"",
+        "sql": "CREATE TABLE \"public\".\"Caixa\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataAbertura\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataFechamento\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"observacoes\" text,\n  \"status\" text DEFAULT 'ABERTO' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"usuarioId\" int4,\n  \"valorAbertura\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  \"valorFechamento\" numeric(12,2),\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Caixa_status_check_6ee20ba7\" CHECK (\"status\" IN ('ABERTO', 'FECHADO')),\n  CONSTRAINT \"caixa_fechamento_apos_abertura_cc1018b9\" CHECK (\"dataFechamento\" IS NULL OR \"dataFechamento\" >= \"dataAbertura\"),\n  CONSTRAINT \"caixa_valor_abertura_nao_negativo_725e6cbf\" CHECK (\"valorAbertura\" >= 0),\n  CONSTRAINT \"caixa_valor_fechamento_nao_negativo_ecd7a2e2\" CHECK (\"valorFechamento\" IS NULL OR \"valorFechamento\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Caixa\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Caixa\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Caixa\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Despesa",
+    "label": "Create table \"Despesa\"",
+    "summary": "Creates table \"Despesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Despesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Despesa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Despesa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Despesa\"",
+        "sql": "CREATE TABLE \"public\".\"Despesa\" (\n  \"canceladaEm\" timestamptz(3),\n  \"categoria\" text DEFAULT 'OUTROS' NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"descricao\" text NOT NULL,\n  \"fornecedorId\" int4,\n  \"id\" SERIAL NOT NULL,\n  \"motivoCancelamento\" text,\n  \"observacoes\" text,\n  \"pagoEm\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDENTE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"valor\" numeric(12,2) NOT NULL,\n  \"vencimento\" date NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Despesa_categoria_check_6d2cfd92\" CHECK (\"categoria\" IN ('ALUGUEL', 'AGUA', 'ENERGIA', 'INTERNET', 'TELEFONE', 'SALARIOS', 'ENCARGOS', 'MARKETING', 'MANUTENCAO', 'INSUMOS', 'IMPOSTOS', 'OUTROS')),\n  CONSTRAINT \"Despesa_status_check_f4cc82fb\" CHECK (\"status\" IN ('PENDENTE', 'PAGA', 'CANCELADA')),\n  CONSTRAINT \"despesa_valor_positivo_d83a7efa\" CHECK (\"valor\" > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Despesa\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Despesa\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Estorno",
+    "label": "Create table \"Estorno\"",
+    "summary": "Creates table \"Estorno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Estorno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Estorno\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Estorno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Estorno\"",
+        "sql": "CREATE TABLE \"public\".\"Estorno\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"estornadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"motivo\" text NOT NULL,\n  \"pagamentoId\" int4 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"usuarioId\" int4,\n  \"valor\" numeric(12,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"estorno_valor_positivo_d83a7efa\" CHECK (\"valor\" > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Estorno\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Estorno\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MovimentacaoCaixa",
+    "label": "Create table \"MovimentacaoCaixa\"",
+    "summary": "Creates table \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MovimentacaoCaixa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MovimentacaoCaixa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MovimentacaoCaixa\"",
+        "sql": "CREATE TABLE \"public\".\"MovimentacaoCaixa\" (\n  \"caixaId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataHora\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"descricao\" text NOT NULL,\n  \"despesaId\" int4,\n  \"id\" SERIAL NOT NULL,\n  \"pagamentoId\" int4,\n  \"tipo\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"valor\" numeric(12,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"MovimentacaoCaixa_tipo_check_e095b9bf\" CHECK (\"tipo\" IN ('SUPRIMENTO', 'SANGRIA', 'VENDA', 'DESPESA', 'ESTORNO', 'AJUSTE_ENTRADA', 'AJUSTE_SAIDA')),\n  CONSTRAINT \"movimentacao_caixa_valor_positivo_d83a7efa\" CHECK (\"valor\" > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MovimentacaoCaixa\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MovimentacaoCaixa\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Pagamento",
+    "label": "Create table \"Pagamento\"",
+    "summary": "Creates table \"Pagamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Pagamento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Pagamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Pagamento\"",
+        "sql": "CREATE TABLE \"public\".\"Pagamento\" (\n  \"bandeira\" text,\n  \"codigoAutorizacao\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataPagamento\" timestamptz(3),\n  \"forma\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"observacoes\" text,\n  \"parcelas\" int4 DEFAULT 1 NOT NULL,\n  \"status\" text DEFAULT 'PENDENTE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"valor\" numeric(12,2) NOT NULL,\n  \"vendaId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Pagamento_forma_check_e93d8eb1\" CHECK (\"forma\" IN ('DINHEIRO', 'PIX', 'CARTAO_DEBITO', 'CARTAO_CREDITO', 'TRANSFERENCIA', 'CHEQUE', 'CONVENIO', 'OUTRO')),\n  CONSTRAINT \"Pagamento_status_check_cb963c7d\" CHECK (\"status\" IN ('PENDENTE', 'APROVADO', 'CANCELADO', 'ESTORNADO')),\n  CONSTRAINT \"pagamento_parcelas_positivas_d8f861cf\" CHECK (\"parcelas\" > 0),\n  CONSTRAINT \"pagamento_valor_positivo_d83a7efa\" CHECK (\"valor\" > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Pagamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Pagamento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Pagamento.Pagamento_codigoAutorizacao_key",
+    "label": "Add unique constraint on \"Pagamento\" (codigoAutorizacao)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Pagamento_codigoAutorizacao_key",
+        "table": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Pagamento_codigoAutorizacao_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Pagamento_codigoAutorizacao_key",
+          "public",
+          "\"public\".\"Pagamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Pagamento_codigoAutorizacao_key\" on \"Pagamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Pagamento_codigoAutorizacao_key\"",
+        "sql": "ALTER TABLE \"public\".\"Pagamento\" ADD CONSTRAINT \"Pagamento_codigoAutorizacao_key\" UNIQUE (\"codigoAutorizacao\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Pagamento_codigoAutorizacao_key\" exists on (codigoAutorizacao)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Pagamento_codigoAutorizacao_key",
+          "public",
+          "\"public\".\"Pagamento\"",
+          "u",
+          "[\"codigoAutorizacao\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Caixa.Caixa_dataAbertura_idx_b2dc0fd5",
+    "label": "Create index \"Caixa_dataAbertura_idx_b2dc0fd5\" on \"Caixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Caixa_dataAbertura_idx_b2dc0fd5",
+        "table": "Caixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Caixa_dataAbertura_idx_b2dc0fd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Caixa_dataAbertura_idx_b2dc0fd5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Caixa_dataAbertura_idx_b2dc0fd5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Caixa_dataAbertura_idx_b2dc0fd5\"",
+        "sql": "CREATE INDEX \"Caixa_dataAbertura_idx_b2dc0fd5\" ON \"public\".\"Caixa\" (\"dataAbertura\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Caixa_dataAbertura_idx_b2dc0fd5\" exists on \"Caixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Caixa_dataAbertura_idx_b2dc0fd5\"",
+          "i",
+          "I",
+          "\"public\".\"Caixa\"",
+          "btree",
+          "[\"dataAbertura\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Caixa.Caixa_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"Caixa_usuarioId_idx_5f01c7d6\" on \"Caixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Caixa_usuarioId_idx_5f01c7d6",
+        "table": "Caixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Caixa_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Caixa_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Caixa_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Caixa_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"Caixa_usuarioId_idx_5f01c7d6\" ON \"public\".\"Caixa\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Caixa_usuarioId_idx_5f01c7d6\" exists on \"Caixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Caixa_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"Caixa\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Caixa.uq_caixa_aberto_139451ac",
+    "label": "Create index \"uq_caixa_aberto_139451ac\" on \"Caixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "uq_caixa_aberto_139451ac",
+        "table": "Caixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"uq_caixa_aberto_139451ac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"uq_caixa_aberto_139451ac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"uq_caixa_aberto_139451ac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"uq_caixa_aberto_139451ac\"",
+        "sql": "CREATE UNIQUE INDEX \"uq_caixa_aberto_139451ac\" ON \"public\".\"Caixa\" (\"status\") WHERE (\"status\" = 'ABERTO')",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"uq_caixa_aberto_139451ac\" exists on \"Caixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"uq_caixa_aberto_139451ac\"",
+          "i",
+          "I",
+          "\"public\".\"Caixa\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Despesa.Despesa_categoria_idx_06236822",
+    "label": "Create index \"Despesa_categoria_idx_06236822\" on \"Despesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Despesa_categoria_idx_06236822",
+        "table": "Despesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Despesa_categoria_idx_06236822\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_categoria_idx_06236822\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Despesa_categoria_idx_06236822\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Despesa_categoria_idx_06236822\"",
+        "sql": "CREATE INDEX \"Despesa_categoria_idx_06236822\" ON \"public\".\"Despesa\" (\"categoria\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Despesa_categoria_idx_06236822\" exists on \"Despesa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_categoria_idx_06236822\"",
+          "i",
+          "I",
+          "\"public\".\"Despesa\"",
+          "btree",
+          "[\"categoria\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Despesa.Despesa_fornecedorId_idx_26e93e22",
+    "label": "Create index \"Despesa_fornecedorId_idx_26e93e22\" on \"Despesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Despesa_fornecedorId_idx_26e93e22",
+        "table": "Despesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Despesa_fornecedorId_idx_26e93e22\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_fornecedorId_idx_26e93e22\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Despesa_fornecedorId_idx_26e93e22\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Despesa_fornecedorId_idx_26e93e22\"",
+        "sql": "CREATE INDEX \"Despesa_fornecedorId_idx_26e93e22\" ON \"public\".\"Despesa\" (\"fornecedorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Despesa_fornecedorId_idx_26e93e22\" exists on \"Despesa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_fornecedorId_idx_26e93e22\"",
+          "i",
+          "I",
+          "\"public\".\"Despesa\"",
+          "btree",
+          "[\"fornecedorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Despesa.Despesa_status_idx_e98638ab",
+    "label": "Create index \"Despesa_status_idx_e98638ab\" on \"Despesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Despesa_status_idx_e98638ab",
+        "table": "Despesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Despesa_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Despesa_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Despesa_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Despesa_status_idx_e98638ab\" ON \"public\".\"Despesa\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Despesa_status_idx_e98638ab\" exists on \"Despesa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"Despesa\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Despesa.Despesa_vencimento_idx_da6ad332",
+    "label": "Create index \"Despesa_vencimento_idx_da6ad332\" on \"Despesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Despesa_vencimento_idx_da6ad332",
+        "table": "Despesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Despesa_vencimento_idx_da6ad332\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_vencimento_idx_da6ad332\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Despesa_vencimento_idx_da6ad332\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Despesa_vencimento_idx_da6ad332\"",
+        "sql": "CREATE INDEX \"Despesa_vencimento_idx_da6ad332\" ON \"public\".\"Despesa\" (\"vencimento\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Despesa_vencimento_idx_da6ad332\" exists on \"Despesa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Despesa_vencimento_idx_da6ad332\"",
+          "i",
+          "I",
+          "\"public\".\"Despesa\"",
+          "btree",
+          "[\"vencimento\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Estorno.Estorno_estornadoEm_idx_3051476b",
+    "label": "Create index \"Estorno_estornadoEm_idx_3051476b\" on \"Estorno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Estorno_estornadoEm_idx_3051476b",
+        "table": "Estorno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Estorno_estornadoEm_idx_3051476b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno_estornadoEm_idx_3051476b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Estorno_estornadoEm_idx_3051476b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Estorno_estornadoEm_idx_3051476b\"",
+        "sql": "CREATE INDEX \"Estorno_estornadoEm_idx_3051476b\" ON \"public\".\"Estorno\" (\"estornadoEm\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Estorno_estornadoEm_idx_3051476b\" exists on \"Estorno\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno_estornadoEm_idx_3051476b\"",
+          "i",
+          "I",
+          "\"public\".\"Estorno\"",
+          "btree",
+          "[\"estornadoEm\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Estorno.Estorno_pagamentoId_idx_e79e4f15",
+    "label": "Create index \"Estorno_pagamentoId_idx_e79e4f15\" on \"Estorno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Estorno_pagamentoId_idx_e79e4f15",
+        "table": "Estorno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Estorno_pagamentoId_idx_e79e4f15\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno_pagamentoId_idx_e79e4f15\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Estorno_pagamentoId_idx_e79e4f15\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Estorno_pagamentoId_idx_e79e4f15\"",
+        "sql": "CREATE INDEX \"Estorno_pagamentoId_idx_e79e4f15\" ON \"public\".\"Estorno\" (\"pagamentoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Estorno_pagamentoId_idx_e79e4f15\" exists on \"Estorno\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno_pagamentoId_idx_e79e4f15\"",
+          "i",
+          "I",
+          "\"public\".\"Estorno\"",
+          "btree",
+          "[\"pagamentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Estorno.Estorno_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"Estorno_usuarioId_idx_5f01c7d6\" on \"Estorno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Estorno_usuarioId_idx_5f01c7d6",
+        "table": "Estorno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Estorno_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Estorno_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Estorno_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"Estorno_usuarioId_idx_5f01c7d6\" ON \"public\".\"Estorno\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Estorno_usuarioId_idx_5f01c7d6\" exists on \"Estorno\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Estorno_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"Estorno\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoCaixa.MovimentacaoCaixa_caixaId_idx_30752726",
+    "label": "Create index \"MovimentacaoCaixa_caixaId_idx_30752726\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoCaixa_caixaId_idx_30752726",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoCaixa_caixaId_idx_30752726\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_caixaId_idx_30752726\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoCaixa_caixaId_idx_30752726\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoCaixa_caixaId_idx_30752726\"",
+        "sql": "CREATE INDEX \"MovimentacaoCaixa_caixaId_idx_30752726\" ON \"public\".\"MovimentacaoCaixa\" (\"caixaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoCaixa_caixaId_idx_30752726\" exists on \"MovimentacaoCaixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_caixaId_idx_30752726\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "btree",
+          "[\"caixaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoCaixa.MovimentacaoCaixa_dataHora_idx_fff77af8",
+    "label": "Create index \"MovimentacaoCaixa_dataHora_idx_fff77af8\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoCaixa_dataHora_idx_fff77af8",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoCaixa_dataHora_idx_fff77af8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_dataHora_idx_fff77af8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoCaixa_dataHora_idx_fff77af8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoCaixa_dataHora_idx_fff77af8\"",
+        "sql": "CREATE INDEX \"MovimentacaoCaixa_dataHora_idx_fff77af8\" ON \"public\".\"MovimentacaoCaixa\" (\"dataHora\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoCaixa_dataHora_idx_fff77af8\" exists on \"MovimentacaoCaixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_dataHora_idx_fff77af8\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "btree",
+          "[\"dataHora\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoCaixa.MovimentacaoCaixa_despesaId_idx_79da608f",
+    "label": "Create index \"MovimentacaoCaixa_despesaId_idx_79da608f\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoCaixa_despesaId_idx_79da608f",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoCaixa_despesaId_idx_79da608f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_despesaId_idx_79da608f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoCaixa_despesaId_idx_79da608f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoCaixa_despesaId_idx_79da608f\"",
+        "sql": "CREATE INDEX \"MovimentacaoCaixa_despesaId_idx_79da608f\" ON \"public\".\"MovimentacaoCaixa\" (\"despesaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoCaixa_despesaId_idx_79da608f\" exists on \"MovimentacaoCaixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_despesaId_idx_79da608f\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "btree",
+          "[\"despesaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoCaixa.MovimentacaoCaixa_pagamentoId_idx_e79e4f15",
+    "label": "Create index \"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoCaixa_pagamentoId_idx_e79e4f15",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\"",
+        "sql": "CREATE INDEX \"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\" ON \"public\".\"MovimentacaoCaixa\" (\"pagamentoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\" exists on \"MovimentacaoCaixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_pagamentoId_idx_e79e4f15\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "btree",
+          "[\"pagamentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoCaixa.MovimentacaoCaixa_tipo_idx_2cc2d1f4",
+    "label": "Create index \"MovimentacaoCaixa_tipo_idx_2cc2d1f4\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoCaixa_tipo_idx_2cc2d1f4",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoCaixa_tipo_idx_2cc2d1f4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_tipo_idx_2cc2d1f4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoCaixa_tipo_idx_2cc2d1f4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoCaixa_tipo_idx_2cc2d1f4\"",
+        "sql": "CREATE INDEX \"MovimentacaoCaixa_tipo_idx_2cc2d1f4\" ON \"public\".\"MovimentacaoCaixa\" (\"tipo\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoCaixa_tipo_idx_2cc2d1f4\" exists on \"MovimentacaoCaixa\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoCaixa_tipo_idx_2cc2d1f4\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "btree",
+          "[\"tipo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Pagamento.Pagamento_dataPagamento_idx_a7d2f26a",
+    "label": "Create index \"Pagamento_dataPagamento_idx_a7d2f26a\" on \"Pagamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Pagamento_dataPagamento_idx_a7d2f26a",
+        "table": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Pagamento_dataPagamento_idx_a7d2f26a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_dataPagamento_idx_a7d2f26a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Pagamento_dataPagamento_idx_a7d2f26a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Pagamento_dataPagamento_idx_a7d2f26a\"",
+        "sql": "CREATE INDEX \"Pagamento_dataPagamento_idx_a7d2f26a\" ON \"public\".\"Pagamento\" (\"dataPagamento\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Pagamento_dataPagamento_idx_a7d2f26a\" exists on \"Pagamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_dataPagamento_idx_a7d2f26a\"",
+          "i",
+          "I",
+          "\"public\".\"Pagamento\"",
+          "btree",
+          "[\"dataPagamento\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Pagamento.Pagamento_forma_idx_57ab10b8",
+    "label": "Create index \"Pagamento_forma_idx_57ab10b8\" on \"Pagamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Pagamento_forma_idx_57ab10b8",
+        "table": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Pagamento_forma_idx_57ab10b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_forma_idx_57ab10b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Pagamento_forma_idx_57ab10b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Pagamento_forma_idx_57ab10b8\"",
+        "sql": "CREATE INDEX \"Pagamento_forma_idx_57ab10b8\" ON \"public\".\"Pagamento\" (\"forma\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Pagamento_forma_idx_57ab10b8\" exists on \"Pagamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_forma_idx_57ab10b8\"",
+          "i",
+          "I",
+          "\"public\".\"Pagamento\"",
+          "btree",
+          "[\"forma\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Pagamento.Pagamento_status_idx_e98638ab",
+    "label": "Create index \"Pagamento_status_idx_e98638ab\" on \"Pagamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Pagamento_status_idx_e98638ab",
+        "table": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Pagamento_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Pagamento_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Pagamento_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Pagamento_status_idx_e98638ab\" ON \"public\".\"Pagamento\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Pagamento_status_idx_e98638ab\" exists on \"Pagamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"Pagamento\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Pagamento.Pagamento_vendaId_idx_6df73982",
+    "label": "Create index \"Pagamento_vendaId_idx_6df73982\" on \"Pagamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Pagamento_vendaId_idx_6df73982",
+        "table": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Pagamento_vendaId_idx_6df73982\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_vendaId_idx_6df73982\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Pagamento_vendaId_idx_6df73982\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Pagamento_vendaId_idx_6df73982\"",
+        "sql": "CREATE INDEX \"Pagamento_vendaId_idx_6df73982\" ON \"public\".\"Pagamento\" (\"vendaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Pagamento_vendaId_idx_6df73982\" exists on \"Pagamento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Pagamento_vendaId_idx_6df73982\"",
+          "i",
+          "I",
+          "\"public\".\"Pagamento\"",
+          "btree",
+          "[\"vendaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Caixa.Caixa_usuarioId_fkey",
+    "label": "Add foreign key \"Caixa_usuarioId_fkey\" on \"Caixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Caixa_usuarioId_fkey",
+        "table": "Caixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Caixa_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Caixa_usuarioId_fkey",
+          "public",
+          "\"public\".\"Caixa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Caixa_usuarioId_fkey\" on \"Caixa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Caixa_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Caixa\"\nADD CONSTRAINT \"Caixa_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Caixa_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Caixa_usuarioId_fkey",
+          "public",
+          "\"public\".\"Caixa\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Despesa.Despesa_fornecedorId_fkey",
+    "label": "Add foreign key \"Despesa_fornecedorId_fkey\" on \"Despesa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Despesa_fornecedorId_fkey",
+        "table": "Despesa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Despesa_fornecedorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Despesa_fornecedorId_fkey",
+          "public",
+          "\"public\".\"Despesa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Despesa_fornecedorId_fkey\" on \"Despesa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Despesa_fornecedorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Despesa\"\nADD CONSTRAINT \"Despesa_fornecedorId_fkey\"\nFOREIGN KEY (\"fornecedorId\")\nREFERENCES \"public\".\"Fornecedor\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Despesa_fornecedorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Despesa_fornecedorId_fkey",
+          "public",
+          "\"public\".\"Despesa\"",
+          "f",
+          "[\"fornecedorId\"]",
+          "\"public\".\"Fornecedor\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Estorno.Estorno_pagamentoId_fkey",
+    "label": "Add foreign key \"Estorno_pagamentoId_fkey\" on \"Estorno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Estorno_pagamentoId_fkey",
+        "table": "Estorno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Estorno_pagamentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Estorno_pagamentoId_fkey",
+          "public",
+          "\"public\".\"Estorno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Estorno_pagamentoId_fkey\" on \"Estorno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Estorno_pagamentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Estorno\"\nADD CONSTRAINT \"Estorno_pagamentoId_fkey\"\nFOREIGN KEY (\"pagamentoId\")\nREFERENCES \"public\".\"Pagamento\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Estorno_pagamentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Estorno_pagamentoId_fkey",
+          "public",
+          "\"public\".\"Estorno\"",
+          "f",
+          "[\"pagamentoId\"]",
+          "\"public\".\"Pagamento\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Estorno.Estorno_usuarioId_fkey",
+    "label": "Add foreign key \"Estorno_usuarioId_fkey\" on \"Estorno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Estorno_usuarioId_fkey",
+        "table": "Estorno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Estorno_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Estorno_usuarioId_fkey",
+          "public",
+          "\"public\".\"Estorno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Estorno_usuarioId_fkey\" on \"Estorno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Estorno_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Estorno\"\nADD CONSTRAINT \"Estorno_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Estorno_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Estorno_usuarioId_fkey",
+          "public",
+          "\"public\".\"Estorno\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoCaixa.MovimentacaoCaixa_caixaId_fkey",
+    "label": "Add foreign key \"MovimentacaoCaixa_caixaId_fkey\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoCaixa_caixaId_fkey",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoCaixa_caixaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoCaixa_caixaId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoCaixa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoCaixa_caixaId_fkey\" on \"MovimentacaoCaixa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoCaixa_caixaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoCaixa\"\nADD CONSTRAINT \"MovimentacaoCaixa_caixaId_fkey\"\nFOREIGN KEY (\"caixaId\")\nREFERENCES \"public\".\"Caixa\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoCaixa_caixaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoCaixa_caixaId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "f",
+          "[\"caixaId\"]",
+          "\"public\".\"Caixa\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoCaixa.MovimentacaoCaixa_despesaId_fkey",
+    "label": "Add foreign key \"MovimentacaoCaixa_despesaId_fkey\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoCaixa_despesaId_fkey",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoCaixa_despesaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoCaixa_despesaId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoCaixa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoCaixa_despesaId_fkey\" on \"MovimentacaoCaixa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoCaixa_despesaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoCaixa\"\nADD CONSTRAINT \"MovimentacaoCaixa_despesaId_fkey\"\nFOREIGN KEY (\"despesaId\")\nREFERENCES \"public\".\"Despesa\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoCaixa_despesaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoCaixa_despesaId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "f",
+          "[\"despesaId\"]",
+          "\"public\".\"Despesa\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoCaixa.MovimentacaoCaixa_pagamentoId_fkey",
+    "label": "Add foreign key \"MovimentacaoCaixa_pagamentoId_fkey\" on \"MovimentacaoCaixa\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoCaixa_pagamentoId_fkey",
+        "table": "MovimentacaoCaixa"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoCaixa_pagamentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoCaixa_pagamentoId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoCaixa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoCaixa_pagamentoId_fkey\" on \"MovimentacaoCaixa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoCaixa_pagamentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoCaixa\"\nADD CONSTRAINT \"MovimentacaoCaixa_pagamentoId_fkey\"\nFOREIGN KEY (\"pagamentoId\")\nREFERENCES \"public\".\"Pagamento\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoCaixa_pagamentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoCaixa_pagamentoId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoCaixa\"",
+          "f",
+          "[\"pagamentoId\"]",
+          "\"public\".\"Pagamento\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Pagamento.Pagamento_vendaId_fkey",
+    "label": "Add foreign key \"Pagamento_vendaId_fkey\" on \"Pagamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Pagamento_vendaId_fkey",
+        "table": "Pagamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Pagamento_vendaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Pagamento_vendaId_fkey",
+          "public",
+          "\"public\".\"Pagamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Pagamento_vendaId_fkey\" on \"Pagamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Pagamento_vendaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Pagamento\"\nADD CONSTRAINT \"Pagamento_vendaId_fkey\"\nFOREIGN KEY (\"vendaId\")\nREFERENCES \"public\".\"Venda\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Pagamento_vendaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Pagamento_vendaId_fkey",
+          "public",
+          "\"public\".\"Pagamento\"",
+          "f",
+          "[\"vendaId\"]",
+          "\"public\".\"Venda\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

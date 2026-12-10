@@ -1,0 +1,43 @@
+// use prisma-8
+//
+// PetManager — trilha de auditoria.
+//
+// Regra 12: registro SÓ de inserção. `BigInt` como PK para não esgotar o
+// espaço de `Int` num histórico que cresce sempre; sem `updatedAt` de
+// propósito. `entidadeId` é texto e NÃO tem FK: o log precisa sobreviver à
+// exclusão do registro auditado. `usuarioId` usa SetNull pelo mesmo motivo.
+// Gravar o log é responsabilidade da aplicação (middleware/serviço), não do
+// banco: o contrato não dispara auditoria.
+
+/// Ação registrada na auditoria.
+enum AcaoAuditoria {
+  @@type("pg/text@1")
+  CRIACAO = "CRIACAO"
+  ATUALIZACAO = "ATUALIZACAO"
+  EXCLUSAO = "EXCLUSAO"
+  CONSULTA = "CONSULTA"
+  LOGIN = "LOGIN"
+  LOGOUT = "LOGOUT"
+  EXPORTACAO = "EXPORTACAO"
+  OUTRO = "OUTRO"
+}
+
+/// Evento auditado do sistema.
+model LogAuditoria {
+  id              BigInt                @id @default(autoincrement())
+  acao            AcaoAuditoria
+  entidade        String?
+  entidadeId      String?
+  descricao       String?
+  dadosAnteriores Json(storage: jsonb)?
+  dadosNovos      Json(storage: jsonb)?
+  ip              String?
+  userAgent       String?
+  usuarioId       Int?
+  usuario         User?                 @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  criadoEm        DateTime              @default(now())
+
+  @@index([criadoEm])
+  @@index([acao])
+  @@index([entidade, entidadeId])
+}

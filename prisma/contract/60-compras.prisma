@@ -1,0 +1,61 @@
+// use prisma-8
+//
+// PetManager — compras de produtos e recebimento no estoque.
+//
+// Regra 7: a compra NÃO movimenta estoque na criação. Ela nasce PENDENTE; o
+// ato explícito de recebimento grava `dataRecebimento`, muda o status para
+// RECEBIDA e cria uma ENTRADA de estoque por item, na mesma transação.
+// Cancelar não apaga: muda o status para CANCELADA (histórico preservado).
+//
+// `numero` é o documento/NF do fornecedor, opcional e único quando informado.
+// `valorTotal` é um snapshot mantido pela aplicação a partir dos itens
+// (quantidade x custoUnitario); não é calculado pelo banco.
+
+/// Situação da compra no seu ciclo de vida.
+enum StatusCompra {
+  @@type("pg/text@1")
+  PENDENTE = "PENDENTE"
+  RECEBIDA = "RECEBIDA"
+  CANCELADA = "CANCELADA"
+}
+
+/// Compra de produtos junto a um fornecedor.
+model Compra {
+  id              Int                              @id @default(autoincrement())
+  numero          String?                          @unique
+  fornecedorId    Int
+  fornecedor      Fornecedor                       @relation(fields: [fornecedorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  dataCompra      DateTime                         @default(now())
+  dataRecebimento DateTime?
+  status          StatusCompra                     @default(PENDENTE)
+  valorTotal      Decimal(precision: 12, scale: 2) @default(0)
+  observacoes     String?
+  usuarioId       Int?
+  usuario         User?                            @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  itens           ItemCompra[]
+  movimentacoes   MovimentacaoEstoque[]
+  +Timestamps
+
+  @@index([dataCompra])
+  @@index([status])
+  @@check(expression: sql`"valorTotal" >= 0`, name: "compra_valor_total_nao_negativo")
+  @@check(expression: sql`"dataRecebimento" IS NULL OR "dataRecebimento" >= "dataCompra"`, name: "compra_recebimento_apos_compra")
+}
+
+/// Item da compra — quantidade e custo congelados no momento da compra.
+///
+/// Sem subtotal armazenado: o valor da linha é `quantidade * custoUnitario`,
+/// derivado na aplicação/relatório (mesmo padrão de `AgendamentoServico`).
+model ItemCompra {
+  id            Int                              @id @default(autoincrement())
+  compraId      Int
+  compra        Compra                           @relation(fields: [compraId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  produtoId     Int
+  produto       Produto                          @relation(fields: [produtoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  quantidade    Decimal(precision: 12, scale: 3)
+  custoUnitario Decimal(precision: 10, scale: 2)
+  +Timestamps
+
+  @@check(expression: sql`quantidade > 0`, name: "item_compra_quantidade_positiva")
+  @@check(expression: sql`"custoUnitario" >= 0`, name: "item_compra_custo_nao_negativo")
+}

@@ -1,0 +1,75 @@
+// use prisma-8
+//
+// PetManager — caixa diário e suas movimentações.
+//
+// Regra 10: despesa pendente NÃO sai do caixa; só o pagamento efetivo gera
+// `MovimentacaoCaixa`. O saldo do caixa é derivado
+// (`valorAbertura + entradas - saídas`), nunca armazenado.
+// Apenas UM caixa pode estar ABERTO por instalação: garantido pelo índice
+// único parcial `uq_caixa_aberto`.
+// Regra 11: caixa fechado não é apagado; correções são novas movimentações.
+
+/// Situação do caixa.
+enum StatusCaixa {
+  @@type("pg/text@1")
+  ABERTO = "ABERTO"
+  FECHADO = "FECHADO"
+}
+
+/// Sentido da movimentação de caixa. O valor é sempre positivo; o sinal é
+/// dado pelo tipo. AJUSTE_ENTRADA/AJUSTE_SAIDA cobrem acertos manuais.
+enum TipoMovimentacaoCaixa {
+  @@type("pg/text@1")
+  SUPRIMENTO = "SUPRIMENTO"
+  SANGRIA = "SANGRIA"
+  VENDA = "VENDA"
+  DESPESA = "DESPESA"
+  ESTORNO = "ESTORNO"
+  AJUSTE_ENTRADA = "AJUSTE_ENTRADA"
+  AJUSTE_SAIDA = "AJUSTE_SAIDA"
+}
+
+/// Período de operação do caixa (abertura e fechamento).
+model Caixa {
+  id              Int                               @id @default(autoincrement())
+  usuarioId       Int?
+  usuario         User?                             @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  dataAbertura    DateTime                          @default(now())
+  dataFechamento  DateTime?
+  status          StatusCaixa                       @default(ABERTO)
+  valorAbertura   Decimal(precision: 12, scale: 2)  @default(0)
+  valorFechamento Decimal(precision: 12, scale: 2)?
+  observacoes     String?
+  movimentacoes   MovimentacaoCaixa[]
+  +Timestamps
+
+  @@index([dataAbertura])
+  @@index([status], unique: true, where: sql`"status" = 'ABERTO'`, name: "uq_caixa_aberto")
+  @@check(expression: sql`"valorAbertura" >= 0`, name: "caixa_valor_abertura_nao_negativo")
+  @@check(expression: sql`"valorFechamento" IS NULL OR "valorFechamento" >= 0`, name: "caixa_valor_fechamento_nao_negativo")
+  @@check(expression: sql`"dataFechamento" IS NULL OR "dataFechamento" >= "dataAbertura"`, name: "caixa_fechamento_apos_abertura")
+}
+
+/// Lançamento no caixa. Exatamente uma origem: pagamento, despesa ou ajuste.
+///
+/// `pagamentoId`/`despesaId` são opcionais e mutuamente exclusivos na prática
+/// (validar na aplicação). Quando ambos são nulos, a movimentação é um
+/// suprimento/sangria/ajuste manual.
+model MovimentacaoCaixa {
+  id          Int                              @id @default(autoincrement())
+  caixaId     Int
+  caixa       Caixa                            @relation(fields: [caixaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  tipo        TipoMovimentacaoCaixa
+  valor       Decimal(precision: 12, scale: 2)
+  descricao   String
+  dataHora    DateTime                         @default(now())
+  pagamentoId Int?
+  pagamento   Pagamento?                       @relation(fields: [pagamentoId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  despesaId   Int?
+  despesa     Despesa?                         @relation(fields: [despesaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  +Timestamps
+
+  @@index([tipo])
+  @@index([dataHora])
+  @@check(expression: sql`"valor" > 0`, name: "movimentacao_caixa_valor_positivo")
+}

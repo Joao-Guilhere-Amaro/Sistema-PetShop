@@ -1,0 +1,147 @@
+// use prisma-8
+//
+// PetManager — catálogo de produtos, fornecedores e estoque.
+//
+// O saldo de estoque NÃO é armazenado: é a soma das movimentações do produto
+// (ver docs/modelo-de-dados.md §5, regra 6). Compra recebida gera ENTRADA e
+// venda de produto gera SAIDA (etapa 4); perdas e acertos manuais usam
+// AJUSTE_ENTRADA/AJUSTE_SAIDA. Serviço não movimenta estoque (regra 8).
+//
+// Regras que o contrato NÃO garante (validar na aplicação):
+// - não há como impedir duas movimentações de ajuste no mesmo instante;
+// - o saldo nunca pode ficar negativo (validar em compra/venda);
+// - AJUSTE_ENTRADA/AJUSTE_SAIDA exigem `motivo` preenchido — regra de app.
+
+/// Unidade de medida em que o produto é comprado/vendido.
+enum UnidadeMedida {
+  @@type("pg/text@1")
+  UNIDADE = "UNIDADE"
+  CAIXA = "CAIXA"
+  PACOTE = "PACOTE"
+  FRASCO = "FRASCO"
+  QUILOGRAMA = "QUILOGRAMA"
+  GRAMA = "GRAMA"
+  LITRO = "LITRO"
+  MILILITRO = "MILILITRO"
+  OUTRO = "OUTRO"
+}
+
+/// Sentido da movimentação de estoque.
+///
+/// A quantidade é sempre positiva; o sinal é dado pelo tipo, para que o saldo
+/// seja um `SUM` simples. AJUSTE_ENTRADA/AJUSTE_SAIDA cobrem acertos manuais
+/// (inventário, perda, vencimento) sem criar um tipo ambíguo.
+enum TipoMovimentacaoEstoque {
+  @@type("pg/text@1")
+  ENTRADA = "ENTRADA"
+  SAIDA = "SAIDA"
+  AJUSTE_ENTRADA = "AJUSTE_ENTRADA"
+  AJUSTE_SAIDA = "AJUSTE_SAIDA"
+}
+
+/// Categoria do catálogo de produtos.
+model CategoriaProduto {
+  id        Int       @id @default(autoincrement())
+  nome      String    @unique
+  descricao String?
+  ativo     Boolean   @default(true)
+  produtos  Produto[]
+  +Timestamps
+
+  @@index([ativo])
+}
+
+/// Fornecedor de produtos (e credor de despesas a partir da etapa 5).
+///
+/// `cnpj` é opcional e único: o cadastro rápido no balcão não pode ser
+/// bloqueado e o PostgreSQL aceita vários NULLs em coluna única. Apagar um
+/// fornecedor com histórico é bloqueado pela aplicação (`ativo = false`).
+model Fornecedor {
+  id                Int                                  @id @default(autoincrement())
+  razaoSocial       String
+  nomeFantasia      String?
+  cnpj              String?                              @unique
+  inscricaoEstadual String?
+  email             String?
+  telefone          String?
+  logradouro        String?
+  numero            String?
+  complemento       String?
+  bairro            String?
+  cidade            String?
+  uf                String(storage: char, length: 2)?
+  cep               String(storage: varchar, length: 9)?
+  observacoes       String?
+  ativo             Boolean                              @default(true)
+  produtos          Produto[]
+  compras           Compra[]
+  despesas          Despesa[]
+  +Timestamps
+
+  @@index([razaoSocial])
+  @@index([ativo])
+}
+
+/// Produto do catálogo (não é serviço: serviço fica em `Servico`).
+///
+/// `precoCusto` é o custo de reposição atual e `precoVenda` o preço de tabela;
+/// o valor efetivamente praticado numa compra/venda é congelado no item
+/// correspondente (`ItemCompra.custoUnitario`, `ItemVenda.precoUnitario`).
+/// `estoqueMinimo` é usado apenas para alerta de reposição — o saldo é derivado
+/// de `MovimentacaoEstoque`, nunca de uma coluna.
+model Produto {
+  id            Int                              @id @default(autoincrement())
+  nome          String
+  descricao     String?
+  sku           String?                          @unique
+  codigoBarras  String?                          @unique
+  unidade       UnidadeMedida                    @default(UNIDADE)
+  precoCusto    Decimal(precision: 10, scale: 2) @default(0)
+  precoVenda    Decimal(precision: 10, scale: 2) @default(0)
+  estoqueMinimo Decimal(precision: 12, scale: 3) @default(0)
+  ativo         Boolean                          @default(true)
+  categoriaId   Int?
+  categoria     CategoriaProduto?                @relation(fields: [categoriaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  fornecedorId  Int?
+  fornecedor    Fornecedor?                      @relation(fields: [fornecedorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  movimentacoes MovimentacaoEstoque[]
+  itensCompra   ItemCompra[]
+  itensVenda    ItemVenda[]
+  +Timestamps
+
+  @@index([nome])
+  @@index([ativo])
+  @@check(expression: sql`"precoCusto" >= 0`, name: "produto_preco_custo_nao_negativo")
+  @@check(expression: sql`"precoVenda" >= 0`, name: "produto_preco_venda_nao_negativo")
+  @@check(expression: sql`"estoqueMinimo" >= 0`, name: "produto_estoque_minimo_nao_negativo")
+}
+
+/// Movimentação de estoque — a única fonte do saldo do produto.
+///
+/// Na etapa 4 recebe `compraId`/`vendaId` opcionais para apontar a origem
+/// (regra 6); quando ambos são nulos, a origem é um ajuste manual. O valor
+/// `custoUnitario` congela o custo da entrada para relatório de margem.
+model MovimentacaoEstoque {
+  id            Int                               @id @default(autoincrement())
+  produtoId     Int
+  produto       Produto                           @relation(fields: [produtoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  tipo          TipoMovimentacaoEstoque
+  quantidade    Decimal(precision: 12, scale: 3)
+  custoUnitario Decimal(precision: 10, scale: 2)?
+  motivo        String?
+  observacoes   String?
+  dataHora      DateTime                          @default(now())
+  usuarioId     Int?
+  usuario       User?                             @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  compraId      Int?
+  compra        Compra?                           @relation(fields: [compraId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  vendaId       Int?
+  venda         Venda?                            @relation(fields: [vendaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  +Timestamps
+
+  @@index([tipo])
+  @@index([dataHora])
+  @@check(expression: sql`quantidade > 0`, name: "movimentacao_estoque_quantidade_positiva")
+  @@check(expression: sql`"custoUnitario" IS NULL OR "custoUnitario" >= 0`, name: "movimentacao_estoque_custo_nao_negativo")
+  @@check(expression: sql`NOT ("compraId" IS NOT NULL AND "vendaId" IS NOT NULL)`, name: "movimentacao_estoque_origem_unica")
+}

@@ -1,4 +1,5 @@
 // use prisma-8
+
 //
 // PetManager — clientes (tutores) e animais.
 //
@@ -6,6 +7,24 @@
 // cliente. A exclusão de cliente é restrita enquanto houver animais, para
 // que o histórico do animal não fique órfão: a aplicação deve inativar
 // (soft delete via `deletedAt`/`ativo`) em vez de apagar.
+
+/// Espécie do animal atendido.
+enum Especie {
+  @@type("pg/text@1")
+  CACHORRO = "CACHORRO"
+  GATO = "GATO"
+  AVE = "AVE"
+  ROEDOR = "ROEDOR"
+  REPTIL = "REPTIL"
+  OUTRO = "OUTRO"
+}
+
+/// Sexo do animal.
+enum SexoAnimal {
+  @@type("pg/text@1")
+  MACHO = "MACHO"
+  FEMEA = "FEMEA"
+}
 
 /// Tutor do animal (pessoa física ou jurídica).
 ///
@@ -18,24 +37,26 @@
 /// sem as aspas duplas o Postgres o dobra para `deletedat` e a migração falha
 /// com "column deletedat does not exist".
 model Cliente {
-  id          Int                                  @id @default(autoincrement())
-  nome        String
-  cpfCnpj     String?
-  email       String?
-  telefone    String
+  id           Int                                  @id @default(autoincrement())
+  nome         String
+  cpfCnpj      String?
+  email        String?
+  telefone     String
   /// Indica que o telefone aceita WhatsApp.
-  whatsapp    Boolean                              @default(false)
-  logradouro  String?
-  numero      String?
-  complemento String?
-  bairro      String?
-  cidade      String?
-  uf          String(storage: char, length: 2)?
-  cep         String(storage: varchar, length: 9)?
-  observacoes String?
-  ativo       Boolean                              @default(true)
-  deletedAt   DateTime?
-  animais     Animal[]
+  whatsapp     Boolean                              @default(false)
+  logradouro   String?
+  numero       String?
+  complemento  String?
+  bairro       String?
+  cidade       String?
+  uf           String(storage: char, length: 2)?
+  cep          String(storage: varchar, length: 9)?
+  observacoes  String?
+  ativo        Boolean                              @default(true)
+  deletedAt    DateTime?
+  animais      Animal[]
+  agendamentos Agendamento[]
+  vendas       Venda[]
   +Timestamps
 
   @@index([nome])
@@ -51,23 +72,24 @@ model Cliente {
 /// calendário, sem hora. O índice em `clienteId` é criado pela relação, e
 /// por isso não é repetido em `@@index`.
 model Animal {
-  id          Int                              @id @default(autoincrement())
-  nome        String
-  especie     Especie
-  raca        String?
-  sexo        SexoAnimal?
-  nascimento  Date?
-  pesoKg      Decimal(precision: 6, scale: 3)?
-  castrado    Boolean                          @default(false)
-  pelagem     String?
-  observacoes String?
+  id           Int                              @id @default(autoincrement())
+  nome         String
+  especie      Especie
+  raca         String?
+  sexo         SexoAnimal?
+  nascimento   Date?
+  pesoKg       Decimal(precision: 6, scale: 3)?
+  castrado     Boolean                          @default(false)
+  pelagem      String?
+  observacoes  String?
   /// Alerta operacional exibido no ato do agendamento (ex.: "agressivo").
-  alerta      String?
-  clienteId   Int
-  cliente     Cliente                          @relation(fields: [clienteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  anexos      AnexoAnimal[]
-  ativo       Boolean                          @default(true)
-  deletedAt   DateTime?
+  alerta       String?
+  clienteId    Int
+  cliente      Cliente                          @relation(fields: [clienteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  anexos       AnexoAnimal[]
+  agendamentos Agendamento[]
+  ativo        Boolean                          @default(true)
+  deletedAt    DateTime?
   +Timestamps
 
   @@index([nome])

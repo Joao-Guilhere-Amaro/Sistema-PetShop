@@ -1,4 +1,5 @@
 // use prisma-8
+
 //
 // PetManager — usuários do sistema e vínculo de funcionário.
 //
@@ -9,19 +10,36 @@
 // opcionais ou têm default, de modo que nenhuma linha existente precise ser
 // reescrita.
 
+/// Perfil de acesso do usuário do sistema.
+/// `@@type` define o codec de armazenamento (texto) e o Prisma gera o CHECK
+/// de pertinência aos membros do enum.
+enum PapelUsuario {
+  @@type("pg/text@1")
+  ADMIN = "ADMIN"
+  GERENTE = "GERENTE"
+  ATENDENTE = "ATENDENTE"
+  TOSADOR = "TOSADOR"
+  VETERINARIO = "VETERINARIO"
+}
+
 /// Usuário que acessa o sistema (credenciais e permissão).
 model User {
-  id          Int          @id @default(autoincrement())
-  email       String       @unique
-  username    String?
-  name        String?
+  id                   Int                   @id @default(autoincrement())
+  email                String                @unique
+  username             String?
+  name                 String?
   /// Hash da senha (bcrypt/argon2). Nulo apenas enquanto o convite não for
   /// aceito; a aplicação deve exigir preenchimento antes do primeiro login.
-  senhaHash   String?
-  papel       PapelUsuario @default(ATENDENTE)
-  ativo       Boolean      @default(true)
-  ultimoLogin DateTime?
-  funcionario Funcionario?
+  senhaHash            String?
+  papel                PapelUsuario          @default(ATENDENTE)
+  ativo                Boolean               @default(true)
+  ultimoLogin          DateTime?
+  funcionario          Funcionario?
+  movimentacoesEstoque MovimentacaoEstoque[]
+  compras              Compra[]
+  caixas               Caixa[]
+  estornos             Estorno[]
+  logsAuditoria        LogAuditoria[]
   +Timestamps
 
   @@index([papel])
@@ -48,6 +66,8 @@ model Funcionario {
   ativo        Boolean                         @default(true)
   userId       Int?                            @unique
   user         User?                           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  agendamentos Agendamento[]
+  vendas       Venda[]
   +Timestamps
 
   @@index([ativo])
