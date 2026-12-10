@@ -39,6 +39,7 @@ model User {
   compras              Compra[]
   caixas               Caixa[]
   estornos             Estorno[]
+  logsAuditoria        LogAuditoria[]
   +Timestamps
 
   @@index([papel])

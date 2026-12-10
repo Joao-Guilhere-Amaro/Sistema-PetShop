@@ -1,0 +1,539 @@
+[
+  {
+    "id": "table.ConfiguracaoAgendamento",
+    "label": "Create table \"ConfiguracaoAgendamento\"",
+    "summary": "Creates table \"ConfiguracaoAgendamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConfiguracaoAgendamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConfiguracaoAgendamento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConfiguracaoAgendamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConfiguracaoAgendamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConfiguracaoAgendamento\"",
+        "sql": "CREATE TABLE \"public\".\"ConfiguracaoAgendamento\" (\n  \"antecedenciaMinimaMinutos\" int4 DEFAULT 0 NOT NULL,\n  \"confirmacaoAutomatica\" bool DEFAULT false NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"diasAntecedenciaMaxima\" int4 DEFAULT 90 NOT NULL,\n  \"duracaoPadraoMinutos\" int4 DEFAULT 30 NOT NULL,\n  \"id\" int4 DEFAULT 1 NOT NULL,\n  \"intervaloEntreAgendamentosMinutos\" int4 DEFAULT 0 NOT NULL,\n  \"limiteCancelamentoHoras\" int4 DEFAULT 24 NOT NULL,\n  \"permiteEncaixe\" bool DEFAULT true NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"configuracao_agendamento_antecedencia_nao_negativa_46a9845e\" CHECK (\"antecedenciaMinimaMinutos\" >= 0),\n  CONSTRAINT \"configuracao_agendamento_cancelamento_nao_negativo_96c240ab\" CHECK (\"limiteCancelamentoHoras\" >= 0),\n  CONSTRAINT \"configuracao_agendamento_dias_maximos_nao_negativos_9e9648a6\" CHECK (\"diasAntecedenciaMaxima\" >= 0),\n  CONSTRAINT \"configuracao_agendamento_duracao_positiva_e68ba7ef\" CHECK (\"duracaoPadraoMinutos\" > 0),\n  CONSTRAINT \"configuracao_agendamento_instalacao_unica_7faf435e\" CHECK (id = 1),\n  CONSTRAINT \"configuracao_agendamento_intervalo_nao_negativo_c424b5cc\" CHECK (\"intervaloEntreAgendamentosMinutos\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConfiguracaoAgendamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConfiguracaoAgendamento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConfiguracaoAgendamento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ConfiguracaoRecibo",
+    "label": "Create table \"ConfiguracaoRecibo\"",
+    "summary": "Creates table \"ConfiguracaoRecibo\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConfiguracaoRecibo"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConfiguracaoRecibo\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConfiguracaoRecibo\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConfiguracaoRecibo\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConfiguracaoRecibo\"",
+        "sql": "CREATE TABLE \"public\".\"ConfiguracaoRecibo\" (\n  \"cabecalho\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"exibirCnpj\" bool DEFAULT true NOT NULL,\n  \"exibirEndereco\" bool DEFAULT true NOT NULL,\n  \"exibirLogo\" bool DEFAULT true NOT NULL,\n  \"exibirTelefone\" bool DEFAULT true NOT NULL,\n  \"id\" int4 DEFAULT 1 NOT NULL,\n  \"observacoesPadrao\" text,\n  \"rodape\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"configuracao_recibo_instalacao_unica_7faf435e\" CHECK (id = 1)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConfiguracaoRecibo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConfiguracaoRecibo\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConfiguracaoRecibo\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ConfiguracaoSistema",
+    "label": "Create table \"ConfiguracaoSistema\"",
+    "summary": "Creates table \"ConfiguracaoSistema\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConfiguracaoSistema"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConfiguracaoSistema\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConfiguracaoSistema\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConfiguracaoSistema\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConfiguracaoSistema\"",
+        "sql": "CREATE TABLE \"public\".\"ConfiguracaoSistema\" (\n  \"alertaEstoqueBaixo\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"diasAlertaVencimento\" int4 DEFAULT 30 NOT NULL,\n  \"fusoHorario\" text DEFAULT 'America/Maceio' NOT NULL,\n  \"id\" int4 DEFAULT 1 NOT NULL,\n  \"moeda\" character(3) DEFAULT 'BRL' NOT NULL,\n  \"nomeSistema\" text DEFAULT 'PetManager' NOT NULL,\n  \"permiteVendaSemEstoque\" bool DEFAULT false NOT NULL,\n  \"tema\" text DEFAULT 'SISTEMA' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ConfiguracaoSistema_tema_check_868172f3\" CHECK (\"tema\" IN ('CLARO', 'ESCURO', 'SISTEMA')),\n  CONSTRAINT \"configuracao_sistema_alerta_nao_negativo_8c2a7444\" CHECK (\"diasAlertaVencimento\" >= 0),\n  CONSTRAINT \"configuracao_sistema_instalacao_unica_7faf435e\" CHECK (id = 1)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConfiguracaoSistema\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConfiguracaoSistema\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConfiguracaoSistema\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HorarioFuncionamento",
+    "label": "Create table \"HorarioFuncionamento\"",
+    "summary": "Creates table \"HorarioFuncionamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HorarioFuncionamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HorarioFuncionamento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HorarioFuncionamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HorarioFuncionamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HorarioFuncionamento\"",
+        "sql": "CREATE TABLE \"public\".\"HorarioFuncionamento\" (\n  \"aberto\" bool DEFAULT true NOT NULL,\n  \"abertura\" time,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"diaSemana\" text NOT NULL,\n  \"fechamento\" time,\n  \"id\" SERIAL NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HorarioFuncionamento_diaSemana_check_5d7a177f\" CHECK (\"diaSemana\" IN ('SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA', 'SABADO', 'DOMINGO')),\n  CONSTRAINT \"horario_funcionamento_aberto_precisa_intervalo_188bf997\" CHECK ((\"aberto\" = false) OR (\"abertura\" IS NOT NULL AND \"fechamento\" IS NOT NULL)),\n  CONSTRAINT \"horario_funcionamento_intervalo_valido_718b0ea7\" CHECK (\"abertura\" IS NULL OR \"fechamento\" IS NULL OR \"fechamento\" > \"abertura\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HorarioFuncionamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HorarioFuncionamento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HorarioFuncionamento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.LogAuditoria",
+    "label": "Create table \"LogAuditoria\"",
+    "summary": "Creates table \"LogAuditoria\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LogAuditoria"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LogAuditoria\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LogAuditoria\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LogAuditoria\"",
+        "sql": "CREATE TABLE \"public\".\"LogAuditoria\" (\n  \"acao\" text NOT NULL,\n  \"criadoEm\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dadosAnteriores\" jsonb,\n  \"dadosNovos\" jsonb,\n  \"descricao\" text,\n  \"entidade\" text,\n  \"entidadeId\" text,\n  \"id\" BIGSERIAL NOT NULL,\n  \"ip\" text,\n  \"userAgent\" text,\n  \"usuarioId\" int4,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"LogAuditoria_acao_check_dd034a9a\" CHECK (\"acao\" IN ('CRIACAO', 'ATUALIZACAO', 'EXCLUSAO', 'CONSULTA', 'LOGIN', 'LOGOUT', 'EXPORTACAO', 'OUTRO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LogAuditoria\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LogAuditoria\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.HorarioFuncionamento.HorarioFuncionamento_diaSemana_key",
+    "label": "Add unique constraint on \"HorarioFuncionamento\" (diaSemana)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HorarioFuncionamento_diaSemana_key",
+        "table": "HorarioFuncionamento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HorarioFuncionamento_diaSemana_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HorarioFuncionamento_diaSemana_key",
+          "public",
+          "\"public\".\"HorarioFuncionamento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HorarioFuncionamento_diaSemana_key\" on \"HorarioFuncionamento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HorarioFuncionamento_diaSemana_key\"",
+        "sql": "ALTER TABLE \"public\".\"HorarioFuncionamento\" ADD CONSTRAINT \"HorarioFuncionamento_diaSemana_key\" UNIQUE (\"diaSemana\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HorarioFuncionamento_diaSemana_key\" exists on (diaSemana)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HorarioFuncionamento_diaSemana_key",
+          "public",
+          "\"public\".\"HorarioFuncionamento\"",
+          "u",
+          "[\"diaSemana\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogAuditoria.LogAuditoria_acao_idx_aaf04231",
+    "label": "Create index \"LogAuditoria_acao_idx_aaf04231\" on \"LogAuditoria\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogAuditoria_acao_idx_aaf04231",
+        "table": "LogAuditoria"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogAuditoria_acao_idx_aaf04231\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_acao_idx_aaf04231\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogAuditoria_acao_idx_aaf04231\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogAuditoria_acao_idx_aaf04231\"",
+        "sql": "CREATE INDEX \"LogAuditoria_acao_idx_aaf04231\" ON \"public\".\"LogAuditoria\" (\"acao\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogAuditoria_acao_idx_aaf04231\" exists on \"LogAuditoria\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_acao_idx_aaf04231\"",
+          "i",
+          "I",
+          "\"public\".\"LogAuditoria\"",
+          "btree",
+          "[\"acao\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogAuditoria.LogAuditoria_criadoEm_idx_f1f7cf71",
+    "label": "Create index \"LogAuditoria_criadoEm_idx_f1f7cf71\" on \"LogAuditoria\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogAuditoria_criadoEm_idx_f1f7cf71",
+        "table": "LogAuditoria"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogAuditoria_criadoEm_idx_f1f7cf71\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_criadoEm_idx_f1f7cf71\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogAuditoria_criadoEm_idx_f1f7cf71\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogAuditoria_criadoEm_idx_f1f7cf71\"",
+        "sql": "CREATE INDEX \"LogAuditoria_criadoEm_idx_f1f7cf71\" ON \"public\".\"LogAuditoria\" (\"criadoEm\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogAuditoria_criadoEm_idx_f1f7cf71\" exists on \"LogAuditoria\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_criadoEm_idx_f1f7cf71\"",
+          "i",
+          "I",
+          "\"public\".\"LogAuditoria\"",
+          "btree",
+          "[\"criadoEm\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogAuditoria.LogAuditoria_entidade_entidadeId_idx_8ba55fde",
+    "label": "Create index \"LogAuditoria_entidade_entidadeId_idx_8ba55fde\" on \"LogAuditoria\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogAuditoria_entidade_entidadeId_idx_8ba55fde",
+        "table": "LogAuditoria"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogAuditoria_entidade_entidadeId_idx_8ba55fde\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_entidade_entidadeId_idx_8ba55fde\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogAuditoria_entidade_entidadeId_idx_8ba55fde\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogAuditoria_entidade_entidadeId_idx_8ba55fde\"",
+        "sql": "CREATE INDEX \"LogAuditoria_entidade_entidadeId_idx_8ba55fde\" ON \"public\".\"LogAuditoria\" (\"entidade\", \"entidadeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogAuditoria_entidade_entidadeId_idx_8ba55fde\" exists on \"LogAuditoria\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_entidade_entidadeId_idx_8ba55fde\"",
+          "i",
+          "I",
+          "\"public\".\"LogAuditoria\"",
+          "btree",
+          "[\"entidade\",\"entidadeId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LogAuditoria.LogAuditoria_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"LogAuditoria_usuarioId_idx_5f01c7d6\" on \"LogAuditoria\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LogAuditoria_usuarioId_idx_5f01c7d6",
+        "table": "LogAuditoria"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LogAuditoria_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LogAuditoria_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LogAuditoria_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"LogAuditoria_usuarioId_idx_5f01c7d6\" ON \"public\".\"LogAuditoria\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LogAuditoria_usuarioId_idx_5f01c7d6\" exists on \"LogAuditoria\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LogAuditoria_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"LogAuditoria\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LogAuditoria.LogAuditoria_usuarioId_fkey",
+    "label": "Add foreign key \"LogAuditoria_usuarioId_fkey\" on \"LogAuditoria\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LogAuditoria_usuarioId_fkey",
+        "table": "LogAuditoria"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LogAuditoria_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LogAuditoria_usuarioId_fkey",
+          "public",
+          "\"public\".\"LogAuditoria\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LogAuditoria_usuarioId_fkey\" on \"LogAuditoria\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LogAuditoria_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LogAuditoria\"\nADD CONSTRAINT \"LogAuditoria_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LogAuditoria_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LogAuditoria_usuarioId_fkey",
+          "public",
+          "\"public\".\"LogAuditoria\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  }
+]

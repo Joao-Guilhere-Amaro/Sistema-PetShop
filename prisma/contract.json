@@ -36,6 +36,18 @@
       "model": "Compra",
       "namespace": "public"
     },
+    "ConfiguracaoAgendamento": {
+      "model": "ConfiguracaoAgendamento",
+      "namespace": "public"
+    },
+    "ConfiguracaoRecibo": {
+      "model": "ConfiguracaoRecibo",
+      "namespace": "public"
+    },
+    "ConfiguracaoSistema": {
+      "model": "ConfiguracaoSistema",
+      "namespace": "public"
+    },
     "Despesa": {
       "model": "Despesa",
       "namespace": "public"
@@ -56,12 +68,20 @@
       "model": "Funcionario",
       "namespace": "public"
     },
+    "HorarioFuncionamento": {
+      "model": "HorarioFuncionamento",
+      "namespace": "public"
+    },
     "ItemCompra": {
       "model": "ItemCompra",
       "namespace": "public"
     },
     "ItemVenda": {
       "model": "ItemVenda",
+      "namespace": "public"
+    },
+    "LogAuditoria": {
+      "model": "LogAuditoria",
       "namespace": "public"
     },
     "MovimentacaoCaixa": {
@@ -97,6 +117,43 @@
     "namespaces": {
       "public": {
         "enum": {
+          "AcaoAuditoria": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CRIACAO",
+                "value": "CRIACAO"
+              },
+              {
+                "name": "ATUALIZACAO",
+                "value": "ATUALIZACAO"
+              },
+              {
+                "name": "EXCLUSAO",
+                "value": "EXCLUSAO"
+              },
+              {
+                "name": "CONSULTA",
+                "value": "CONSULTA"
+              },
+              {
+                "name": "LOGIN",
+                "value": "LOGIN"
+              },
+              {
+                "name": "LOGOUT",
+                "value": "LOGOUT"
+              },
+              {
+                "name": "EXPORTACAO",
+                "value": "EXPORTACAO"
+              },
+              {
+                "name": "OUTRO",
+                "value": "OUTRO"
+              }
+            ]
+          },
           "CategoriaDespesa": {
             "codecId": "pg/text@1",
             "members": [
@@ -147,6 +204,39 @@
               {
                 "name": "OUTROS",
                 "value": "OUTROS"
+              }
+            ]
+          },
+          "DiaSemana": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SEGUNDA",
+                "value": "SEGUNDA"
+              },
+              {
+                "name": "TERCA",
+                "value": "TERCA"
+              },
+              {
+                "name": "QUARTA",
+                "value": "QUARTA"
+              },
+              {
+                "name": "QUINTA",
+                "value": "QUINTA"
+              },
+              {
+                "name": "SEXTA",
+                "value": "SEXTA"
+              },
+              {
+                "name": "SABADO",
+                "value": "SABADO"
+              },
+              {
+                "name": "DOMINGO",
+                "value": "DOMINGO"
               }
             ]
           },
@@ -365,6 +455,23 @@
               {
                 "name": "CANCELADA",
                 "value": "CANCELADA"
+              }
+            ]
+          },
+          "TemaSistema": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CLARO",
+                "value": "CLARO"
+              },
+              {
+                "name": "ESCURO",
+                "value": "ESCURO"
+              },
+              {
+                "name": "SISTEMA",
+                "value": "SISTEMA"
               }
             ]
           },
@@ -1895,6 +2002,366 @@
               "table": "Compra"
             }
           },
+          "ConfiguracaoAgendamento": {
+            "fields": {
+              "antecedenciaMinimaMinutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "confirmacaoAutomatica": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "diasAntecedenciaMaxima": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "duracaoPadraoMinutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "intervaloEntreAgendamentosMinutos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "limiteCancelamentoHoras": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "permiteEncaixe": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "antecedenciaMinimaMinutos": {
+                  "column": "antecedenciaMinimaMinutos"
+                },
+                "confirmacaoAutomatica": {
+                  "column": "confirmacaoAutomatica"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "diasAntecedenciaMaxima": {
+                  "column": "diasAntecedenciaMaxima"
+                },
+                "duracaoPadraoMinutos": {
+                  "column": "duracaoPadraoMinutos"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "intervaloEntreAgendamentosMinutos": {
+                  "column": "intervaloEntreAgendamentosMinutos"
+                },
+                "limiteCancelamentoHoras": {
+                  "column": "limiteCancelamentoHoras"
+                },
+                "permiteEncaixe": {
+                  "column": "permiteEncaixe"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ConfiguracaoAgendamento"
+            }
+          },
+          "ConfiguracaoRecibo": {
+            "fields": {
+              "cabecalho": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "exibirCnpj": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "exibirEndereco": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "exibirLogo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "exibirTelefone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoesPadrao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rodape": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "cabecalho": {
+                  "column": "cabecalho"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "exibirCnpj": {
+                  "column": "exibirCnpj"
+                },
+                "exibirEndereco": {
+                  "column": "exibirEndereco"
+                },
+                "exibirLogo": {
+                  "column": "exibirLogo"
+                },
+                "exibirTelefone": {
+                  "column": "exibirTelefone"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "observacoesPadrao": {
+                  "column": "observacoesPadrao"
+                },
+                "rodape": {
+                  "column": "rodape"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ConfiguracaoRecibo"
+            }
+          },
+          "ConfiguracaoSistema": {
+            "fields": {
+              "alertaEstoqueBaixo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "diasAlertaVencimento": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "fusoHorario": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "moeda": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/char@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 3
+                  }
+                }
+              },
+              "nomeSistema": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "permiteVendaSemEstoque": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "tema": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TemaSistema",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "alertaEstoqueBaixo": {
+                  "column": "alertaEstoqueBaixo"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "diasAlertaVencimento": {
+                  "column": "diasAlertaVencimento"
+                },
+                "fusoHorario": {
+                  "column": "fusoHorario"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "moeda": {
+                  "column": "moeda"
+                },
+                "nomeSistema": {
+                  "column": "nomeSistema"
+                },
+                "permiteVendaSemEstoque": {
+                  "column": "permiteVendaSemEstoque"
+                },
+                "tema": {
+                  "column": "tema"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ConfiguracaoSistema"
+            }
+          },
           "Despesa": {
             "fields": {
               "canceladaEm": {
@@ -2853,6 +3320,99 @@
               "table": "Funcionario"
             }
           },
+          "HorarioFuncionamento": {
+            "fields": {
+              "aberto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "abertura": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/time-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "diaSemana": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "DiaSemana",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "fechamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/time-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "aberto": {
+                  "column": "aberto"
+                },
+                "abertura": {
+                  "column": "abertura"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "diaSemana": {
+                  "column": "diaSemana"
+                },
+                "fechamento": {
+                  "column": "fechamento"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "HorarioFuncionamento"
+            }
+          },
           "ItemCompra": {
             "fields": {
               "compraId": {
@@ -3157,6 +3717,153 @@
               },
               "namespaceId": "public",
               "table": "ItemVenda"
+            }
+          },
+          "LogAuditoria": {
+            "fields": {
+              "acao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AcaoAuditoria",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dadosAnteriores": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "dadosNovos": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "descricao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "entidade": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "entidadeId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "ip": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userAgent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "acao": {
+                  "column": "acao"
+                },
+                "criadoEm": {
+                  "column": "criadoEm"
+                },
+                "dadosAnteriores": {
+                  "column": "dadosAnteriores"
+                },
+                "dadosNovos": {
+                  "column": "dadosNovos"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "entidade": {
+                  "column": "entidade"
+                },
+                "entidadeId": {
+                  "column": "entidadeId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ip": {
+                  "column": "ip"
+                },
+                "userAgent": {
+                  "column": "userAgent"
+                },
+                "usuarioId": {
+                  "column": "usuarioId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "LogAuditoria"
             }
           },
           "MovimentacaoCaixa": {
@@ -4302,6 +5009,21 @@
                 },
                 "to": {
                   "model": "Funcionario",
+                  "namespace": "public"
+                }
+              },
+              "logsAuditoria": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "LogAuditoria",
                   "namespace": "public"
                 }
               },
@@ -5923,6 +6645,371 @@
                 }
               ]
             },
+            "ConfiguracaoAgendamento": {
+              "checks": [
+                {
+                  "expression": "\"antecedenciaMinimaMinutos\" >= 0",
+                  "name": "configuracao_agendamento_antecedencia_nao_negativa_46a9845e",
+                  "prefix": "configuracao_agendamento_antecedencia_nao_negativa"
+                },
+                {
+                  "expression": "\"limiteCancelamentoHoras\" >= 0",
+                  "name": "configuracao_agendamento_cancelamento_nao_negativo_96c240ab",
+                  "prefix": "configuracao_agendamento_cancelamento_nao_negativo"
+                },
+                {
+                  "expression": "\"diasAntecedenciaMaxima\" >= 0",
+                  "name": "configuracao_agendamento_dias_maximos_nao_negativos_9e9648a6",
+                  "prefix": "configuracao_agendamento_dias_maximos_nao_negativos"
+                },
+                {
+                  "expression": "\"duracaoPadraoMinutos\" > 0",
+                  "name": "configuracao_agendamento_duracao_positiva_e68ba7ef",
+                  "prefix": "configuracao_agendamento_duracao_positiva"
+                },
+                {
+                  "expression": "id = 1",
+                  "name": "configuracao_agendamento_instalacao_unica_7faf435e",
+                  "prefix": "configuracao_agendamento_instalacao_unica"
+                },
+                {
+                  "expression": "\"intervaloEntreAgendamentosMinutos\" >= 0",
+                  "name": "configuracao_agendamento_intervalo_nao_negativo_c424b5cc",
+                  "prefix": "configuracao_agendamento_intervalo_nao_negativo"
+                }
+              ],
+              "columns": {
+                "antecedenciaMinimaMinutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "confirmacaoAutomatica": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "diasAntecedenciaMaxima": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 90
+                  },
+                  "nullable": false
+                },
+                "duracaoPadraoMinutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 30
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "intervaloEntreAgendamentosMinutos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "limiteCancelamentoHoras": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 24
+                  },
+                  "nullable": false
+                },
+                "permiteEncaixe": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ConfiguracaoRecibo": {
+              "checks": [
+                {
+                  "expression": "id = 1",
+                  "name": "configuracao_recibo_instalacao_unica_7faf435e",
+                  "prefix": "configuracao_recibo_instalacao_unica"
+                }
+              ],
+              "columns": {
+                "cabecalho": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "exibirCnpj": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "exibirEndereco": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "exibirLogo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "exibirTelefone": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "observacoesPadrao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "rodape": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ConfiguracaoSistema": {
+              "checks": [
+                {
+                  "expression": "\"tema\" IN ('CLARO', 'ESCURO', 'SISTEMA')",
+                  "name": "ConfiguracaoSistema_tema_check_868172f3",
+                  "prefix": "ConfiguracaoSistema_tema_check"
+                },
+                {
+                  "expression": "\"diasAlertaVencimento\" >= 0",
+                  "name": "configuracao_sistema_alerta_nao_negativo_8c2a7444",
+                  "prefix": "configuracao_sistema_alerta_nao_negativo"
+                },
+                {
+                  "expression": "id = 1",
+                  "name": "configuracao_sistema_instalacao_unica_7faf435e",
+                  "prefix": "configuracao_sistema_instalacao_unica"
+                }
+              ],
+              "columns": {
+                "alertaEstoqueBaixo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "diasAlertaVencimento": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 30
+                  },
+                  "nullable": false
+                },
+                "fusoHorario": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "America/Maceio"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "moeda": {
+                  "codecId": "sql/char@1",
+                  "dataType": "pg/char",
+                  "default": {
+                    "kind": "literal",
+                    "value": "BRL"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 3
+                  }
+                },
+                "nomeSistema": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PetManager"
+                  },
+                  "nullable": false
+                },
+                "permiteVendaSemEstoque": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "tema": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "SISTEMA"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TemaSistema",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Despesa": {
               "checks": [
                 {
@@ -6703,6 +7790,100 @@
                 }
               ]
             },
+            "HorarioFuncionamento": {
+              "checks": [
+                {
+                  "expression": "\"diaSemana\" IN ('SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA', 'SABADO', 'DOMINGO')",
+                  "name": "HorarioFuncionamento_diaSemana_check_5d7a177f",
+                  "prefix": "HorarioFuncionamento_diaSemana_check"
+                },
+                {
+                  "expression": "(\"aberto\" = false) OR (\"abertura\" IS NOT NULL AND \"fechamento\" IS NOT NULL)",
+                  "name": "horario_funcionamento_aberto_precisa_intervalo_188bf997",
+                  "prefix": "horario_funcionamento_aberto_precisa_intervalo"
+                },
+                {
+                  "expression": "\"abertura\" IS NULL OR \"fechamento\" IS NULL OR \"fechamento\" > \"abertura\"",
+                  "name": "horario_funcionamento_intervalo_valido_718b0ea7",
+                  "prefix": "horario_funcionamento_intervalo_valido"
+                }
+              ],
+              "columns": {
+                "aberto": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "abertura": {
+                  "codecId": "pg/time-string@1",
+                  "dataType": "pg/time",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "diaSemana": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "DiaSemana",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "fechamento": {
+                  "codecId": "pg/time-string@1",
+                  "dataType": "pg/time",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "diaSemana"
+                  ]
+                }
+              ]
+            },
             "ItemCompra": {
               "checks": [
                 {
@@ -7046,6 +8227,153 @@
                   ],
                   "name": "ItemVenda_vendaId_idx_6df73982",
                   "prefix": "ItemVenda_vendaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "LogAuditoria": {
+              "checks": [
+                {
+                  "expression": "\"acao\" IN ('CRIACAO', 'ATUALIZACAO', 'EXCLUSAO', 'CONSULTA', 'LOGIN', 'LOGOUT', 'EXPORTACAO', 'OUTRO')",
+                  "name": "LogAuditoria_acao_check_dd034a9a",
+                  "prefix": "LogAuditoria_acao_check"
+                }
+              ],
+              "columns": {
+                "acao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AcaoAuditoria",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "criadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dadosAnteriores": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "dadosNovos": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "entidade": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "entidadeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "ip": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "userAgent": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "usuarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "LogAuditoria_usuarioId_idx_5f01c7d6"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "LogAuditoria"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "acao"
+                  ],
+                  "name": "LogAuditoria_acao_idx_aaf04231",
+                  "prefix": "LogAuditoria_acao_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "criadoEm"
+                  ],
+                  "name": "LogAuditoria_criadoEm_idx_f1f7cf71",
+                  "prefix": "LogAuditoria_criadoEm_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "entidade",
+                    "entidadeId"
+                  ],
+                  "name": "LogAuditoria_entidade_entidadeId_idx_8ba55fde",
+                  "prefix": "LogAuditoria_entidade_entidadeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuarioId"
+                  ],
+                  "name": "LogAuditoria_usuarioId_idx_5f01c7d6",
+                  "prefix": "LogAuditoria_usuarioId_idx",
                   "unique": false
                 }
               ],
@@ -8452,6 +9780,19 @@
             }
           },
           "valueSet": {
+            "AcaoAuditoria": {
+              "kind": "valueSet",
+              "values": [
+                "CRIACAO",
+                "ATUALIZACAO",
+                "EXCLUSAO",
+                "CONSULTA",
+                "LOGIN",
+                "LOGOUT",
+                "EXPORTACAO",
+                "OUTRO"
+              ]
+            },
             "CategoriaDespesa": {
               "kind": "valueSet",
               "values": [
@@ -8467,6 +9808,18 @@
                 "INSUMOS",
                 "IMPOSTOS",
                 "OUTROS"
+              ]
+            },
+            "DiaSemana": {
+              "kind": "valueSet",
+              "values": [
+                "SEGUNDA",
+                "TERCA",
+                "QUARTA",
+                "QUINTA",
+                "SEXTA",
+                "SABADO",
+                "DOMINGO"
               ]
             },
             "Especie": {
@@ -8561,6 +9914,14 @@
                 "CANCELADA"
               ]
             },
+            "TemaSistema": {
+              "kind": "valueSet",
+              "values": [
+                "CLARO",
+                "ESCURO",
+                "SISTEMA"
+              ]
+            },
             "TipoMovimentacaoCaixa": {
               "kind": "valueSet",
               "values": [
@@ -8602,10 +9963,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cb371abb03909b51f21eb4554daee7660ec86c2bca301ced0ddeffbc92f600a6"
+    "storageHash": "aa3bacc13648f28999e5ae55ffa1b225f13ec18edd55a6ca9c606b12eaa3c8ea"
   },
   "execution": {
-    "executionHash": "af6b69244a14e1d0c84f4ec07a52632dc7921c4543a5cf79c788338a95730c70",
+    "executionHash": "63858da9ce5fdc321a3dab93f8d4b67b04d236c6e5cfa68438a1e291f9eaaf63",
     "mutations": {
       "defaults": [
         {
@@ -8897,6 +10258,111 @@
             }
           },
           "ref": {
+            "entry": "ConfiguracaoAgendamento",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ConfiguracaoAgendamento",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ConfiguracaoRecibo",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ConfiguracaoRecibo",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ConfiguracaoSistema",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ConfiguracaoSistema",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "Despesa",
             "field": "createdAt",
             "namespace": "public"
@@ -9059,6 +10525,41 @@
           },
           "ref": {
             "entry": "Funcionario",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "HorarioFuncionamento",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "HorarioFuncionamento",
             "field": "updatedAt",
             "namespace": "public"
           }

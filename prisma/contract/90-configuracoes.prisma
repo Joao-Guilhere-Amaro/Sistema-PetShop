@@ -1,0 +1,98 @@
+// use prisma-8
+//
+// PetManager — configurações da instalação (uma empresa por banco).
+//
+// As tabelas singleton usam o mesmo padrão de `Empresa` (`id` fixo em 1 +
+// CHECK `id = 1`); a ausência da linha significa "usar os padrões". Não há
+// `empresaId` aqui: cada instalação tem o seu banco (README).
+// `HorarioFuncionamento` não é singleton: uma linha por dia da semana.
+
+/// Tema visual preferido da instalação.
+enum TemaSistema {
+  @@type("pg/text@1")
+  CLARO = "CLARO"
+  ESCURO = "ESCURO"
+  SISTEMA = "SISTEMA"
+}
+
+/// Dia da semana do horário de funcionamento.
+enum DiaSemana {
+  @@type("pg/text@1")
+  SEGUNDA = "SEGUNDA"
+  TERCA = "TERCA"
+  QUARTA = "QUARTA"
+  QUINTA = "QUINTA"
+  SEXTA = "SEXTA"
+  SABADO = "SABADO"
+  DOMINGO = "DOMINGO"
+}
+
+/// Configurações gerais da instalação (linha única).
+model ConfiguracaoSistema {
+  id                     Int                              @id @default(1)
+  nomeSistema            String                           @default("PetManager")
+  fusoHorario            String                           @default("America/Maceio")
+  moeda                  String(storage: char, length: 3) @default("BRL")
+  tema                   TemaSistema                      @default(SISTEMA)
+  permiteVendaSemEstoque Boolean                          @default(false)
+  alertaEstoqueBaixo     Boolean                          @default(true)
+  diasAlertaVencimento   Int                              @default(30)
+  +Timestamps
+
+  @@check(expression: sql`id = 1`, name: "configuracao_sistema_instalacao_unica")
+  @@check(expression: sql`"diasAlertaVencimento" >= 0`, name: "configuracao_sistema_alerta_nao_negativo")
+}
+
+/// Horário de funcionamento por dia da semana (uma linha por dia).
+///
+/// `abertura`/`fechamento` são horários do dia (`Time`); quando `aberto` é
+/// falso podem ser nulos. O CHECK garante o intervalo quando o dia é aberto.
+model HorarioFuncionamento {
+  id         Int       @id @default(autoincrement())
+  diaSemana  DiaSemana @unique
+  aberto     Boolean   @default(true)
+  abertura   Time?
+  fechamento Time?
+  +Timestamps
+
+  @@check(expression: sql`("aberto" = false) OR ("abertura" IS NOT NULL AND "fechamento" IS NOT NULL)`, name: "horario_funcionamento_aberto_precisa_intervalo")
+  @@check(expression: sql`"abertura" IS NULL OR "fechamento" IS NULL OR "fechamento" > "abertura"`, name: "horario_funcionamento_intervalo_valido")
+}
+
+/// Parâmetros da agenda de serviços (linha única).
+model ConfiguracaoAgendamento {
+  id                                Int     @id @default(1)
+  duracaoPadraoMinutos              Int     @default(30)
+  intervaloEntreAgendamentosMinutos Int     @default(0)
+  antecedenciaMinimaMinutos         Int     @default(0)
+  diasAntecedenciaMaxima            Int     @default(90)
+  limiteCancelamentoHoras           Int     @default(24)
+  permiteEncaixe                    Boolean @default(true)
+  confirmacaoAutomatica             Boolean @default(false)
+  +Timestamps
+
+  @@check(expression: sql`id = 1`, name: "configuracao_agendamento_instalacao_unica")
+  @@check(expression: sql`"duracaoPadraoMinutos" > 0`, name: "configuracao_agendamento_duracao_positiva")
+  @@check(expression: sql`"intervaloEntreAgendamentosMinutos" >= 0`, name: "configuracao_agendamento_intervalo_nao_negativo")
+  @@check(expression: sql`"antecedenciaMinimaMinutos" >= 0`, name: "configuracao_agendamento_antecedencia_nao_negativa")
+  @@check(expression: sql`"diasAntecedenciaMaxima" >= 0`, name: "configuracao_agendamento_dias_maximos_nao_negativos")
+  // Nome encurtado de `configuracao_agendamento_limite_cancelamento_nao_negativo`:
+  // o emit desta versão recusa prefixo de CHECK acima de 54 bytes
+  // (`CONTRACT.WIRE_NAME_PREFIX_TOO_LONG`, identificador + hash de 9 bytes).
+  @@check(expression: sql`"limiteCancelamentoHoras" >= 0`, name: "configuracao_agendamento_cancelamento_nao_negativo")
+}
+
+/// Personalização do recibo impresso (linha única).
+model ConfiguracaoRecibo {
+  id                Int     @id @default(1)
+  cabecalho         String?
+  rodape            String?
+  exibirLogo        Boolean @default(true)
+  exibirCnpj        Boolean @default(true)
+  exibirEndereco    Boolean @default(true)
+  exibirTelefone    Boolean @default(true)
+  observacoesPadrao String?
+  +Timestamps
+
+  @@check(expression: sql`id = 1`, name: "configuracao_recibo_instalacao_unica")
+}
