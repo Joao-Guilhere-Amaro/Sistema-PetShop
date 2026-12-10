@@ -40,6 +40,7 @@ model Servico {
   duracaoMinutos Int
   ativo          Boolean                          @default(true)
   itens          AgendamentoServico[]
+  itensVenda     ItemVenda[]
   +Timestamps
 
   @@index([ativo])

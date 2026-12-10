@@ -56,6 +56,7 @@ model Cliente {
   deletedAt    DateTime?
   animais      Animal[]
   agendamentos Agendamento[]
+  vendas       Venda[]
   +Timestamps
 
   @@index([nome])

@@ -74,6 +74,7 @@ model Fornecedor {
   observacoes       String?
   ativo             Boolean                              @default(true)
   produtos          Produto[]
+  compras           Compra[]
   +Timestamps
 
   @@index([razaoSocial])
@@ -103,6 +104,8 @@ model Produto {
   fornecedorId  Int?
   fornecedor    Fornecedor?                      @relation(fields: [fornecedorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   movimentacoes MovimentacaoEstoque[]
+  itensCompra   ItemCompra[]
+  itensVenda    ItemVenda[]
   +Timestamps
 
   @@index([nome])
@@ -129,10 +132,15 @@ model MovimentacaoEstoque {
   dataHora      DateTime                          @default(now())
   usuarioId     Int?
   usuario       User?                             @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  compraId      Int?
+  compra        Compra?                           @relation(fields: [compraId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  vendaId       Int?
+  venda         Venda?                            @relation(fields: [vendaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   +Timestamps
 
   @@index([tipo])
   @@index([dataHora])
   @@check(expression: sql`quantidade > 0`, name: "movimentacao_estoque_quantidade_positiva")
   @@check(expression: sql`"custoUnitario" IS NULL OR "custoUnitario" >= 0`, name: "movimentacao_estoque_custo_nao_negativo")
+  @@check(expression: sql`NOT ("compraId" IS NOT NULL AND "vendaId" IS NOT NULL)`, name: "movimentacao_estoque_origem_unica")
 }

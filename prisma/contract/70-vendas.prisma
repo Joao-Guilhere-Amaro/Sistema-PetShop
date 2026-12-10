@@ -1,0 +1,80 @@
+// use prisma-8
+//
+// PetManager — vendas (produtos e/ou serviços) e seus itens.
+//
+// Regra 2: `ItemVenda` guarda `descricao` e `precoUnitario` CONGELADOS no
+// momento da venda; mudar o catálogo depois não reescreve o histórico.
+// Regra 9: o item é produto XOR serviço — validado pelo contrato via CHECK.
+// Regra 3/4: a venda tem N itens e receberá N pagamentos na etapa 5.
+//
+// `subtotal`, `desconto` e `valorTotal` são snapshots mantidos pela aplicação
+// na mesma transação; o banco só garante a coerência aritmética básica.
+// Cancelar não apaga: muda `status` para CANCELADA e registra
+// `canceladaEm`/`motivoCancelamento` (histórico imutável, regra 11).
+
+/// Situação da venda no seu ciclo de vida.
+enum StatusVenda {
+  @@type("pg/text@1")
+  ABERTA = "ABERTA"
+  CONCLUIDA = "CONCLUIDA"
+  CANCELADA = "CANCELADA"
+}
+
+/// Venda realizada no balcão.
+///
+/// `clienteId` é opcional para permitir venda de consumidor final; quando
+/// informado, o cliente não pode ser apagado (Restrict). `funcionarioId` é o
+/// vendedor/atendente responsável, opcional.
+model Venda {
+  id                 Int                              @id @default(autoincrement())
+  numero             String?                          @unique
+  dataVenda          DateTime                         @default(now())
+  status             StatusVenda                      @default(ABERTA)
+  clienteId          Int?
+  cliente            Cliente?                         @relation(fields: [clienteId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  funcionarioId      Int?
+  funcionario        Funcionario?                     @relation(fields: [funcionarioId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subtotal           Decimal(precision: 12, scale: 2) @default(0)
+  desconto           Decimal(precision: 12, scale: 2) @default(0)
+  valorTotal         Decimal(precision: 12, scale: 2) @default(0)
+  observacoes        String?
+  canceladaEm        DateTime?
+  motivoCancelamento String?
+  itens              ItemVenda[]
+  movimentacoes      MovimentacaoEstoque[]
+  +Timestamps
+
+  @@index([dataVenda])
+  @@index([status])
+  @@check(expression: sql`"subtotal" >= 0`, name: "venda_subtotal_nao_negativo")
+  @@check(expression: sql`"desconto" >= 0`, name: "venda_desconto_nao_negativo")
+  @@check(expression: sql`"valorTotal" >= 0`, name: "venda_valor_total_nao_negativo")
+  @@check(expression: sql`"desconto" <= "subtotal"`, name: "venda_desconto_nao_excede_subtotal")
+}
+
+/// Item da venda — produto OU serviço, nunca os dois.
+///
+/// `produtoId` e `servicoId` são opcionais apenas para permitir o XOR. O CHECK
+/// `item_venda_produto_xor_servico` exige exatamente um dos dois preenchido.
+/// `descricao` é o snapshot do nome e `precoUnitario` o preço praticado; não há
+/// FK obrigatória para o preço atual do catálogo (regra 2).
+model ItemVenda {
+  id            Int                              @id @default(autoincrement())
+  vendaId       Int
+  venda         Venda                            @relation(fields: [vendaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  produtoId     Int?
+  produto       Produto?                         @relation(fields: [produtoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  servicoId     Int?
+  servico       Servico?                         @relation(fields: [servicoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  descricao     String
+  quantidade    Decimal(precision: 12, scale: 3) @default(1)
+  precoUnitario Decimal(precision: 10, scale: 2)
+  desconto      Decimal(precision: 10, scale: 2) @default(0)
+  +Timestamps
+
+  @@check(expression: sql`quantidade > 0`, name: "item_venda_quantidade_positiva")
+  @@check(expression: sql`"precoUnitario" >= 0`, name: "item_venda_preco_nao_negativo")
+  @@check(expression: sql`"desconto" >= 0`, name: "item_venda_desconto_nao_negativo")
+  @@check(expression: sql`"desconto" <= "precoUnitario" * quantidade`, name: "item_venda_desconto_nao_excede_linha")
+  @@check(expression: sql`(("produtoId" IS NULL) <> ("servicoId" IS NULL))`, name: "item_venda_produto_xor_servico")
+}

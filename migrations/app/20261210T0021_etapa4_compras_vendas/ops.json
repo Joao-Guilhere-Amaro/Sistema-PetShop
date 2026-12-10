@@ -1,0 +1,1753 @@
+[
+  {
+    "id": "table.Compra",
+    "label": "Create table \"Compra\"",
+    "summary": "Creates table \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Compra\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Compra\"",
+        "sql": "CREATE TABLE \"public\".\"Compra\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataCompra\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataRecebimento\" timestamptz(3),\n  \"fornecedorId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"numero\" text,\n  \"observacoes\" text,\n  \"status\" text DEFAULT 'PENDENTE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"usuarioId\" int4,\n  \"valorTotal\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Compra_status_check_a39a0a6b\" CHECK (\"status\" IN ('PENDENTE', 'RECEBIDA', 'CANCELADA')),\n  CONSTRAINT \"compra_recebimento_apos_compra_99551c4c\" CHECK (\"dataRecebimento\" IS NULL OR \"dataRecebimento\" >= \"dataCompra\"),\n  CONSTRAINT \"compra_valor_total_nao_negativo_c63972f9\" CHECK (\"valorTotal\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Compra\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Compra\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Compra\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ItemCompra",
+    "label": "Create table \"ItemCompra\"",
+    "summary": "Creates table \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ItemCompra\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemCompra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ItemCompra\"",
+        "sql": "CREATE TABLE \"public\".\"ItemCompra\" (\n  \"compraId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"custoUnitario\" numeric(10,2) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"produtoId\" int4 NOT NULL,\n  \"quantidade\" numeric(12,3) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"item_compra_custo_nao_negativo_495bfec1\" CHECK (\"custoUnitario\" >= 0),\n  CONSTRAINT \"item_compra_quantidade_positiva_83eeadeb\" CHECK (quantidade > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ItemCompra\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemCompra\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ItemCompra\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ItemVenda",
+    "label": "Create table \"ItemVenda\"",
+    "summary": "Creates table \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ItemVenda\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ItemVenda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ItemVenda\"",
+        "sql": "CREATE TABLE \"public\".\"ItemVenda\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"desconto\" numeric(10,2) DEFAULT '0.00'::numeric(10,2) NOT NULL,\n  \"descricao\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"precoUnitario\" numeric(10,2) NOT NULL,\n  \"produtoId\" int4,\n  \"quantidade\" numeric(12,3) DEFAULT '1.000'::numeric(12,3) NOT NULL,\n  \"servicoId\" int4,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"vendaId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"item_venda_desconto_nao_excede_linha_74f16cf9\" CHECK (\"desconto\" <= \"precoUnitario\" * quantidade),\n  CONSTRAINT \"item_venda_desconto_nao_negativo_f5950f6e\" CHECK (\"desconto\" >= 0),\n  CONSTRAINT \"item_venda_preco_nao_negativo_45f185f6\" CHECK (\"precoUnitario\" >= 0),\n  CONSTRAINT \"item_venda_produto_xor_servico_3d4bffa9\" CHECK (((\"produtoId\" IS NULL) <> (\"servicoId\" IS NULL))),\n  CONSTRAINT \"item_venda_quantidade_positiva_83eeadeb\" CHECK (quantidade > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ItemVenda\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ItemVenda\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Venda",
+    "label": "Create table \"Venda\"",
+    "summary": "Creates table \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Venda\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Venda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Venda\"",
+        "sql": "CREATE TABLE \"public\".\"Venda\" (\n  \"canceladaEm\" timestamptz(3),\n  \"clienteId\" int4,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataVenda\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"desconto\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  \"funcionarioId\" int4,\n  \"id\" SERIAL NOT NULL,\n  \"motivoCancelamento\" text,\n  \"numero\" text,\n  \"observacoes\" text,\n  \"status\" text DEFAULT 'ABERTA' NOT NULL,\n  \"subtotal\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"valorTotal\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Venda_status_check_b49cd707\" CHECK (\"status\" IN ('ABERTA', 'CONCLUIDA', 'CANCELADA')),\n  CONSTRAINT \"venda_desconto_nao_excede_subtotal_8f7e1671\" CHECK (\"desconto\" <= \"subtotal\"),\n  CONSTRAINT \"venda_desconto_nao_negativo_f5950f6e\" CHECK (\"desconto\" >= 0),\n  CONSTRAINT \"venda_subtotal_nao_negativo_1411f68b\" CHECK (\"subtotal\" >= 0),\n  CONSTRAINT \"venda_valor_total_nao_negativo_c63972f9\" CHECK (\"valorTotal\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Venda\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Venda\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Venda\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.MovimentacaoEstoque.compraId",
+    "label": "Add column \"compraId\" to \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "compraId",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"compraId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "compraId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"compraId\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"compraId\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\" ADD COLUMN \"compraId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"compraId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "compraId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"compraId\" on \"MovimentacaoEstoque\""
+        }
+      },
+      {
+        "description": "verify column \"compraId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "compraId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MovimentacaoEstoque.vendaId",
+    "label": "Add column \"vendaId\" to \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "vendaId",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"vendaId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "vendaId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"vendaId\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"vendaId\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\" ADD COLUMN \"vendaId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"vendaId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "vendaId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"vendaId\" on \"MovimentacaoEstoque\""
+        }
+      },
+      {
+        "description": "verify column \"vendaId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "vendaId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Compra.Compra_numero_key",
+    "label": "Add unique constraint on \"Compra\" (numero)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Compra_numero_key",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Compra_numero_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Compra_numero_key",
+          "public",
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Compra_numero_key\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Compra_numero_key\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD CONSTRAINT \"Compra_numero_key\" UNIQUE (\"numero\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Compra_numero_key\" exists on (numero)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Compra_numero_key",
+          "public",
+          "\"public\".\"Compra\"",
+          "u",
+          "[\"numero\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.MovimentacaoEstoque.movimentacao_estoque_origem_unica_10e9d62f",
+    "label": "Add check constraint \"movimentacao_estoque_origem_unica_10e9d62f\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "movimentacao_estoque_origem_unica_10e9d62f",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"movimentacao_estoque_origem_unica_10e9d62f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "movimentacao_estoque_origem_unica_10e9d62f",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"movimentacao_estoque_origem_unica_10e9d62f\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"movimentacao_estoque_origem_unica_10e9d62f\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\" ADD CONSTRAINT \"movimentacao_estoque_origem_unica_10e9d62f\" CHECK (NOT (\"compraId\" IS NOT NULL AND \"vendaId\" IS NOT NULL))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"movimentacao_estoque_origem_unica_10e9d62f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "movimentacao_estoque_origem_unica_10e9d62f",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Venda.Venda_numero_key",
+    "label": "Add unique constraint on \"Venda\" (numero)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Venda_numero_key",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Venda_numero_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Venda_numero_key",
+          "public",
+          "\"public\".\"Venda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Venda_numero_key\" on \"Venda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Venda_numero_key\"",
+        "sql": "ALTER TABLE \"public\".\"Venda\" ADD CONSTRAINT \"Venda_numero_key\" UNIQUE (\"numero\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Venda_numero_key\" exists on (numero)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Venda_numero_key",
+          "public",
+          "\"public\".\"Venda\"",
+          "u",
+          "[\"numero\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Compra.Compra_dataCompra_idx_328c1021",
+    "label": "Create index \"Compra_dataCompra_idx_328c1021\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Compra_dataCompra_idx_328c1021",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Compra_dataCompra_idx_328c1021\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_dataCompra_idx_328c1021\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Compra_dataCompra_idx_328c1021\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Compra_dataCompra_idx_328c1021\"",
+        "sql": "CREATE INDEX \"Compra_dataCompra_idx_328c1021\" ON \"public\".\"Compra\" (\"dataCompra\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Compra_dataCompra_idx_328c1021\" exists on \"Compra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_dataCompra_idx_328c1021\"",
+          "i",
+          "I",
+          "\"public\".\"Compra\"",
+          "btree",
+          "[\"dataCompra\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Compra.Compra_fornecedorId_idx_26e93e22",
+    "label": "Create index \"Compra_fornecedorId_idx_26e93e22\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Compra_fornecedorId_idx_26e93e22",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Compra_fornecedorId_idx_26e93e22\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_fornecedorId_idx_26e93e22\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Compra_fornecedorId_idx_26e93e22\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Compra_fornecedorId_idx_26e93e22\"",
+        "sql": "CREATE INDEX \"Compra_fornecedorId_idx_26e93e22\" ON \"public\".\"Compra\" (\"fornecedorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Compra_fornecedorId_idx_26e93e22\" exists on \"Compra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_fornecedorId_idx_26e93e22\"",
+          "i",
+          "I",
+          "\"public\".\"Compra\"",
+          "btree",
+          "[\"fornecedorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Compra.Compra_status_idx_e98638ab",
+    "label": "Create index \"Compra_status_idx_e98638ab\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Compra_status_idx_e98638ab",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Compra_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Compra_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Compra_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Compra_status_idx_e98638ab\" ON \"public\".\"Compra\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Compra_status_idx_e98638ab\" exists on \"Compra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"Compra\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Compra.Compra_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"Compra_usuarioId_idx_5f01c7d6\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Compra_usuarioId_idx_5f01c7d6",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Compra_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Compra_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Compra_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"Compra_usuarioId_idx_5f01c7d6\" ON \"public\".\"Compra\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Compra_usuarioId_idx_5f01c7d6\" exists on \"Compra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"Compra\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemCompra.ItemCompra_compraId_idx_d088a211",
+    "label": "Create index \"ItemCompra_compraId_idx_d088a211\" on \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemCompra_compraId_idx_d088a211",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemCompra_compraId_idx_d088a211\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemCompra_compraId_idx_d088a211\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemCompra_compraId_idx_d088a211\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemCompra_compraId_idx_d088a211\"",
+        "sql": "CREATE INDEX \"ItemCompra_compraId_idx_d088a211\" ON \"public\".\"ItemCompra\" (\"compraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemCompra_compraId_idx_d088a211\" exists on \"ItemCompra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemCompra_compraId_idx_d088a211\"",
+          "i",
+          "I",
+          "\"public\".\"ItemCompra\"",
+          "btree",
+          "[\"compraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemCompra.ItemCompra_produtoId_idx_eb62fdb9",
+    "label": "Create index \"ItemCompra_produtoId_idx_eb62fdb9\" on \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemCompra_produtoId_idx_eb62fdb9",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemCompra_produtoId_idx_eb62fdb9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemCompra_produtoId_idx_eb62fdb9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemCompra_produtoId_idx_eb62fdb9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemCompra_produtoId_idx_eb62fdb9\"",
+        "sql": "CREATE INDEX \"ItemCompra_produtoId_idx_eb62fdb9\" ON \"public\".\"ItemCompra\" (\"produtoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemCompra_produtoId_idx_eb62fdb9\" exists on \"ItemCompra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemCompra_produtoId_idx_eb62fdb9\"",
+          "i",
+          "I",
+          "\"public\".\"ItemCompra\"",
+          "btree",
+          "[\"produtoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemVenda.ItemVenda_produtoId_idx_eb62fdb9",
+    "label": "Create index \"ItemVenda_produtoId_idx_eb62fdb9\" on \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemVenda_produtoId_idx_eb62fdb9",
+        "table": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemVenda_produtoId_idx_eb62fdb9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda_produtoId_idx_eb62fdb9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemVenda_produtoId_idx_eb62fdb9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemVenda_produtoId_idx_eb62fdb9\"",
+        "sql": "CREATE INDEX \"ItemVenda_produtoId_idx_eb62fdb9\" ON \"public\".\"ItemVenda\" (\"produtoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemVenda_produtoId_idx_eb62fdb9\" exists on \"ItemVenda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda_produtoId_idx_eb62fdb9\"",
+          "i",
+          "I",
+          "\"public\".\"ItemVenda\"",
+          "btree",
+          "[\"produtoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemVenda.ItemVenda_servicoId_idx_49e97e5d",
+    "label": "Create index \"ItemVenda_servicoId_idx_49e97e5d\" on \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemVenda_servicoId_idx_49e97e5d",
+        "table": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemVenda_servicoId_idx_49e97e5d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda_servicoId_idx_49e97e5d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemVenda_servicoId_idx_49e97e5d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemVenda_servicoId_idx_49e97e5d\"",
+        "sql": "CREATE INDEX \"ItemVenda_servicoId_idx_49e97e5d\" ON \"public\".\"ItemVenda\" (\"servicoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemVenda_servicoId_idx_49e97e5d\" exists on \"ItemVenda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda_servicoId_idx_49e97e5d\"",
+          "i",
+          "I",
+          "\"public\".\"ItemVenda\"",
+          "btree",
+          "[\"servicoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ItemVenda.ItemVenda_vendaId_idx_6df73982",
+    "label": "Create index \"ItemVenda_vendaId_idx_6df73982\" on \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ItemVenda_vendaId_idx_6df73982",
+        "table": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ItemVenda_vendaId_idx_6df73982\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda_vendaId_idx_6df73982\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ItemVenda_vendaId_idx_6df73982\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ItemVenda_vendaId_idx_6df73982\"",
+        "sql": "CREATE INDEX \"ItemVenda_vendaId_idx_6df73982\" ON \"public\".\"ItemVenda\" (\"vendaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ItemVenda_vendaId_idx_6df73982\" exists on \"ItemVenda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ItemVenda_vendaId_idx_6df73982\"",
+          "i",
+          "I",
+          "\"public\".\"ItemVenda\"",
+          "btree",
+          "[\"vendaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoEstoque.MovimentacaoEstoque_compraId_idx_d088a211",
+    "label": "Create index \"MovimentacaoEstoque_compraId_idx_d088a211\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoEstoque_compraId_idx_d088a211",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoEstoque_compraId_idx_d088a211\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoEstoque_compraId_idx_d088a211\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoEstoque_compraId_idx_d088a211\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoEstoque_compraId_idx_d088a211\"",
+        "sql": "CREATE INDEX \"MovimentacaoEstoque_compraId_idx_d088a211\" ON \"public\".\"MovimentacaoEstoque\" (\"compraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoEstoque_compraId_idx_d088a211\" exists on \"MovimentacaoEstoque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoEstoque_compraId_idx_d088a211\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "btree",
+          "[\"compraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoEstoque.MovimentacaoEstoque_vendaId_idx_6df73982",
+    "label": "Create index \"MovimentacaoEstoque_vendaId_idx_6df73982\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoEstoque_vendaId_idx_6df73982",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoEstoque_vendaId_idx_6df73982\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoEstoque_vendaId_idx_6df73982\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoEstoque_vendaId_idx_6df73982\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoEstoque_vendaId_idx_6df73982\"",
+        "sql": "CREATE INDEX \"MovimentacaoEstoque_vendaId_idx_6df73982\" ON \"public\".\"MovimentacaoEstoque\" (\"vendaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoEstoque_vendaId_idx_6df73982\" exists on \"MovimentacaoEstoque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoEstoque_vendaId_idx_6df73982\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "btree",
+          "[\"vendaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Venda.Venda_clienteId_idx_7ae16308",
+    "label": "Create index \"Venda_clienteId_idx_7ae16308\" on \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venda_clienteId_idx_7ae16308",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venda_clienteId_idx_7ae16308\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_clienteId_idx_7ae16308\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Venda_clienteId_idx_7ae16308\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Venda_clienteId_idx_7ae16308\"",
+        "sql": "CREATE INDEX \"Venda_clienteId_idx_7ae16308\" ON \"public\".\"Venda\" (\"clienteId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venda_clienteId_idx_7ae16308\" exists on \"Venda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_clienteId_idx_7ae16308\"",
+          "i",
+          "I",
+          "\"public\".\"Venda\"",
+          "btree",
+          "[\"clienteId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Venda.Venda_dataVenda_idx_64714b64",
+    "label": "Create index \"Venda_dataVenda_idx_64714b64\" on \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venda_dataVenda_idx_64714b64",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venda_dataVenda_idx_64714b64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_dataVenda_idx_64714b64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Venda_dataVenda_idx_64714b64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Venda_dataVenda_idx_64714b64\"",
+        "sql": "CREATE INDEX \"Venda_dataVenda_idx_64714b64\" ON \"public\".\"Venda\" (\"dataVenda\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venda_dataVenda_idx_64714b64\" exists on \"Venda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_dataVenda_idx_64714b64\"",
+          "i",
+          "I",
+          "\"public\".\"Venda\"",
+          "btree",
+          "[\"dataVenda\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Venda.Venda_funcionarioId_idx_c2f05cc3",
+    "label": "Create index \"Venda_funcionarioId_idx_c2f05cc3\" on \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venda_funcionarioId_idx_c2f05cc3",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venda_funcionarioId_idx_c2f05cc3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_funcionarioId_idx_c2f05cc3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Venda_funcionarioId_idx_c2f05cc3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Venda_funcionarioId_idx_c2f05cc3\"",
+        "sql": "CREATE INDEX \"Venda_funcionarioId_idx_c2f05cc3\" ON \"public\".\"Venda\" (\"funcionarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venda_funcionarioId_idx_c2f05cc3\" exists on \"Venda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_funcionarioId_idx_c2f05cc3\"",
+          "i",
+          "I",
+          "\"public\".\"Venda\"",
+          "btree",
+          "[\"funcionarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Venda.Venda_status_idx_e98638ab",
+    "label": "Create index \"Venda_status_idx_e98638ab\" on \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venda_status_idx_e98638ab",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venda_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Venda_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Venda_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Venda_status_idx_e98638ab\" ON \"public\".\"Venda\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venda_status_idx_e98638ab\" exists on \"Venda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Venda_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"Venda\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Compra.Compra_fornecedorId_fkey",
+    "label": "Add foreign key \"Compra_fornecedorId_fkey\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Compra_fornecedorId_fkey",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Compra_fornecedorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Compra_fornecedorId_fkey",
+          "public",
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Compra_fornecedorId_fkey\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Compra_fornecedorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\"\nADD CONSTRAINT \"Compra_fornecedorId_fkey\"\nFOREIGN KEY (\"fornecedorId\")\nREFERENCES \"public\".\"Fornecedor\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Compra_fornecedorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Compra_fornecedorId_fkey",
+          "public",
+          "\"public\".\"Compra\"",
+          "f",
+          "[\"fornecedorId\"]",
+          "\"public\".\"Fornecedor\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Compra.Compra_usuarioId_fkey",
+    "label": "Add foreign key \"Compra_usuarioId_fkey\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Compra_usuarioId_fkey",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Compra_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Compra_usuarioId_fkey",
+          "public",
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Compra_usuarioId_fkey\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Compra_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\"\nADD CONSTRAINT \"Compra_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Compra_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Compra_usuarioId_fkey",
+          "public",
+          "\"public\".\"Compra\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemCompra.ItemCompra_compraId_fkey",
+    "label": "Add foreign key \"ItemCompra_compraId_fkey\" on \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemCompra_compraId_fkey",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemCompra_compraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemCompra_compraId_fkey",
+          "public",
+          "\"public\".\"ItemCompra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemCompra_compraId_fkey\" on \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemCompra_compraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemCompra\"\nADD CONSTRAINT \"ItemCompra_compraId_fkey\"\nFOREIGN KEY (\"compraId\")\nREFERENCES \"public\".\"Compra\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemCompra_compraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemCompra_compraId_fkey",
+          "public",
+          "\"public\".\"ItemCompra\"",
+          "f",
+          "[\"compraId\"]",
+          "\"public\".\"Compra\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemCompra.ItemCompra_produtoId_fkey",
+    "label": "Add foreign key \"ItemCompra_produtoId_fkey\" on \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemCompra_produtoId_fkey",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemCompra_produtoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemCompra_produtoId_fkey",
+          "public",
+          "\"public\".\"ItemCompra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemCompra_produtoId_fkey\" on \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemCompra_produtoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemCompra\"\nADD CONSTRAINT \"ItemCompra_produtoId_fkey\"\nFOREIGN KEY (\"produtoId\")\nREFERENCES \"public\".\"Produto\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemCompra_produtoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemCompra_produtoId_fkey",
+          "public",
+          "\"public\".\"ItemCompra\"",
+          "f",
+          "[\"produtoId\"]",
+          "\"public\".\"Produto\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemVenda.ItemVenda_produtoId_fkey",
+    "label": "Add foreign key \"ItemVenda_produtoId_fkey\" on \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemVenda_produtoId_fkey",
+        "table": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemVenda_produtoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVenda_produtoId_fkey",
+          "public",
+          "\"public\".\"ItemVenda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemVenda_produtoId_fkey\" on \"ItemVenda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemVenda_produtoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVenda\"\nADD CONSTRAINT \"ItemVenda_produtoId_fkey\"\nFOREIGN KEY (\"produtoId\")\nREFERENCES \"public\".\"Produto\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemVenda_produtoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemVenda_produtoId_fkey",
+          "public",
+          "\"public\".\"ItemVenda\"",
+          "f",
+          "[\"produtoId\"]",
+          "\"public\".\"Produto\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemVenda.ItemVenda_servicoId_fkey",
+    "label": "Add foreign key \"ItemVenda_servicoId_fkey\" on \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemVenda_servicoId_fkey",
+        "table": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemVenda_servicoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVenda_servicoId_fkey",
+          "public",
+          "\"public\".\"ItemVenda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemVenda_servicoId_fkey\" on \"ItemVenda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemVenda_servicoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVenda\"\nADD CONSTRAINT \"ItemVenda_servicoId_fkey\"\nFOREIGN KEY (\"servicoId\")\nREFERENCES \"public\".\"Servico\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemVenda_servicoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemVenda_servicoId_fkey",
+          "public",
+          "\"public\".\"ItemVenda\"",
+          "f",
+          "[\"servicoId\"]",
+          "\"public\".\"Servico\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ItemVenda.ItemVenda_vendaId_fkey",
+    "label": "Add foreign key \"ItemVenda_vendaId_fkey\" on \"ItemVenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ItemVenda_vendaId_fkey",
+        "table": "ItemVenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ItemVenda_vendaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemVenda_vendaId_fkey",
+          "public",
+          "\"public\".\"ItemVenda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ItemVenda_vendaId_fkey\" on \"ItemVenda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ItemVenda_vendaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ItemVenda\"\nADD CONSTRAINT \"ItemVenda_vendaId_fkey\"\nFOREIGN KEY (\"vendaId\")\nREFERENCES \"public\".\"Venda\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ItemVenda_vendaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ItemVenda_vendaId_fkey",
+          "public",
+          "\"public\".\"ItemVenda\"",
+          "f",
+          "[\"vendaId\"]",
+          "\"public\".\"Venda\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoEstoque.MovimentacaoEstoque_compraId_fkey",
+    "label": "Add foreign key \"MovimentacaoEstoque_compraId_fkey\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoEstoque_compraId_fkey",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoEstoque_compraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_compraId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoEstoque_compraId_fkey\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoEstoque_compraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\"\nADD CONSTRAINT \"MovimentacaoEstoque_compraId_fkey\"\nFOREIGN KEY (\"compraId\")\nREFERENCES \"public\".\"Compra\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoEstoque_compraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_compraId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "f",
+          "[\"compraId\"]",
+          "\"public\".\"Compra\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Venda.Venda_clienteId_fkey",
+    "label": "Add foreign key \"Venda_clienteId_fkey\" on \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Venda_clienteId_fkey",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Venda_clienteId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Venda_clienteId_fkey",
+          "public",
+          "\"public\".\"Venda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Venda_clienteId_fkey\" on \"Venda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Venda_clienteId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Venda\"\nADD CONSTRAINT \"Venda_clienteId_fkey\"\nFOREIGN KEY (\"clienteId\")\nREFERENCES \"public\".\"Cliente\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Venda_clienteId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Venda_clienteId_fkey",
+          "public",
+          "\"public\".\"Venda\"",
+          "f",
+          "[\"clienteId\"]",
+          "\"public\".\"Cliente\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Venda.Venda_funcionarioId_fkey",
+    "label": "Add foreign key \"Venda_funcionarioId_fkey\" on \"Venda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Venda_funcionarioId_fkey",
+        "table": "Venda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Venda_funcionarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Venda_funcionarioId_fkey",
+          "public",
+          "\"public\".\"Venda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Venda_funcionarioId_fkey\" on \"Venda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Venda_funcionarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Venda\"\nADD CONSTRAINT \"Venda_funcionarioId_fkey\"\nFOREIGN KEY (\"funcionarioId\")\nREFERENCES \"public\".\"Funcionario\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Venda_funcionarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Venda_funcionarioId_fkey",
+          "public",
+          "\"public\".\"Venda\"",
+          "f",
+          "[\"funcionarioId\"]",
+          "\"public\".\"Funcionario\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoEstoque.MovimentacaoEstoque_vendaId_fkey",
+    "label": "Add foreign key \"MovimentacaoEstoque_vendaId_fkey\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoEstoque_vendaId_fkey",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoEstoque_vendaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_vendaId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoEstoque_vendaId_fkey\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoEstoque_vendaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\"\nADD CONSTRAINT \"MovimentacaoEstoque_vendaId_fkey\"\nFOREIGN KEY (\"vendaId\")\nREFERENCES \"public\".\"Venda\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoEstoque_vendaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_vendaId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "f",
+          "[\"vendaId\"]",
+          "\"public\".\"Venda\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  }
+]

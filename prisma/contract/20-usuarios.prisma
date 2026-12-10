@@ -36,6 +36,7 @@ model User {
   ultimoLogin          DateTime?
   funcionario          Funcionario?
   movimentacoesEstoque MovimentacaoEstoque[]
+  compras              Compra[]
   +Timestamps
 
   @@index([papel])
@@ -63,6 +64,7 @@ model Funcionario {
   userId       Int?                            @unique
   user         User?                           @relation(fields: [userId], references: [id], onDelete: SetNull)
   agendamentos Agendamento[]
+  vendas       Venda[]
   +Timestamps
 
   @@index([ativo])

@@ -28,6 +28,10 @@
       "model": "Cliente",
       "namespace": "public"
     },
+    "Compra": {
+      "model": "Compra",
+      "namespace": "public"
+    },
     "Empresa": {
       "model": "Empresa",
       "namespace": "public"
@@ -38,6 +42,14 @@
     },
     "Funcionario": {
       "model": "Funcionario",
+      "namespace": "public"
+    },
+    "ItemCompra": {
+      "model": "ItemCompra",
+      "namespace": "public"
+    },
+    "ItemVenda": {
+      "model": "ItemVenda",
       "namespace": "public"
     },
     "MovimentacaoEstoque": {
@@ -54,6 +66,10 @@
     },
     "User": {
       "model": "User",
+      "namespace": "public"
+    },
+    "Venda": {
+      "model": "Venda",
       "namespace": "public"
     }
   },
@@ -154,6 +170,40 @@
               {
                 "name": "NAO_COMPARECEU",
                 "value": "NAO_COMPARECEU"
+              }
+            ]
+          },
+          "StatusCompra": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDENTE",
+                "value": "PENDENTE"
+              },
+              {
+                "name": "RECEBIDA",
+                "value": "RECEBIDA"
+              },
+              {
+                "name": "CANCELADA",
+                "value": "CANCELADA"
+              }
+            ]
+          },
+          "StatusVenda": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ABERTA",
+                "value": "ABERTA"
+              },
+              {
+                "name": "CONCLUIDA",
+                "value": "CONCLUIDA"
+              },
+              {
+                "name": "CANCELADA",
+                "value": "CANCELADA"
               }
             ]
           },
@@ -1198,6 +1248,21 @@
                   "model": "Animal",
                   "namespace": "public"
                 }
+              },
+              "vendas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clienteId"
+                  ]
+                },
+                "to": {
+                  "model": "Venda",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1259,6 +1324,212 @@
               },
               "namespaceId": "public",
               "table": "Cliente"
+            }
+          },
+          "Compra": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataCompra": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataRecebimento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fornecedorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "numero": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StatusCompra",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "valorTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "fornecedor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fornecedorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Fornecedor",
+                  "namespace": "public"
+                }
+              },
+              "itens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "compraId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemCompra",
+                  "namespace": "public"
+                }
+              },
+              "movimentacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "compraId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoEstoque",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dataCompra": {
+                  "column": "dataCompra"
+                },
+                "dataRecebimento": {
+                  "column": "dataRecebimento"
+                },
+                "fornecedorId": {
+                  "column": "fornecedorId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "numero": {
+                  "column": "numero"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "usuarioId": {
+                  "column": "usuarioId"
+                },
+                "valorTotal": {
+                  "column": "valorTotal"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Compra"
             }
           },
           "Empresa": {
@@ -1586,6 +1857,21 @@
               }
             },
             "relations": {
+              "compras": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fornecedorId"
+                  ]
+                },
+                "to": {
+                  "model": "Compra",
+                  "namespace": "public"
+                }
+              },
               "produtos": {
                 "cardinality": "1:N",
                 "on": {
@@ -1791,6 +2077,21 @@
                   "model": "User",
                   "namespace": "public"
                 }
+              },
+              "vendas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "funcionarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Venda",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1836,8 +2137,321 @@
               "table": "Funcionario"
             }
           },
+          "ItemCompra": {
+            "fields": {
+              "compraId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "custoUnitario": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "produtoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantidade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "compra": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "compraId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Compra",
+                  "namespace": "public"
+                }
+              },
+              "produto": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "produtoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "compraId": {
+                  "column": "compraId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "custoUnitario": {
+                  "column": "custoUnitario"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "produtoId": {
+                  "column": "produtoId"
+                },
+                "quantidade": {
+                  "column": "quantidade"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ItemCompra"
+            }
+          },
+          "ItemVenda": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "desconto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "precoUnitario": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "produtoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantidade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                }
+              },
+              "servicoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "vendaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "produto": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "produtoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              },
+              "servico": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "servicoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Servico",
+                  "namespace": "public"
+                }
+              },
+              "venda": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "vendaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venda",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "desconto": {
+                  "column": "desconto"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "precoUnitario": {
+                  "column": "precoUnitario"
+                },
+                "produtoId": {
+                  "column": "produtoId"
+                },
+                "quantidade": {
+                  "column": "quantidade"
+                },
+                "servicoId": {
+                  "column": "servicoId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "vendaId": {
+                  "column": "vendaId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ItemVenda"
+            }
+          },
           "MovimentacaoEstoque": {
             "fields": {
+              "compraId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1937,9 +2551,32 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "vendaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "compra": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "compraId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Compra",
+                  "namespace": "public"
+                }
+              },
               "produto": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1971,10 +2608,29 @@
                   "model": "User",
                   "namespace": "public"
                 }
+              },
+              "venda": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "vendaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venda",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "compraId": {
+                  "column": "compraId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -2007,6 +2663,9 @@
                 },
                 "usuarioId": {
                   "column": "usuarioId"
+                },
+                "vendaId": {
+                  "column": "vendaId"
                 }
               },
               "namespaceId": "public",
@@ -2171,6 +2830,36 @@
                   "namespace": "public"
                 }
               },
+              "itensCompra": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "produtoId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemCompra",
+                  "namespace": "public"
+                }
+              },
+              "itensVenda": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "produtoId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVenda",
+                  "namespace": "public"
+                }
+              },
               "movimentacoes": {
                 "cardinality": "1:N",
                 "on": {
@@ -2320,6 +3009,21 @@
                   "model": "AgendamentoServico",
                   "namespace": "public"
                 }
+              },
+              "itensVenda": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "servicoId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVenda",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -2442,6 +3146,21 @@
               }
             },
             "relations": {
+              "compras": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Compra",
+                  "namespace": "public"
+                }
+              },
               "funcionario": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -2509,6 +3228,250 @@
               },
               "namespaceId": "public",
               "table": "User"
+            }
+          },
+          "Venda": {
+            "fields": {
+              "canceladaEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "clienteId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataVenda": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "desconto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "funcionarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivoCancelamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "numero": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StatusVenda",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "subtotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "valorTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cliente": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "clienteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cliente",
+                  "namespace": "public"
+                }
+              },
+              "funcionario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "funcionarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Funcionario",
+                  "namespace": "public"
+                }
+              },
+              "itens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendaId"
+                  ]
+                },
+                "to": {
+                  "model": "ItemVenda",
+                  "namespace": "public"
+                }
+              },
+              "movimentacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendaId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoEstoque",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "canceladaEm": {
+                  "column": "canceladaEm"
+                },
+                "clienteId": {
+                  "column": "clienteId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dataVenda": {
+                  "column": "dataVenda"
+                },
+                "desconto": {
+                  "column": "desconto"
+                },
+                "funcionarioId": {
+                  "column": "funcionarioId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivoCancelamento": {
+                  "column": "motivoCancelamento"
+                },
+                "numero": {
+                  "column": "numero"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "subtotal": {
+                  "column": "subtotal"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "valorTotal": {
+                  "column": "valorTotal"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Venda"
             }
           }
         }
@@ -3431,6 +4394,214 @@
               },
               "uniques": []
             },
+            "Compra": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('PENDENTE', 'RECEBIDA', 'CANCELADA')",
+                  "name": "Compra_status_check_a39a0a6b",
+                  "prefix": "Compra_status_check"
+                },
+                {
+                  "expression": "\"dataRecebimento\" IS NULL OR \"dataRecebimento\" >= \"dataCompra\"",
+                  "name": "compra_recebimento_apos_compra_99551c4c",
+                  "prefix": "compra_recebimento_apos_compra"
+                },
+                {
+                  "expression": "\"valorTotal\" >= 0",
+                  "name": "compra_valor_total_nao_negativo_c63972f9",
+                  "prefix": "compra_valor_total_nao_negativo"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataCompra": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataRecebimento": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fornecedorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "numero": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDENTE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StatusCompra",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usuarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "valorTotal": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Compra_fornecedorId_idx_26e93e22"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "fornecedorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Compra"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Fornecedor"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Compra_usuarioId_idx_5f01c7d6"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Compra"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "dataCompra"
+                  ],
+                  "name": "Compra_dataCompra_idx_328c1021",
+                  "prefix": "Compra_dataCompra_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "fornecedorId"
+                  ],
+                  "name": "Compra_fornecedorId_idx_26e93e22",
+                  "prefix": "Compra_fornecedorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "Compra_status_idx_e98638ab",
+                  "prefix": "Compra_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuarioId"
+                  ],
+                  "name": "Compra_usuarioId_idx_5f01c7d6",
+                  "prefix": "Compra_usuarioId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "numero"
+                  ]
+                }
+              ]
+            },
             "Empresa": {
               "checks": [
                 {
@@ -3866,6 +5037,359 @@
                 }
               ]
             },
+            "ItemCompra": {
+              "checks": [
+                {
+                  "expression": "\"custoUnitario\" >= 0",
+                  "name": "item_compra_custo_nao_negativo_495bfec1",
+                  "prefix": "item_compra_custo_nao_negativo"
+                },
+                {
+                  "expression": "quantidade > 0",
+                  "name": "item_compra_quantidade_positiva_83eeadeb",
+                  "prefix": "item_compra_quantidade_positiva"
+                }
+              ],
+              "columns": {
+                "compraId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "custoUnitario": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "produtoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quantidade": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ItemCompra_compraId_idx_d088a211"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "compraId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemCompra"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Compra"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ItemCompra_produtoId_idx_eb62fdb9"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "produtoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemCompra"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Produto"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "compraId"
+                  ],
+                  "name": "ItemCompra_compraId_idx_d088a211",
+                  "prefix": "ItemCompra_compraId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "produtoId"
+                  ],
+                  "name": "ItemCompra_produtoId_idx_eb62fdb9",
+                  "prefix": "ItemCompra_produtoId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ItemVenda": {
+              "checks": [
+                {
+                  "expression": "\"desconto\" <= \"precoUnitario\" * quantidade",
+                  "name": "item_venda_desconto_nao_excede_linha_74f16cf9",
+                  "prefix": "item_venda_desconto_nao_excede_linha"
+                },
+                {
+                  "expression": "\"desconto\" >= 0",
+                  "name": "item_venda_desconto_nao_negativo_f5950f6e",
+                  "prefix": "item_venda_desconto_nao_negativo"
+                },
+                {
+                  "expression": "\"precoUnitario\" >= 0",
+                  "name": "item_venda_preco_nao_negativo_45f185f6",
+                  "prefix": "item_venda_preco_nao_negativo"
+                },
+                {
+                  "expression": "((\"produtoId\" IS NULL) <> (\"servicoId\" IS NULL))",
+                  "name": "item_venda_produto_xor_servico_3d4bffa9",
+                  "prefix": "item_venda_produto_xor_servico"
+                },
+                {
+                  "expression": "quantidade > 0",
+                  "name": "item_venda_quantidade_positiva_83eeadeb",
+                  "prefix": "item_venda_quantidade_positiva"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "desconto": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "precoUnitario": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "produtoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "quantidade": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1.000"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                },
+                "servicoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "vendaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ItemVenda_produtoId_idx_eb62fdb9"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "produtoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVenda"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Produto"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ItemVenda_servicoId_idx_49e97e5d"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "servicoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVenda"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Servico"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ItemVenda_vendaId_idx_6df73982"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "vendaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ItemVenda"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Venda"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "produtoId"
+                  ],
+                  "name": "ItemVenda_produtoId_idx_eb62fdb9",
+                  "prefix": "ItemVenda_produtoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "servicoId"
+                  ],
+                  "name": "ItemVenda_servicoId_idx_49e97e5d",
+                  "prefix": "ItemVenda_servicoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendaId"
+                  ],
+                  "name": "ItemVenda_vendaId_idx_6df73982",
+                  "prefix": "ItemVenda_vendaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "MovimentacaoEstoque": {
               "checks": [
                 {
@@ -3879,12 +5403,22 @@
                   "prefix": "movimentacao_estoque_custo_nao_negativo"
                 },
                 {
+                  "expression": "NOT (\"compraId\" IS NOT NULL AND \"vendaId\" IS NOT NULL)",
+                  "name": "movimentacao_estoque_origem_unica_10e9d62f",
+                  "prefix": "movimentacao_estoque_origem_unica"
+                },
+                {
                   "expression": "quantidade > 0",
                   "name": "movimentacao_estoque_quantidade_positiva_83eeadeb",
                   "prefix": "movimentacao_estoque_quantidade_positiva"
                 }
               ],
               "columns": {
+                "compraId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -3974,9 +5508,35 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
+                },
+                "vendaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "MovimentacaoEstoque_compraId_idx_d088a211"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "compraId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoEstoque"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Compra"
+                  }
+                },
                 {
                   "index": {
                     "name": "MovimentacaoEstoque_produtoId_idx_eb62fdb9"
@@ -4018,9 +5578,38 @@
                     "namespaceId": "public",
                     "tableName": "User"
                   }
+                },
+                {
+                  "index": {
+                    "name": "MovimentacaoEstoque_vendaId_idx_6df73982"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "vendaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoEstoque"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Venda"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "compraId"
+                  ],
+                  "name": "MovimentacaoEstoque_compraId_idx_d088a211",
+                  "prefix": "MovimentacaoEstoque_compraId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "dataHora"
@@ -4051,6 +5640,14 @@
                   ],
                   "name": "MovimentacaoEstoque_usuarioId_idx_5f01c7d6",
                   "prefix": "MovimentacaoEstoque_usuarioId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendaId"
+                  ],
+                  "name": "MovimentacaoEstoque_vendaId_idx_6df73982",
+                  "prefix": "MovimentacaoEstoque_vendaId_idx",
                   "unique": false
                 }
               ],
@@ -4531,6 +6128,255 @@
                   ]
                 }
               ]
+            },
+            "Venda": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('ABERTA', 'CONCLUIDA', 'CANCELADA')",
+                  "name": "Venda_status_check_b49cd707",
+                  "prefix": "Venda_status_check"
+                },
+                {
+                  "expression": "\"desconto\" <= \"subtotal\"",
+                  "name": "venda_desconto_nao_excede_subtotal_8f7e1671",
+                  "prefix": "venda_desconto_nao_excede_subtotal"
+                },
+                {
+                  "expression": "\"desconto\" >= 0",
+                  "name": "venda_desconto_nao_negativo_f5950f6e",
+                  "prefix": "venda_desconto_nao_negativo"
+                },
+                {
+                  "expression": "\"subtotal\" >= 0",
+                  "name": "venda_subtotal_nao_negativo_1411f68b",
+                  "prefix": "venda_subtotal_nao_negativo"
+                },
+                {
+                  "expression": "\"valorTotal\" >= 0",
+                  "name": "venda_valor_total_nao_negativo_c63972f9",
+                  "prefix": "venda_valor_total_nao_negativo"
+                }
+              ],
+              "columns": {
+                "canceladaEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "clienteId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataVenda": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "desconto": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "funcionarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "motivoCancelamento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "numero": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ABERTA"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StatusVenda",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "subtotal": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "valorTotal": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Venda_clienteId_idx_7ae16308"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "clienteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Venda"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cliente"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Venda_funcionarioId_idx_c2f05cc3"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "funcionarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Venda"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Funcionario"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "clienteId"
+                  ],
+                  "name": "Venda_clienteId_idx_7ae16308",
+                  "prefix": "Venda_clienteId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "dataVenda"
+                  ],
+                  "name": "Venda_dataVenda_idx_64714b64",
+                  "prefix": "Venda_dataVenda_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "funcionarioId"
+                  ],
+                  "name": "Venda_funcionarioId_idx_c2f05cc3",
+                  "prefix": "Venda_funcionarioId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "Venda_status_idx_e98638ab",
+                  "prefix": "Venda_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "numero"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -4573,6 +6419,22 @@
                 "NAO_COMPARECEU"
               ]
             },
+            "StatusCompra": {
+              "kind": "valueSet",
+              "values": [
+                "PENDENTE",
+                "RECEBIDA",
+                "CANCELADA"
+              ]
+            },
+            "StatusVenda": {
+              "kind": "valueSet",
+              "values": [
+                "ABERTA",
+                "CONCLUIDA",
+                "CANCELADA"
+              ]
+            },
             "TipoMovimentacaoEstoque": {
               "kind": "valueSet",
               "values": [
@@ -4602,10 +6464,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ee5e01e315073202df4239379ca334bc6124b390cbd269842f1fb93007af00ce"
+    "storageHash": "30ac17bcedcb7a4f60dd3bdf71caac4fe637cccac06a780134b23cd04d498550"
   },
   "execution": {
-    "executionHash": "94a083c60d427ba71fdbcafee94ba991d269eea32de82fed361e09bf89930501",
+    "executionHash": "7f485c826e5bb38682cd0b3c5f0ba609e748d442985f994ca315b7435d3a05d2",
     "mutations": {
       "defaults": [
         {
@@ -4827,6 +6689,41 @@
             }
           },
           "ref": {
+            "entry": "Compra",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Compra",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "Empresa",
             "field": "createdAt",
             "namespace": "public"
@@ -4919,6 +6816,76 @@
           },
           "ref": {
             "entry": "Funcionario",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ItemCompra",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ItemCompra",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ItemVenda",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ItemVenda",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -5059,6 +7026,41 @@
           },
           "ref": {
             "entry": "User",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Venda",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Venda",
             "field": "updatedAt",
             "namespace": "public"
           }
