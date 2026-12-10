@@ -20,6 +20,10 @@
       "model": "Animal",
       "namespace": "public"
     },
+    "CategoriaProduto": {
+      "model": "CategoriaProduto",
+      "namespace": "public"
+    },
     "Cliente": {
       "model": "Cliente",
       "namespace": "public"
@@ -28,8 +32,20 @@
       "model": "Empresa",
       "namespace": "public"
     },
+    "Fornecedor": {
+      "model": "Fornecedor",
+      "namespace": "public"
+    },
     "Funcionario": {
       "model": "Funcionario",
+      "namespace": "public"
+    },
+    "MovimentacaoEstoque": {
+      "model": "MovimentacaoEstoque",
+      "namespace": "public"
+    },
+    "Produto": {
+      "model": "Produto",
       "namespace": "public"
     },
     "Servico": {
@@ -138,6 +154,68 @@
               {
                 "name": "NAO_COMPARECEU",
                 "value": "NAO_COMPARECEU"
+              }
+            ]
+          },
+          "TipoMovimentacaoEstoque": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ENTRADA",
+                "value": "ENTRADA"
+              },
+              {
+                "name": "SAIDA",
+                "value": "SAIDA"
+              },
+              {
+                "name": "AJUSTE_ENTRADA",
+                "value": "AJUSTE_ENTRADA"
+              },
+              {
+                "name": "AJUSTE_SAIDA",
+                "value": "AJUSTE_SAIDA"
+              }
+            ]
+          },
+          "UnidadeMedida": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "UNIDADE",
+                "value": "UNIDADE"
+              },
+              {
+                "name": "CAIXA",
+                "value": "CAIXA"
+              },
+              {
+                "name": "PACOTE",
+                "value": "PACOTE"
+              },
+              {
+                "name": "FRASCO",
+                "value": "FRASCO"
+              },
+              {
+                "name": "QUILOGRAMA",
+                "value": "QUILOGRAMA"
+              },
+              {
+                "name": "GRAMA",
+                "value": "GRAMA"
+              },
+              {
+                "name": "LITRO",
+                "value": "LITRO"
+              },
+              {
+                "name": "MILILITRO",
+                "value": "MILILITRO"
+              },
+              {
+                "name": "OUTRO",
+                "value": "OUTRO"
               }
             ]
           }
@@ -853,6 +931,99 @@
               "table": "Animal"
             }
           },
+          "CategoriaProduto": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "produtos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "categoriaId"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CategoriaProduto"
+            }
+          },
           "Cliente": {
             "fields": {
               "ativo": {
@@ -1273,6 +1444,225 @@
               "table": "Empresa"
             }
           },
+          "Fornecedor": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "bairro": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cep": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 9
+                  }
+                }
+              },
+              "cidade": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cnpj": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "complemento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "inscricaoEstadual": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "logradouro": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nomeFantasia": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "numero": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "razaoSocial": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "telefone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "uf": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/char@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 2
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "produtos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fornecedorId"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "bairro": {
+                  "column": "bairro"
+                },
+                "cep": {
+                  "column": "cep"
+                },
+                "cidade": {
+                  "column": "cidade"
+                },
+                "cnpj": {
+                  "column": "cnpj"
+                },
+                "complemento": {
+                  "column": "complemento"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inscricaoEstadual": {
+                  "column": "inscricaoEstadual"
+                },
+                "logradouro": {
+                  "column": "logradouro"
+                },
+                "nomeFantasia": {
+                  "column": "nomeFantasia"
+                },
+                "numero": {
+                  "column": "numero"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "razaoSocial": {
+                  "column": "razaoSocial"
+                },
+                "telefone": {
+                  "column": "telefone"
+                },
+                "uf": {
+                  "column": "uf"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Fornecedor"
+            }
+          },
           "Funcionario": {
             "fields": {
               "admissao": {
@@ -1444,6 +1834,406 @@
               },
               "namespaceId": "public",
               "table": "Funcionario"
+            }
+          },
+          "MovimentacaoEstoque": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "custoUnitario": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "dataHora": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "produtoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantidade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoMovimentacaoEstoque",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "produto": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "produtoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "custoUnitario": {
+                  "column": "custoUnitario"
+                },
+                "dataHora": {
+                  "column": "dataHora"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "produtoId": {
+                  "column": "produtoId"
+                },
+                "quantidade": {
+                  "column": "quantidade"
+                },
+                "tipo": {
+                  "column": "tipo"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "usuarioId": {
+                  "column": "usuarioId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MovimentacaoEstoque"
+            }
+          },
+          "Produto": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "categoriaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "codigoBarras": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "estoqueMinimo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                }
+              },
+              "fornecedorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "precoCusto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "precoVenda": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "sku": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "unidade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "UnidadeMedida",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "categoria": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "categoriaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CategoriaProduto",
+                  "namespace": "public"
+                }
+              },
+              "fornecedor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "fornecedorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Fornecedor",
+                  "namespace": "public"
+                }
+              },
+              "movimentacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "produtoId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoEstoque",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "categoriaId": {
+                  "column": "categoriaId"
+                },
+                "codigoBarras": {
+                  "column": "codigoBarras"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "estoqueMinimo": {
+                  "column": "estoqueMinimo"
+                },
+                "fornecedorId": {
+                  "column": "fornecedorId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "precoCusto": {
+                  "column": "precoCusto"
+                },
+                "precoVenda": {
+                  "column": "precoVenda"
+                },
+                "sku": {
+                  "column": "sku"
+                },
+                "unidade": {
+                  "column": "unidade"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Produto"
             }
           },
           "Servico": {
@@ -1665,6 +2455,21 @@
                 },
                 "to": {
                   "model": "Funcionario",
+                  "namespace": "public"
+                }
+              },
+              "movimentacoesEstoque": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoEstoque",
                   "namespace": "public"
                 }
               }
@@ -2384,6 +3189,81 @@
               },
               "uniques": []
             },
+            "CategoriaProduto": {
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "ativo"
+                  ],
+                  "name": "CategoriaProduto_ativo_idx_f5f908d7",
+                  "prefix": "CategoriaProduto_ativo_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "nome"
+                  ]
+                }
+              ]
+            },
             "Cliente": {
               "columns": {
                 "ativo": {
@@ -2676,6 +3556,155 @@
                 }
               ]
             },
+            "Fornecedor": {
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "bairro": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cep": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 9
+                  }
+                },
+                "cidade": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cnpj": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "complemento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "inscricaoEstadual": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "logradouro": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "nomeFantasia": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "numero": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "razaoSocial": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "telefone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "uf": {
+                  "codecId": "sql/char@1",
+                  "dataType": "pg/char",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 2
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "ativo"
+                  ],
+                  "name": "Fornecedor_ativo_idx_f5f908d7",
+                  "prefix": "Fornecedor_ativo_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "razaoSocial"
+                  ],
+                  "name": "Fornecedor_razaoSocial_idx_04e515a2",
+                  "prefix": "Fornecedor_razaoSocial_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "cnpj"
+                  ]
+                }
+              ]
+            },
             "Funcionario": {
               "checks": [
                 {
@@ -2833,6 +3862,444 @@
                 {
                   "columns": [
                     "userId"
+                  ]
+                }
+              ]
+            },
+            "MovimentacaoEstoque": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('ENTRADA', 'SAIDA', 'AJUSTE_ENTRADA', 'AJUSTE_SAIDA')",
+                  "name": "MovimentacaoEstoque_tipo_check_f6fbfc80",
+                  "prefix": "MovimentacaoEstoque_tipo_check"
+                },
+                {
+                  "expression": "\"custoUnitario\" IS NULL OR \"custoUnitario\" >= 0",
+                  "name": "movimentacao_estoque_custo_nao_negativo_323f675a",
+                  "prefix": "movimentacao_estoque_custo_nao_negativo"
+                },
+                {
+                  "expression": "quantidade > 0",
+                  "name": "movimentacao_estoque_quantidade_positiva_83eeadeb",
+                  "prefix": "movimentacao_estoque_quantidade_positiva"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "custoUnitario": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "dataHora": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "produtoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quantidade": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoMovimentacaoEstoque",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usuarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "MovimentacaoEstoque_produtoId_idx_eb62fdb9"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "produtoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoEstoque"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Produto"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "MovimentacaoEstoque_usuarioId_idx_5f01c7d6"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoEstoque"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "dataHora"
+                  ],
+                  "name": "MovimentacaoEstoque_dataHora_idx_fff77af8",
+                  "prefix": "MovimentacaoEstoque_dataHora_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "produtoId"
+                  ],
+                  "name": "MovimentacaoEstoque_produtoId_idx_eb62fdb9",
+                  "prefix": "MovimentacaoEstoque_produtoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tipo"
+                  ],
+                  "name": "MovimentacaoEstoque_tipo_idx_2cc2d1f4",
+                  "prefix": "MovimentacaoEstoque_tipo_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuarioId"
+                  ],
+                  "name": "MovimentacaoEstoque_usuarioId_idx_5f01c7d6",
+                  "prefix": "MovimentacaoEstoque_usuarioId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Produto": {
+              "checks": [
+                {
+                  "expression": "\"unidade\" IN ('UNIDADE', 'CAIXA', 'PACOTE', 'FRASCO', 'QUILOGRAMA', 'GRAMA', 'LITRO', 'MILILITRO', 'OUTRO')",
+                  "name": "Produto_unidade_check_9f6b19e4",
+                  "prefix": "Produto_unidade_check"
+                },
+                {
+                  "expression": "\"estoqueMinimo\" >= 0",
+                  "name": "produto_estoque_minimo_nao_negativo_ec653d26",
+                  "prefix": "produto_estoque_minimo_nao_negativo"
+                },
+                {
+                  "expression": "\"precoCusto\" >= 0",
+                  "name": "produto_preco_custo_nao_negativo_c6e7fdc5",
+                  "prefix": "produto_preco_custo_nao_negativo"
+                },
+                {
+                  "expression": "\"precoVenda\" >= 0",
+                  "name": "produto_preco_venda_nao_negativo_0a5e1152",
+                  "prefix": "produto_preco_venda_nao_negativo"
+                }
+              ],
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "categoriaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "codigoBarras": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "estoqueMinimo": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.000"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 3
+                  }
+                },
+                "fornecedorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "precoCusto": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "precoVenda": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "sku": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "unidade": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "UNIDADE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "UnidadeMedida",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Produto_categoriaId_idx_63b46427"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "categoriaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Produto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CategoriaProduto"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Produto_fornecedorId_idx_26e93e22"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "fornecedorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Produto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Fornecedor"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "ativo"
+                  ],
+                  "name": "Produto_ativo_idx_f5f908d7",
+                  "prefix": "Produto_ativo_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "categoriaId"
+                  ],
+                  "name": "Produto_categoriaId_idx_63b46427",
+                  "prefix": "Produto_categoriaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "fornecedorId"
+                  ],
+                  "name": "Produto_fornecedorId_idx_26e93e22",
+                  "prefix": "Produto_fornecedorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "nome"
+                  ],
+                  "name": "Produto_nome_idx_a0375f56",
+                  "prefix": "Produto_nome_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "codigoBarras"
+                  ]
+                },
+                {
+                  "columns": [
+                    "sku"
                   ]
                 }
               ]
@@ -3105,6 +4572,29 @@
                 "CANCELADO",
                 "NAO_COMPARECEU"
               ]
+            },
+            "TipoMovimentacaoEstoque": {
+              "kind": "valueSet",
+              "values": [
+                "ENTRADA",
+                "SAIDA",
+                "AJUSTE_ENTRADA",
+                "AJUSTE_SAIDA"
+              ]
+            },
+            "UnidadeMedida": {
+              "kind": "valueSet",
+              "values": [
+                "UNIDADE",
+                "CAIXA",
+                "PACOTE",
+                "FRASCO",
+                "QUILOGRAMA",
+                "GRAMA",
+                "LITRO",
+                "MILILITRO",
+                "OUTRO"
+              ]
             }
           }
         },
@@ -3112,10 +4602,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4942635343cf2f2d00759e1a4d63a8c36974d0e7461732408519bcc9c9a3f873"
+    "storageHash": "ee5e01e315073202df4239379ca334bc6124b390cbd269842f1fb93007af00ce"
   },
   "execution": {
-    "executionHash": "984d270bd67b759fd8d67e9cda01fb01dc1fd33ad32315de77e4470eeb540ccb",
+    "executionHash": "94a083c60d427ba71fdbcafee94ba991d269eea32de82fed361e09bf89930501",
     "mutations": {
       "defaults": [
         {
@@ -3267,6 +4757,41 @@
             }
           },
           "ref": {
+            "entry": "CategoriaProduto",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "CategoriaProduto",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "Cliente",
             "field": "createdAt",
             "namespace": "public"
@@ -3337,6 +4862,41 @@
             }
           },
           "ref": {
+            "entry": "Fornecedor",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Fornecedor",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "Funcionario",
             "field": "createdAt",
             "namespace": "public"
@@ -3359,6 +4919,76 @@
           },
           "ref": {
             "entry": "Funcionario",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "MovimentacaoEstoque",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "MovimentacaoEstoque",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Produto",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Produto",
             "field": "updatedAt",
             "namespace": "public"
           }

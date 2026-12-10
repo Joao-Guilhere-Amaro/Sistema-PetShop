@@ -24,17 +24,18 @@ enum PapelUsuario {
 
 /// Usuário que acessa o sistema (credenciais e permissão).
 model User {
-  id          Int          @id @default(autoincrement())
-  email       String       @unique
-  username    String?
-  name        String?
+  id                   Int                   @id @default(autoincrement())
+  email                String                @unique
+  username             String?
+  name                 String?
   /// Hash da senha (bcrypt/argon2). Nulo apenas enquanto o convite não for
   /// aceito; a aplicação deve exigir preenchimento antes do primeiro login.
-  senhaHash   String?
-  papel       PapelUsuario @default(ATENDENTE)
-  ativo       Boolean      @default(true)
-  ultimoLogin DateTime?
-  funcionario Funcionario?
+  senhaHash            String?
+  papel                PapelUsuario          @default(ATENDENTE)
+  ativo                Boolean               @default(true)
+  ultimoLogin          DateTime?
+  funcionario          Funcionario?
+  movimentacoesEstoque MovimentacaoEstoque[]
   +Timestamps
 
   @@index([papel])
