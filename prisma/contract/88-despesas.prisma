@@ -1,0 +1,56 @@
+// use prisma-8
+//
+// PetManager — despesas operacionais.
+//
+// Despesa PENDENTE não movimenta caixa (regra 10). Ao ser paga, a aplicação
+// grava `pagoEm`, muda o status para PAGA e cria a `MovimentacaoCaixa` de
+// DESPESA. Cancelar não apaga: muda o status (regra 11).
+// `vencimento` é data de calendário (`Date`), sem hora.
+
+/// Situação da despesa.
+enum StatusDespesa {
+  @@type("pg/text@1")
+  PENDENTE = "PENDENTE"
+  PAGA = "PAGA"
+  CANCELADA = "CANCELADA"
+}
+
+/// Categoria da despesa, para relatório gerencial.
+enum CategoriaDespesa {
+  @@type("pg/text@1")
+  ALUGUEL = "ALUGUEL"
+  AGUA = "AGUA"
+  ENERGIA = "ENERGIA"
+  INTERNET = "INTERNET"
+  TELEFONE = "TELEFONE"
+  SALARIOS = "SALARIOS"
+  ENCARGOS = "ENCARGOS"
+  MARKETING = "MARKETING"
+  MANUTENCAO = "MANUTENCAO"
+  INSUMOS = "INSUMOS"
+  IMPOSTOS = "IMPOSTOS"
+  OUTROS = "OUTROS"
+}
+
+/// Despesa operacional do estabelecimento.
+model Despesa {
+  id                 Int                              @id @default(autoincrement())
+  descricao          String
+  categoria          CategoriaDespesa                 @default(OUTROS)
+  fornecedorId       Int?
+  fornecedor         Fornecedor?                      @relation(fields: [fornecedorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  valor              Decimal(precision: 12, scale: 2)
+  vencimento         Date
+  pagoEm             DateTime?
+  status             StatusDespesa                    @default(PENDENTE)
+  observacoes        String?
+  canceladaEm        DateTime?
+  motivoCancelamento String?
+  movimentacoesCaixa MovimentacaoCaixa[]
+  +Timestamps
+
+  @@index([status])
+  @@index([vencimento])
+  @@index([categoria])
+  @@check(expression: sql`"valor" > 0`, name: "despesa_valor_positivo")
+}

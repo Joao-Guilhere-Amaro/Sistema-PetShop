@@ -75,6 +75,7 @@ model Fornecedor {
   ativo             Boolean                              @default(true)
   produtos          Produto[]
   compras           Compra[]
+  despesas          Despesa[]
   +Timestamps
 
   @@index([razaoSocial])

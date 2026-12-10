@@ -37,6 +37,8 @@ model User {
   funcionario          Funcionario?
   movimentacoesEstoque MovimentacaoEstoque[]
   compras              Compra[]
+  caixas               Caixa[]
+  estornos             Estorno[]
   +Timestamps
 
   @@index([papel])

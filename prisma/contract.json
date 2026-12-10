@@ -20,6 +20,10 @@
       "model": "Animal",
       "namespace": "public"
     },
+    "Caixa": {
+      "model": "Caixa",
+      "namespace": "public"
+    },
     "CategoriaProduto": {
       "model": "CategoriaProduto",
       "namespace": "public"
@@ -32,8 +36,16 @@
       "model": "Compra",
       "namespace": "public"
     },
+    "Despesa": {
+      "model": "Despesa",
+      "namespace": "public"
+    },
     "Empresa": {
       "model": "Empresa",
+      "namespace": "public"
+    },
+    "Estorno": {
+      "model": "Estorno",
       "namespace": "public"
     },
     "Fornecedor": {
@@ -52,8 +64,16 @@
       "model": "ItemVenda",
       "namespace": "public"
     },
+    "MovimentacaoCaixa": {
+      "model": "MovimentacaoCaixa",
+      "namespace": "public"
+    },
     "MovimentacaoEstoque": {
       "model": "MovimentacaoEstoque",
+      "namespace": "public"
+    },
+    "Pagamento": {
+      "model": "Pagamento",
       "namespace": "public"
     },
     "Produto": {
@@ -77,6 +97,59 @@
     "namespaces": {
       "public": {
         "enum": {
+          "CategoriaDespesa": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ALUGUEL",
+                "value": "ALUGUEL"
+              },
+              {
+                "name": "AGUA",
+                "value": "AGUA"
+              },
+              {
+                "name": "ENERGIA",
+                "value": "ENERGIA"
+              },
+              {
+                "name": "INTERNET",
+                "value": "INTERNET"
+              },
+              {
+                "name": "TELEFONE",
+                "value": "TELEFONE"
+              },
+              {
+                "name": "SALARIOS",
+                "value": "SALARIOS"
+              },
+              {
+                "name": "ENCARGOS",
+                "value": "ENCARGOS"
+              },
+              {
+                "name": "MARKETING",
+                "value": "MARKETING"
+              },
+              {
+                "name": "MANUTENCAO",
+                "value": "MANUTENCAO"
+              },
+              {
+                "name": "INSUMOS",
+                "value": "INSUMOS"
+              },
+              {
+                "name": "IMPOSTOS",
+                "value": "IMPOSTOS"
+              },
+              {
+                "name": "OUTROS",
+                "value": "OUTROS"
+              }
+            ]
+          },
           "Especie": {
             "codecId": "pg/text@1",
             "members": [
@@ -99,6 +172,43 @@
               {
                 "name": "REPTIL",
                 "value": "REPTIL"
+              },
+              {
+                "name": "OUTRO",
+                "value": "OUTRO"
+              }
+            ]
+          },
+          "FormaPagamento": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DINHEIRO",
+                "value": "DINHEIRO"
+              },
+              {
+                "name": "PIX",
+                "value": "PIX"
+              },
+              {
+                "name": "CARTAO_DEBITO",
+                "value": "CARTAO_DEBITO"
+              },
+              {
+                "name": "CARTAO_CREDITO",
+                "value": "CARTAO_CREDITO"
+              },
+              {
+                "name": "TRANSFERENCIA",
+                "value": "TRANSFERENCIA"
+              },
+              {
+                "name": "CHEQUE",
+                "value": "CHEQUE"
+              },
+              {
+                "name": "CONVENIO",
+                "value": "CONVENIO"
               },
               {
                 "name": "OUTRO",
@@ -173,6 +283,19 @@
               }
             ]
           },
+          "StatusCaixa": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ABERTO",
+                "value": "ABERTO"
+              },
+              {
+                "name": "FECHADO",
+                "value": "FECHADO"
+              }
+            ]
+          },
           "StatusCompra": {
             "codecId": "pg/text@1",
             "members": [
@@ -190,6 +313,44 @@
               }
             ]
           },
+          "StatusDespesa": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDENTE",
+                "value": "PENDENTE"
+              },
+              {
+                "name": "PAGA",
+                "value": "PAGA"
+              },
+              {
+                "name": "CANCELADA",
+                "value": "CANCELADA"
+              }
+            ]
+          },
+          "StatusPagamento": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDENTE",
+                "value": "PENDENTE"
+              },
+              {
+                "name": "APROVADO",
+                "value": "APROVADO"
+              },
+              {
+                "name": "CANCELADO",
+                "value": "CANCELADO"
+              },
+              {
+                "name": "ESTORNADO",
+                "value": "ESTORNADO"
+              }
+            ]
+          },
           "StatusVenda": {
             "codecId": "pg/text@1",
             "members": [
@@ -204,6 +365,39 @@
               {
                 "name": "CANCELADA",
                 "value": "CANCELADA"
+              }
+            ]
+          },
+          "TipoMovimentacaoCaixa": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SUPRIMENTO",
+                "value": "SUPRIMENTO"
+              },
+              {
+                "name": "SANGRIA",
+                "value": "SANGRIA"
+              },
+              {
+                "name": "VENDA",
+                "value": "VENDA"
+              },
+              {
+                "name": "DESPESA",
+                "value": "DESPESA"
+              },
+              {
+                "name": "ESTORNO",
+                "value": "ESTORNO"
+              },
+              {
+                "name": "AJUSTE_ENTRADA",
+                "value": "AJUSTE_ENTRADA"
+              },
+              {
+                "name": "AJUSTE_SAIDA",
+                "value": "AJUSTE_SAIDA"
               }
             ]
           },
@@ -981,6 +1175,175 @@
               "table": "Animal"
             }
           },
+          "Caixa": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataAbertura": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataFechamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StatusCaixa",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "valorAbertura": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "valorFechamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "movimentacoes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "caixaId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoCaixa",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dataAbertura": {
+                  "column": "dataAbertura"
+                },
+                "dataFechamento": {
+                  "column": "dataFechamento"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "usuarioId": {
+                  "column": "usuarioId"
+                },
+                "valorAbertura": {
+                  "column": "valorAbertura"
+                },
+                "valorFechamento": {
+                  "column": "valorFechamento"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Caixa"
+            }
+          },
           "CategoriaProduto": {
             "fields": {
               "ativo": {
@@ -1532,6 +1895,207 @@
               "table": "Compra"
             }
           },
+          "Despesa": {
+            "fields": {
+              "canceladaEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "categoria": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CategoriaDespesa",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fornecedorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivoCancelamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pagoEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StatusDespesa",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "valor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "vencimento": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "fornecedor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "fornecedorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Fornecedor",
+                  "namespace": "public"
+                }
+              },
+              "movimentacoesCaixa": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "despesaId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoCaixa",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "canceladaEm": {
+                  "column": "canceladaEm"
+                },
+                "categoria": {
+                  "column": "categoria"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "fornecedorId": {
+                  "column": "fornecedorId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivoCancelamento": {
+                  "column": "motivoCancelamento"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "pagoEm": {
+                  "column": "pagoEm"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "valor": {
+                  "column": "valor"
+                },
+                "vencimento": {
+                  "column": "vencimento"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Despesa"
+            }
+          },
           "Empresa": {
             "fields": {
               "bairro": {
@@ -1715,6 +2279,143 @@
               "table": "Empresa"
             }
           },
+          "Estorno": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "estornadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pagamentoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "valor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "pagamento": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "pagamentoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Pagamento",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "estornadoEm": {
+                  "column": "estornadoEm"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "pagamentoId": {
+                  "column": "pagamentoId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "usuarioId": {
+                  "column": "usuarioId"
+                },
+                "valor": {
+                  "column": "valor"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Estorno"
+            }
+          },
           "Fornecedor": {
             "fields": {
               "ativo": {
@@ -1869,6 +2570,21 @@
                 },
                 "to": {
                   "model": "Compra",
+                  "namespace": "public"
+                }
+              },
+              "despesas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fornecedorId"
+                  ]
+                },
+                "to": {
+                  "model": "Despesa",
                   "namespace": "public"
                 }
               },
@@ -2443,6 +3159,185 @@
               "table": "ItemVenda"
             }
           },
+          "MovimentacaoCaixa": {
+            "fields": {
+              "caixaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataHora": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "despesaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pagamentoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoMovimentacaoCaixa",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "valor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "caixa": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "caixaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Caixa",
+                  "namespace": "public"
+                }
+              },
+              "despesa": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "despesaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Despesa",
+                  "namespace": "public"
+                }
+              },
+              "pagamento": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "pagamentoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Pagamento",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "caixaId": {
+                  "column": "caixaId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dataHora": {
+                  "column": "dataHora"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "despesaId": {
+                  "column": "despesaId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pagamentoId": {
+                  "column": "pagamentoId"
+                },
+                "tipo": {
+                  "column": "tipo"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "valor": {
+                  "column": "valor"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MovimentacaoCaixa"
+            }
+          },
           "MovimentacaoEstoque": {
             "fields": {
               "compraId": {
@@ -2670,6 +3565,209 @@
               },
               "namespaceId": "public",
               "table": "MovimentacaoEstoque"
+            }
+          },
+          "Pagamento": {
+            "fields": {
+              "bandeira": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "codigoAutorizacao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataPagamento": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "forma": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "FormaPagamento",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacoes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "parcelas": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StatusPagamento",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "valor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "vendaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "estornos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pagamentoId"
+                  ]
+                },
+                "to": {
+                  "model": "Estorno",
+                  "namespace": "public"
+                }
+              },
+              "movimentacoesCaixa": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pagamentoId"
+                  ]
+                },
+                "to": {
+                  "model": "MovimentacaoCaixa",
+                  "namespace": "public"
+                }
+              },
+              "venda": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "vendaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venda",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bandeira": {
+                  "column": "bandeira"
+                },
+                "codigoAutorizacao": {
+                  "column": "codigoAutorizacao"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dataPagamento": {
+                  "column": "dataPagamento"
+                },
+                "forma": {
+                  "column": "forma"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "observacoes": {
+                  "column": "observacoes"
+                },
+                "parcelas": {
+                  "column": "parcelas"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "valor": {
+                  "column": "valor"
+                },
+                "vendaId": {
+                  "column": "vendaId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Pagamento"
             }
           },
           "Produto": {
@@ -3146,6 +4244,21 @@
               }
             },
             "relations": {
+              "caixas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Caixa",
+                  "namespace": "public"
+                }
+              },
               "compras": {
                 "cardinality": "1:N",
                 "on": {
@@ -3158,6 +4271,21 @@
                 },
                 "to": {
                   "model": "Compra",
+                  "namespace": "public"
+                }
+              },
+              "estornos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Estorno",
                   "namespace": "public"
                 }
               },
@@ -3421,6 +4549,21 @@
                 },
                 "to": {
                   "model": "MovimentacaoEstoque",
+                  "namespace": "public"
+                }
+              },
+              "pagamentos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendaId"
+                  ]
+                },
+                "to": {
+                  "model": "Pagamento",
                   "namespace": "public"
                 }
               }
@@ -4152,6 +5295,184 @@
               },
               "uniques": []
             },
+            "Caixa": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('ABERTO', 'FECHADO')",
+                  "name": "Caixa_status_check_6ee20ba7",
+                  "prefix": "Caixa_status_check"
+                },
+                {
+                  "expression": "\"dataFechamento\" IS NULL OR \"dataFechamento\" >= \"dataAbertura\"",
+                  "name": "caixa_fechamento_apos_abertura_cc1018b9",
+                  "prefix": "caixa_fechamento_apos_abertura"
+                },
+                {
+                  "expression": "\"valorAbertura\" >= 0",
+                  "name": "caixa_valor_abertura_nao_negativo_725e6cbf",
+                  "prefix": "caixa_valor_abertura_nao_negativo"
+                },
+                {
+                  "expression": "\"valorFechamento\" IS NULL OR \"valorFechamento\" >= 0",
+                  "name": "caixa_valor_fechamento_nao_negativo_ecd7a2e2",
+                  "prefix": "caixa_valor_fechamento_nao_negativo"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataAbertura": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataFechamento": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ABERTO"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StatusCaixa",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usuarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "valorAbertura": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "valorFechamento": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Caixa_usuarioId_idx_5f01c7d6"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Caixa"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "dataAbertura"
+                  ],
+                  "name": "Caixa_dataAbertura_idx_b2dc0fd5",
+                  "prefix": "Caixa_dataAbertura_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuarioId"
+                  ],
+                  "name": "Caixa_usuarioId_idx_5f01c7d6",
+                  "prefix": "Caixa_usuarioId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "uq_caixa_aberto_139451ac",
+                  "prefix": "uq_caixa_aberto",
+                  "unique": true,
+                  "where": "\"status\" = 'ABERTO'"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "CategoriaProduto": {
               "columns": {
                 "ativo": {
@@ -4602,6 +5923,199 @@
                 }
               ]
             },
+            "Despesa": {
+              "checks": [
+                {
+                  "expression": "\"categoria\" IN ('ALUGUEL', 'AGUA', 'ENERGIA', 'INTERNET', 'TELEFONE', 'SALARIOS', 'ENCARGOS', 'MARKETING', 'MANUTENCAO', 'INSUMOS', 'IMPOSTOS', 'OUTROS')",
+                  "name": "Despesa_categoria_check_6d2cfd92",
+                  "prefix": "Despesa_categoria_check"
+                },
+                {
+                  "expression": "\"status\" IN ('PENDENTE', 'PAGA', 'CANCELADA')",
+                  "name": "Despesa_status_check_f4cc82fb",
+                  "prefix": "Despesa_status_check"
+                },
+                {
+                  "expression": "\"valor\" > 0",
+                  "name": "despesa_valor_positivo_d83a7efa",
+                  "prefix": "despesa_valor_positivo"
+                }
+              ],
+              "columns": {
+                "canceladaEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "categoria": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "OUTROS"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CategoriaDespesa",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "fornecedorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "motivoCancelamento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "pagoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDENTE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StatusDespesa",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "valor": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "vencimento": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Despesa_fornecedorId_idx_26e93e22"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "fornecedorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Despesa"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Fornecedor"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "categoria"
+                  ],
+                  "name": "Despesa_categoria_idx_06236822",
+                  "prefix": "Despesa_categoria_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "fornecedorId"
+                  ],
+                  "name": "Despesa_fornecedorId_idx_26e93e22",
+                  "prefix": "Despesa_fornecedorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "Despesa_status_idx_e98638ab",
+                  "prefix": "Despesa_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vencimento"
+                  ],
+                  "name": "Despesa_vencimento_idx_da6ad332",
+                  "prefix": "Despesa_vencimento_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Empresa": {
               "checks": [
                 {
@@ -4726,6 +6240,158 @@
                   ]
                 }
               ]
+            },
+            "Estorno": {
+              "checks": [
+                {
+                  "expression": "\"valor\" > 0",
+                  "name": "estorno_valor_positivo_d83a7efa",
+                  "prefix": "estorno_valor_positivo"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "estornadoEm": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "pagamentoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usuarioId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "valor": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Estorno_pagamentoId_idx_e79e4f15"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "pagamentoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Estorno"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Pagamento"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Estorno_usuarioId_idx_5f01c7d6"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "usuarioId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Estorno"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "estornadoEm"
+                  ],
+                  "name": "Estorno_estornadoEm_idx_3051476b",
+                  "prefix": "Estorno_estornadoEm_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "pagamentoId"
+                  ],
+                  "name": "Estorno_pagamentoId_idx_e79e4f15",
+                  "prefix": "Estorno_pagamentoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuarioId"
+                  ],
+                  "name": "Estorno_usuarioId_idx_5f01c7d6",
+                  "prefix": "Estorno_usuarioId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "Fornecedor": {
               "columns": {
@@ -5390,6 +7056,216 @@
               },
               "uniques": []
             },
+            "MovimentacaoCaixa": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('SUPRIMENTO', 'SANGRIA', 'VENDA', 'DESPESA', 'ESTORNO', 'AJUSTE_ENTRADA', 'AJUSTE_SAIDA')",
+                  "name": "MovimentacaoCaixa_tipo_check_e095b9bf",
+                  "prefix": "MovimentacaoCaixa_tipo_check"
+                },
+                {
+                  "expression": "\"valor\" > 0",
+                  "name": "movimentacao_caixa_valor_positivo_d83a7efa",
+                  "prefix": "movimentacao_caixa_valor_positivo"
+                }
+              ],
+              "columns": {
+                "caixaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataHora": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "despesaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "pagamentoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoMovimentacaoCaixa",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "valor": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "MovimentacaoCaixa_caixaId_idx_30752726"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "caixaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoCaixa"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Caixa"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "MovimentacaoCaixa_despesaId_idx_79da608f"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "despesaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoCaixa"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Despesa"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "MovimentacaoCaixa_pagamentoId_idx_e79e4f15"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "pagamentoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MovimentacaoCaixa"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Pagamento"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "caixaId"
+                  ],
+                  "name": "MovimentacaoCaixa_caixaId_idx_30752726",
+                  "prefix": "MovimentacaoCaixa_caixaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "dataHora"
+                  ],
+                  "name": "MovimentacaoCaixa_dataHora_idx_fff77af8",
+                  "prefix": "MovimentacaoCaixa_dataHora_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "despesaId"
+                  ],
+                  "name": "MovimentacaoCaixa_despesaId_idx_79da608f",
+                  "prefix": "MovimentacaoCaixa_despesaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "pagamentoId"
+                  ],
+                  "name": "MovimentacaoCaixa_pagamentoId_idx_e79e4f15",
+                  "prefix": "MovimentacaoCaixa_pagamentoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tipo"
+                  ],
+                  "name": "MovimentacaoCaixa_tipo_idx_2cc2d1f4",
+                  "prefix": "MovimentacaoCaixa_tipo_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "MovimentacaoEstoque": {
               "checks": [
                 {
@@ -5657,6 +7533,202 @@
                 ]
               },
               "uniques": []
+            },
+            "Pagamento": {
+              "checks": [
+                {
+                  "expression": "\"forma\" IN ('DINHEIRO', 'PIX', 'CARTAO_DEBITO', 'CARTAO_CREDITO', 'TRANSFERENCIA', 'CHEQUE', 'CONVENIO', 'OUTRO')",
+                  "name": "Pagamento_forma_check_e93d8eb1",
+                  "prefix": "Pagamento_forma_check"
+                },
+                {
+                  "expression": "\"status\" IN ('PENDENTE', 'APROVADO', 'CANCELADO', 'ESTORNADO')",
+                  "name": "Pagamento_status_check_cb963c7d",
+                  "prefix": "Pagamento_status_check"
+                },
+                {
+                  "expression": "\"parcelas\" > 0",
+                  "name": "pagamento_parcelas_positivas_d8f861cf",
+                  "prefix": "pagamento_parcelas_positivas"
+                },
+                {
+                  "expression": "\"valor\" > 0",
+                  "name": "pagamento_valor_positivo_d83a7efa",
+                  "prefix": "pagamento_valor_positivo"
+                }
+              ],
+              "columns": {
+                "bandeira": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "codigoAutorizacao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dataPagamento": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "forma": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "FormaPagamento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "observacoes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "parcelas": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDENTE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StatusPagamento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "valor": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "vendaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Pagamento_vendaId_idx_6df73982"
+                  },
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "vendaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Pagamento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Venda"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "dataPagamento"
+                  ],
+                  "name": "Pagamento_dataPagamento_idx_a7d2f26a",
+                  "prefix": "Pagamento_dataPagamento_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "forma"
+                  ],
+                  "name": "Pagamento_forma_idx_57ab10b8",
+                  "prefix": "Pagamento_forma_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "Pagamento_status_idx_e98638ab",
+                  "prefix": "Pagamento_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendaId"
+                  ],
+                  "name": "Pagamento_vendaId_idx_6df73982",
+                  "prefix": "Pagamento_vendaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "codigoAutorizacao"
+                  ]
+                }
+              ]
             },
             "Produto": {
               "checks": [
@@ -6380,6 +8452,23 @@
             }
           },
           "valueSet": {
+            "CategoriaDespesa": {
+              "kind": "valueSet",
+              "values": [
+                "ALUGUEL",
+                "AGUA",
+                "ENERGIA",
+                "INTERNET",
+                "TELEFONE",
+                "SALARIOS",
+                "ENCARGOS",
+                "MARKETING",
+                "MANUTENCAO",
+                "INSUMOS",
+                "IMPOSTOS",
+                "OUTROS"
+              ]
+            },
             "Especie": {
               "kind": "valueSet",
               "values": [
@@ -6388,6 +8477,19 @@
                 "AVE",
                 "ROEDOR",
                 "REPTIL",
+                "OUTRO"
+              ]
+            },
+            "FormaPagamento": {
+              "kind": "valueSet",
+              "values": [
+                "DINHEIRO",
+                "PIX",
+                "CARTAO_DEBITO",
+                "CARTAO_CREDITO",
+                "TRANSFERENCIA",
+                "CHEQUE",
+                "CONVENIO",
                 "OUTRO"
               ]
             },
@@ -6419,6 +8521,13 @@
                 "NAO_COMPARECEU"
               ]
             },
+            "StatusCaixa": {
+              "kind": "valueSet",
+              "values": [
+                "ABERTO",
+                "FECHADO"
+              ]
+            },
             "StatusCompra": {
               "kind": "valueSet",
               "values": [
@@ -6427,12 +8536,41 @@
                 "CANCELADA"
               ]
             },
+            "StatusDespesa": {
+              "kind": "valueSet",
+              "values": [
+                "PENDENTE",
+                "PAGA",
+                "CANCELADA"
+              ]
+            },
+            "StatusPagamento": {
+              "kind": "valueSet",
+              "values": [
+                "PENDENTE",
+                "APROVADO",
+                "CANCELADO",
+                "ESTORNADO"
+              ]
+            },
             "StatusVenda": {
               "kind": "valueSet",
               "values": [
                 "ABERTA",
                 "CONCLUIDA",
                 "CANCELADA"
+              ]
+            },
+            "TipoMovimentacaoCaixa": {
+              "kind": "valueSet",
+              "values": [
+                "SUPRIMENTO",
+                "SANGRIA",
+                "VENDA",
+                "DESPESA",
+                "ESTORNO",
+                "AJUSTE_ENTRADA",
+                "AJUSTE_SAIDA"
               ]
             },
             "TipoMovimentacaoEstoque": {
@@ -6464,10 +8602,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "30ac17bcedcb7a4f60dd3bdf71caac4fe637cccac06a780134b23cd04d498550"
+    "storageHash": "cb371abb03909b51f21eb4554daee7660ec86c2bca301ced0ddeffbc92f600a6"
   },
   "execution": {
-    "executionHash": "7f485c826e5bb38682cd0b3c5f0ba609e748d442985f994ca315b7435d3a05d2",
+    "executionHash": "af6b69244a14e1d0c84f4ec07a52632dc7921c4543a5cf79c788338a95730c70",
     "mutations": {
       "defaults": [
         {
@@ -6619,6 +8757,41 @@
             }
           },
           "ref": {
+            "entry": "Caixa",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Caixa",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "CategoriaProduto",
             "field": "createdAt",
             "namespace": "public"
@@ -6724,6 +8897,41 @@
             }
           },
           "ref": {
+            "entry": "Despesa",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Despesa",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "Empresa",
             "field": "createdAt",
             "namespace": "public"
@@ -6746,6 +8954,41 @@
           },
           "ref": {
             "entry": "Empresa",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Estorno",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Estorno",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -6899,6 +9142,41 @@
             }
           },
           "ref": {
+            "entry": "MovimentacaoCaixa",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "MovimentacaoCaixa",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "MovimentacaoEstoque",
             "field": "createdAt",
             "namespace": "public"
@@ -6921,6 +9199,41 @@
           },
           "ref": {
             "entry": "MovimentacaoEstoque",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Pagamento",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Pagamento",
             "field": "updatedAt",
             "namespace": "public"
           }

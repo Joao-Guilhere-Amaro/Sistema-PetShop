@@ -42,6 +42,7 @@ model Venda {
   motivoCancelamento String?
   itens              ItemVenda[]
   movimentacoes      MovimentacaoEstoque[]
+  pagamentos         Pagamento[]
   +Timestamps
 
   @@index([dataVenda])

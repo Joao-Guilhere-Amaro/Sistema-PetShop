@@ -1,0 +1,78 @@
+// use prisma-8
+//
+// PetManager — pagamentos de venda e estornos.
+//
+// Regra 4: uma venda aceita VÁRIOS pagamentos (formas misturadas). A soma dos
+// pagamentos aprovados deve cobrir `Venda.valorTotal` — coerência da aplicação.
+// Regra 5: estorno é um registro NOVO que referencia o pagamento; o valor
+// estornado é somado pela aplicação para impedir estorno acima do pago.
+// Regra 11: nada é apagado nem sobrescrito; status muda, valores não.
+
+/// Forma de pagamento aceita no balcão.
+enum FormaPagamento {
+  @@type("pg/text@1")
+  DINHEIRO = "DINHEIRO"
+  PIX = "PIX"
+  CARTAO_DEBITO = "CARTAO_DEBITO"
+  CARTAO_CREDITO = "CARTAO_CREDITO"
+  TRANSFERENCIA = "TRANSFERENCIA"
+  CHEQUE = "CHEQUE"
+  CONVENIO = "CONVENIO"
+  OUTRO = "OUTRO"
+}
+
+/// Situação do pagamento.
+enum StatusPagamento {
+  @@type("pg/text@1")
+  PENDENTE = "PENDENTE"
+  APROVADO = "APROVADO"
+  CANCELADO = "CANCELADO"
+  ESTORNADO = "ESTORNADO"
+}
+
+/// Pagamento de uma venda.
+///
+/// `dataPagamento` só é preenchida quando o valor é efetivamente recebido;
+/// pagamento pendente não entra no caixa (regra 10). `parcelas` só faz sentido
+/// em cartão de crédito. `codigoAutorizacao` é opcional e único quando existe.
+model Pagamento {
+  id                 Int                              @id @default(autoincrement())
+  vendaId            Int
+  venda              Venda                            @relation(fields: [vendaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  forma              FormaPagamento
+  status             StatusPagamento                  @default(PENDENTE)
+  valor              Decimal(precision: 12, scale: 2)
+  dataPagamento      DateTime?
+  parcelas           Int                              @default(1)
+  bandeira           String?
+  codigoAutorizacao  String?                          @unique
+  observacoes        String?
+  estornos           Estorno[]
+  movimentacoesCaixa MovimentacaoCaixa[]
+  +Timestamps
+
+  @@index([status])
+  @@index([forma])
+  @@index([dataPagamento])
+  @@check(expression: sql`"valor" > 0`, name: "pagamento_valor_positivo")
+  @@check(expression: sql`"parcelas" > 0`, name: "pagamento_parcelas_positivas")
+}
+
+/// Estorno (total ou parcial) de um pagamento.
+///
+/// Não altera `Pagamento.valor`: o total estornado é `SUM(Estorno.valor)`.
+/// `motivo` é obrigatório — estorno sem justificativa não pode existir.
+model Estorno {
+  id          Int                              @id @default(autoincrement())
+  pagamentoId Int
+  pagamento   Pagamento                        @relation(fields: [pagamentoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  valor       Decimal(precision: 12, scale: 2)
+  motivo      String
+  estornadoEm DateTime                         @default(now())
+  usuarioId   Int?
+  usuario     User?                            @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  +Timestamps
+
+  @@index([estornadoEm])
+  @@check(expression: sql`"valor" > 0`, name: "estorno_valor_positivo")
+}
