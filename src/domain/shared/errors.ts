@@ -87,3 +87,11 @@ export class TelefoneInvalidoError extends DomainError {
     super("O telefone informado é inválido.");
   }
 }
+
+export class PrecoInvalidoError extends DomainError {
+  constructor() {
+    super(
+      "O preço informado é inválido. Use um valor não negativo com até duas casas decimais.",
+    );
+  }
+}

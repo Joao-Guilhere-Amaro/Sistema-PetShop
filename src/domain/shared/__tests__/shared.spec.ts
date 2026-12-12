@@ -9,6 +9,8 @@ import {
   EmailInvalidoError,
   MotivoInvalidoError,
   NomeInvalidoError,
+  Preco,
+  PrecoInvalidoError,
   Telefone,
   TelefoneInvalidoError,
   motivoObrigatorio,
@@ -122,6 +124,48 @@ describe("Telefone", () => {
 
   it("deve ser imutável quando criado", () => {
     expect(Object.isFrozen(Telefone.criar("81999999999"))).toBe(true);
+  });
+});
+
+describe("Preco", () => {
+  it("deve representar preço válido em centavos quando recebe valor com duas casas", () => {
+    const preco = Preco.criar(10.5);
+
+    expect(preco.valor).toBe(10.5);
+    expect(preco.centavos).toBe(1050);
+    expect(preco.toString()).toBe("10.50");
+  });
+
+  it("deve aceitar zero quando o preço é gratuito", () => {
+    expect(Preco.criar(0).valor).toBe(0);
+  });
+
+  it("deve lançar PrecoInvalidoError quando o valor é negativo", () => {
+    expect(() => Preco.criar(-0.01)).toThrow(PrecoInvalidoError);
+  });
+
+  it("deve lançar PrecoInvalidoError quando o valor tem mais de duas casas", () => {
+    expect(() => Preco.criar(10.999)).toThrow(PrecoInvalidoError);
+  });
+
+  it("deve lançar PrecoInvalidoError quando o valor não é numérico", () => {
+    expect(() => Preco.criar(Number.NaN)).toThrow(PrecoInvalidoError);
+    expect(() => Preco.criar(Number.POSITIVE_INFINITY)).toThrow(
+      PrecoInvalidoError,
+    );
+  });
+
+  it("deve comparar preços pelo valor em centavos quando usa equals", () => {
+    expect(Preco.criar(10.5).equals(Preco.criar(10.5))).toBe(true);
+    expect(Preco.criar(10.5).equals(Preco.criar(10.51))).toBe(false);
+  });
+
+  it("deve ser imutável quando criado", () => {
+    expect(Object.isFrozen(Preco.criar(10))).toBe(true);
+  });
+
+  it("deve ignorar a validação quando reconstitui do banco", () => {
+    expect(Preco.reconstituir(-1).valor).toBe(-1);
   });
 });
 
