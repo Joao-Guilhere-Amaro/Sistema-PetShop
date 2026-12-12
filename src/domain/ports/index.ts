@@ -1,6 +1,7 @@
 export * from "./agendamento-repository";
 export * from "./animal-repository";
 export * from "./cliente-repository";
+export * from "./fornecedor-repository";
 export * from "./funcionario-repository";
 export * from "./gerador-id";
 export * from "./movimentacao-estoque-repository";

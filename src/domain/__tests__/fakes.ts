@@ -1,10 +1,12 @@
 import type { Agendamento } from "../agendamento/agendamento";
 import type { Animal } from "../animal/animal";
 import type { Cliente } from "../cliente/cliente";
+import type { Fornecedor } from "../fornecedor/fornecedor";
 import type { Funcionario } from "../funcionario/funcionario";
 import type { AgendamentoRepository } from "../ports/agendamento-repository";
 import type { AnimalRepository } from "../ports/animal-repository";
 import type { ClienteRepository } from "../ports/cliente-repository";
+import type { FornecedorRepository } from "../ports/fornecedor-repository";
 import type { FuncionarioRepository } from "../ports/funcionario-repository";
 import type { MovimentacaoEstoque } from "../estoque/movimentacao-estoque";
 import type { GeradorId } from "../ports/gerador-id";
@@ -158,6 +160,30 @@ export class FakeAnimalRepository implements AnimalRepository {
   async salvar(animal: Animal): Promise<void> {
     this.salvamentos += 1;
     this.itens.set(animal.id, animal);
+  }
+}
+
+export class FakeFornecedorRepository implements FornecedorRepository {
+  readonly itens = new Map<string, Fornecedor>();
+  salvamentos = 0;
+
+  constructor(...fornecedores: Fornecedor[]) {
+    this.adicionar(...fornecedores);
+  }
+
+  adicionar(...fornecedores: Fornecedor[]): void {
+    for (const fornecedor of fornecedores) {
+      this.itens.set(fornecedor.id, fornecedor);
+    }
+  }
+
+  async buscarPorId(id: string): Promise<Fornecedor | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(fornecedor: Fornecedor): Promise<void> {
+    this.salvamentos += 1;
+    this.itens.set(fornecedor.id, fornecedor);
   }
 }
 
