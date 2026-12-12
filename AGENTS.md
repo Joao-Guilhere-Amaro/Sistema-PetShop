@@ -7,6 +7,13 @@
 - Type-check: `npx tsc --noEmit`
 - Suíte completa: `npx vitest run`
 
+## Banco de teste (integração)
+- Suba o Postgres: `docker compose up -d db`
+- Crie o banco uma vez: `docker compose exec db psql -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='pet_shop_test'" | grep -q 1 || docker compose exec db createdb -U postgres pet_shop_test`
+- Aplique as migrations: `TEST_URL=$(grep '^TEST_DATABASE_URL=' .env | cut -d= -f2- | tr -d '"'); npx prisma db migrate --db "$TEST_URL" --yes`
+- Rode a integração: `npx vitest run src/modules/animais/infra`
+- `TEST_DATABASE_URL` fica no `.env` (não versionado), precisa terminar em `_test` e ser diferente de `DATABASE_URL`.
+
 ## Escopo
 - Uma tarefa por vez. Antes de editar, diga em 3 a 5 linhas o que vai mudar e em quais arquivos.
 - Se o pedido for ambíguo, pergunte em vez de supor.
