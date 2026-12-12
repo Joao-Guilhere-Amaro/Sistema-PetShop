@@ -6,8 +6,1136 @@
     "description": "API do PetManager. Contrato em docs/contratos."
   },
   "components": {
-    "schemas": {},
+    "schemas": {
+      "RespostaListaClientes": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClienteSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de clientes."
+      },
+      "ClienteSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 42
+          },
+          "nome": {
+            "type": "string",
+            "example": "Marina Souza"
+          },
+          "cpfCnpj": {
+            "type": "string",
+            "nullable": true,
+            "example": "52998224725"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "marina@email.com"
+          },
+          "telefone": {
+            "type": "string",
+            "example": "82999123401"
+          },
+          "whatsapp": {
+            "type": "boolean",
+            "example": true
+          },
+          "logradouro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Rua das Acácias"
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "120"
+          },
+          "complemento": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Centro"
+          },
+          "cidade": {
+            "type": "string",
+            "nullable": true,
+            "example": "Maceió"
+          },
+          "uf": {
+            "type": "string",
+            "nullable": true,
+            "example": "AL"
+          },
+          "cep": {
+            "type": "string",
+            "nullable": true,
+            "example": "57020-000"
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cpfCnpj",
+          "email",
+          "telefone",
+          "whatsapp",
+          "logradouro",
+          "numero",
+          "complemento",
+          "bairro",
+          "cidade",
+          "uf",
+          "cep",
+          "observacoes",
+          "ativo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Cliente no formato do contrato."
+      },
+      "MetaPaginacao": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ],
+        "description": "Metadados de paginação do contrato."
+      },
+      "RespostaErro": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/CodigoErro"
+              },
+              "message": {
+                "type": "string",
+                "example": "Um ou mais campos são inválidos."
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DetalheErro"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "description": "Envelope de erro do contrato."
+      },
+      "CodigoErro": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "CLIENTE_NAO_ENCONTRADO",
+          "CPF_CNPJ_DUPLICADO",
+          "CLIENTE_INATIVO",
+          "NAO_AUTENTICADO",
+          "SEM_PERMISSAO",
+          "ERRO_INTERNO"
+        ],
+        "description": "Código estável do registro de erros do contrato."
+      },
+      "DetalheErro": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "telefone"
+          },
+          "message": {
+            "type": "string",
+            "example": "Use somente dígitos, sem máscara."
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "description": "Campo e motivo de uma falha de validação."
+      },
+      "RespostaCliente": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ClienteSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Cliente encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um cliente."
+      },
+      "RespostaStatusCliente": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusClienteSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Cliente inativado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação."
+      },
+      "AlterarStatusClienteSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 42
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T14:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /clientes/:id/status."
+      }
+    },
     "parameters": {}
   },
-  "paths": {}
+  "paths": {
+    "/api/v1/clientes": {
+      "get": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Lista clientes",
+        "description": "Listagem paginada com busca e filtros.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "uf",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "cidade",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "criadoDe",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "criadoAte",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de clientes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 42,
+                      "nome": "Marina Souza",
+                      "cpfCnpj": "52998224725",
+                      "email": "marina@email.com",
+                      "telefone": "82999123401",
+                      "whatsapp": true,
+                      "logradouro": "Rua das Acácias",
+                      "numero": "120",
+                      "complemento": null,
+                      "bairro": "Centro",
+                      "cidade": "Maceió",
+                      "uf": "AL",
+                      "cep": "57020-000",
+                      "observacoes": null,
+                      "ativo": true,
+                      "createdAt": "2026-12-12T13:57:18.000Z",
+                      "updatedAt": "2026-12-12T13:57:18.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaClientes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período de criação invertido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Cria um cliente",
+        "requestBody": {
+          "description": "Dados do cliente.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Marina Souza",
+                "telefone": "82999123401",
+                "cpfCnpj": "52998224725",
+                "email": "marina@email.com",
+                "whatsapp": true
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "telefone": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "cpfCnpj": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "whatsapp": {
+                    "type": "boolean"
+                  },
+                  "logradouro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 255
+                  },
+                  "numero": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20
+                  },
+                  "complemento": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "bairro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "cidade": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "uf": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cep": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "nome",
+                  "telefone"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cliente criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 42,
+                    "nome": "Marina Souza",
+                    "cpfCnpj": "52998224725",
+                    "email": "marina@email.com",
+                    "telefone": "82999123401",
+                    "whatsapp": true,
+                    "logradouro": "Rua das Acácias",
+                    "numero": "120",
+                    "complemento": null,
+                    "bairro": "Centro",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57020-000",
+                    "observacoes": null,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Cliente criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCliente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CPF/CNPJ já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CPF_CNPJ_DUPLICADO",
+                    "message": "Já existe um cliente com este CPF/CNPJ."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CPF/CNPJ, e-mail, telefone, UF, CEP ou nome inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clientes/{id}": {
+      "get": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Busca um cliente",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cliente encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 42,
+                    "nome": "Marina Souza",
+                    "cpfCnpj": "52998224725",
+                    "email": "marina@email.com",
+                    "telefone": "82999123401",
+                    "whatsapp": true,
+                    "logradouro": "Rua das Acácias",
+                    "numero": "120",
+                    "complemento": null,
+                    "bairro": "Centro",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57020-000",
+                    "observacoes": null,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Cliente encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCliente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CLIENTE_NAO_ENCONTRADO",
+                    "message": "Cliente não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Atualiza parcialmente um cliente",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; omitir mantém o valor e `null` limpa o opcional.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Marina Lima"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "telefone": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "cpfCnpj": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "whatsapp": {
+                    "type": "boolean"
+                  },
+                  "logradouro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 255
+                  },
+                  "numero": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20
+                  },
+                  "complemento": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "bairro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "cidade": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "uf": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cep": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cliente atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 42,
+                    "nome": "Marina Lima",
+                    "cpfCnpj": "52998224725",
+                    "email": "marina@email.com",
+                    "telefone": "82999123401",
+                    "whatsapp": true,
+                    "logradouro": "Rua das Acácias",
+                    "numero": "120",
+                    "complemento": null,
+                    "bairro": "Centro",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57020-000",
+                    "observacoes": null,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Cliente atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCliente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio ou inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CLIENTE_NAO_ENCONTRADO",
+                    "message": "Cliente não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CPF/CNPJ já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CPF_CNPJ_DUPLICADO",
+                    "message": "Já existe um cliente com este CPF/CNPJ."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CPF/CNPJ, e-mail, telefone, UF, CEP ou nome inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clientes/{id}/status": {
+      "patch": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Altera a situação do cliente",
+        "description": "Idempotente: repetir o valor atual devolve 200 sem regravar `updatedAt`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação do cliente.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 42,
+                    "ativo": false,
+                    "updatedAt": "2026-12-12T14:20:00.000Z"
+                  },
+                  "message": "Cliente inativado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusCliente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "telefone",
+                        "message": "Use somente dígitos, sem máscara."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CLIENTE_NAO_ENCONTRADO",
+                    "message": "Cliente não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

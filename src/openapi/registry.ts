@@ -1,5 +1,7 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 
+import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.openapi";
+
 /**
  * Registro do documento OpenAPI.
  *
@@ -7,5 +9,7 @@ import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
  * geração, então não há estado global compartilhado entre execuções.
  */
 export function criarRegistroOpenApi(): OpenAPIRegistry {
-  return new OpenAPIRegistry();
+  const registro = new OpenAPIRegistry();
+  registrarRotasDeClientes(registro);
+  return registro;
 }
