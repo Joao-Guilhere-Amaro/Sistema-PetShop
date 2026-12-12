@@ -854,3 +854,11 @@ upload/anexos de animal e relatórios.
    desta versão.
 3. Limites de aplicação propostos (255/20/120/1000) para campos `text` sem
    limite no banco: confirmar com o produto.
+4. **Divergência `id` string × `Int`:** o agregado clássico
+   (`src/domain/cliente`) usa `id: string`, enquanto `Cliente.id` no Prisma é
+   `Int`. O módulo novo usa inteiro e uma porta local
+   (`src/modules/clientes/application/ports/cliente-repository.ts`); nada do
+   módulo novo importa a porta antiga
+   (`src/domain/ports/cliente-repository.ts`), que segue intacta e atendendo
+   `TransferirResponsavelAnimalService`. A convergência das duas portas fica
+   para uma tarefa futura.
