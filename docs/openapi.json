@@ -207,6 +207,9 @@
           "CLIENTE_NAO_ENCONTRADO",
           "CPF_CNPJ_DUPLICADO",
           "CLIENTE_INATIVO",
+          "ANIMAL_NAO_ENCONTRADO",
+          "ANIMAL_INATIVO",
+          "ANEXO_NAO_ENCONTRADO",
           "NAO_AUTENTICADO",
           "SEM_PERMISSAO",
           "ERRO_INTERNO"
@@ -299,6 +302,202 @@
           "updatedAt"
         ],
         "description": "Resultado de PATCH /clientes/:id/status."
+      },
+      "RespostaListaAnimais": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimalSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de animais."
+      },
+      "AnimalSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "nome": {
+            "type": "string",
+            "example": "Thor"
+          },
+          "especie": {
+            "type": "string",
+            "enum": [
+              "CACHORRO",
+              "GATO",
+              "AVE",
+              "ROEDOR",
+              "REPTIL",
+              "OUTRO"
+            ],
+            "example": "CACHORRO"
+          },
+          "raca": {
+            "type": "string",
+            "nullable": true,
+            "example": "Golden Retriever"
+          },
+          "sexo": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "MACHO",
+              "FEMEA",
+              null
+            ],
+            "example": "MACHO"
+          },
+          "nascimento": {
+            "type": "string",
+            "nullable": true,
+            "example": "2022-03-15"
+          },
+          "pesoKg": {
+            "type": "string",
+            "nullable": true,
+            "example": "31.500"
+          },
+          "castrado": {
+            "type": "boolean",
+            "example": true
+          },
+          "pelagem": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dourada"
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true
+          },
+          "alerta": {
+            "type": "string",
+            "nullable": true
+          },
+          "clienteId": {
+            "type": "integer",
+            "example": 42
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "especie",
+          "raca",
+          "sexo",
+          "nascimento",
+          "pesoKg",
+          "castrado",
+          "pelagem",
+          "observacoes",
+          "alerta",
+          "clienteId",
+          "ativo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Animal no formato do contrato."
+      },
+      "RespostaAnimal": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AnimalSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Animal encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um animal."
+      },
+      "RespostaStatusAnimal": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusAnimalSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Animal inativado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação."
+      },
+      "AlterarStatusAnimalSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T14:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /animais/:id/status."
       }
     },
     "parameters": {}
@@ -1126,6 +1325,979 @@
                   "error": {
                     "code": "CLIENTE_NAO_ENCONTRADO",
                     "message": "Cliente não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animais": {
+      "get": {
+        "tags": [
+          "Animais"
+        ],
+        "summary": "Lista animais",
+        "description": "Listagem paginada com busca, cliente e filtros.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "clienteId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CACHORRO",
+                "GATO",
+                "AVE",
+                "ROEDOR",
+                "REPTIL",
+                "OUTRO"
+              ]
+            },
+            "required": false,
+            "name": "especie",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MACHO",
+                "FEMEA"
+              ]
+            },
+            "required": false,
+            "name": "sexo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "castrado",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de animais.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 7,
+                      "nome": "Thor",
+                      "especie": "CACHORRO",
+                      "raca": "Golden Retriever",
+                      "sexo": "MACHO",
+                      "nascimento": "2022-03-15",
+                      "pesoKg": "31.500",
+                      "castrado": true,
+                      "pelagem": "Dourada",
+                      "observacoes": null,
+                      "alerta": null,
+                      "clienteId": 42,
+                      "ativo": true,
+                      "createdAt": "2026-12-12T13:57:18.000Z",
+                      "updatedAt": "2026-12-12T13:57:18.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaAnimais"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Animais"
+        ],
+        "summary": "Cria um animal",
+        "requestBody": {
+          "description": "Dados do animal.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Thor",
+                "especie": "CACHORRO",
+                "clienteId": 42
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "especie": {
+                    "type": "string",
+                    "enum": [
+                      "CACHORRO",
+                      "GATO",
+                      "AVE",
+                      "ROEDOR",
+                      "REPTIL",
+                      "OUTRO"
+                    ]
+                  },
+                  "clienteId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "raca": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "sexo": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "MACHO",
+                      "FEMEA",
+                      null
+                    ]
+                  },
+                  "nascimento": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pesoKg": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  },
+                  "castrado": {
+                    "type": "boolean"
+                  },
+                  "pelagem": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  },
+                  "alerta": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "nome",
+                  "especie",
+                  "clienteId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Animal criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Thor",
+                    "especie": "CACHORRO",
+                    "raca": "Golden Retriever",
+                    "sexo": "MACHO",
+                    "nascimento": "2022-03-15",
+                    "pesoKg": "31.500",
+                    "castrado": true,
+                    "pelagem": "Dourada",
+                    "observacoes": null,
+                    "alerta": null,
+                    "clienteId": 42,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Animal criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAnimal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio: VALIDATION_ERROR, CLIENTE_NAO_ENCONTRADO (details clienteId) ou CLIENTE_INATIVO.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "validacao": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Um ou mais campos são inválidos.",
+                        "details": [
+                          {
+                            "field": "pesoKg",
+                            "message": "O peso do animal deve ser um número maior que zero."
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "clienteNaoEncontrado": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CLIENTE_NAO_ENCONTRADO",
+                        "message": "O cliente informado não existe.",
+                        "details": [
+                          {
+                            "field": "clienteId",
+                            "message": "O cliente informado não existe."
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "clienteInativo": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CLIENTE_INATIVO",
+                        "message": "Cliente inativo não pode iniciar novas operações."
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animais/{id}": {
+      "get": {
+        "tags": [
+          "Animais"
+        ],
+        "summary": "Busca um animal",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Animal encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Thor",
+                    "especie": "CACHORRO",
+                    "raca": "Golden Retriever",
+                    "sexo": "MACHO",
+                    "nascimento": "2022-03-15",
+                    "pesoKg": "31.500",
+                    "castrado": true,
+                    "pelagem": "Dourada",
+                    "observacoes": null,
+                    "alerta": null,
+                    "clienteId": 42,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Animal encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAnimal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Animal não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ANIMAL_NAO_ENCONTRADO",
+                    "message": "Animal não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Animais"
+        ],
+        "summary": "Atualiza parcialmente um animal",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; `clienteId` e `ativo` são rejeitados (campo desconhecido).",
+          "content": {
+            "application/json": {
+              "example": {
+                "pesoKg": "32.100"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "especie": {
+                    "type": "string",
+                    "enum": [
+                      "CACHORRO",
+                      "GATO",
+                      "AVE",
+                      "ROEDOR",
+                      "REPTIL",
+                      "OUTRO"
+                    ]
+                  },
+                  "raca": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "sexo": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "MACHO",
+                      "FEMEA",
+                      null
+                    ]
+                  },
+                  "nascimento": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pesoKg": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  },
+                  "castrado": {
+                    "type": "boolean"
+                  },
+                  "pelagem": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  },
+                  "alerta": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Animal atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Thor",
+                    "especie": "CACHORRO",
+                    "raca": "Golden Retriever",
+                    "sexo": "MACHO",
+                    "nascimento": "2022-03-15",
+                    "pesoKg": "32.100",
+                    "castrado": true,
+                    "pelagem": "Dourada",
+                    "observacoes": null,
+                    "alerta": null,
+                    "clienteId": 42,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Animal atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAnimal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio/inválido; `clienteId` é campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Animal não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ANIMAL_NAO_ENCONTRADO",
+                    "message": "Animal não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/animais/{id}/status": {
+      "patch": {
+        "tags": [
+          "Animais"
+        ],
+        "summary": "Altera a situação do animal",
+        "description": "Idempotente: repetir o valor atual devolve 200 sem regravar `updatedAt`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação do animal.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "ativo": false,
+                    "updatedAt": "2026-12-12T14:20:00.000Z"
+                  },
+                  "message": "Animal inativado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusAnimal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Animal não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ANIMAL_NAO_ENCONTRADO",
+                    "message": "Animal não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clientes/{id}/animais": {
+      "get": {
+        "tags": [
+          "Animais"
+        ],
+        "summary": "Lista os animais do cliente",
+        "description": "Reutiliza a listagem de animais; 404 se o cliente não existir.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CACHORRO",
+                "GATO",
+                "AVE",
+                "ROEDOR",
+                "REPTIL",
+                "OUTRO"
+              ]
+            },
+            "required": false,
+            "name": "especie",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MACHO",
+                "FEMEA"
+              ]
+            },
+            "required": false,
+            "name": "sexo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "castrado",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada dos animais do cliente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 7,
+                      "nome": "Thor",
+                      "especie": "CACHORRO",
+                      "raca": "Golden Retriever",
+                      "sexo": "MACHO",
+                      "nascimento": "2022-03-15",
+                      "pesoKg": "31.500",
+                      "castrado": true,
+                      "pelagem": "Dourada",
+                      "observacoes": null,
+                      "alerta": null,
+                      "clienteId": 42,
+                      "ativo": true,
+                      "createdAt": "2026-12-12T13:57:18.000Z",
+                      "updatedAt": "2026-12-12T13:57:18.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaAnimais"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id/query inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "pesoKg",
+                        "message": "O peso do animal deve ser um número maior que zero."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CLIENTE_NAO_ENCONTRADO",
+                    "message": "O cliente informado não existe.",
+                    "details": [
+                      {
+                        "field": "clienteId",
+                        "message": "O cliente informado não existe."
+                      }
+                    ]
                   }
                 },
                 "schema": {
