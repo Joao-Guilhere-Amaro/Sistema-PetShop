@@ -1,11 +1,13 @@
 import type { Agendamento } from "../agendamento/agendamento";
 import type { Animal } from "../animal/animal";
 import type { Cliente } from "../cliente/cliente";
+import type { Compra } from "../compra/compra";
 import type { Fornecedor } from "../fornecedor/fornecedor";
 import type { Funcionario } from "../funcionario/funcionario";
 import type { AgendamentoRepository } from "../ports/agendamento-repository";
 import type { AnimalRepository } from "../ports/animal-repository";
 import type { ClienteRepository } from "../ports/cliente-repository";
+import type { CompraRepository } from "../ports/compra-repository";
 import type { FornecedorRepository } from "../ports/fornecedor-repository";
 import type { FuncionarioRepository } from "../ports/funcionario-repository";
 import type { MovimentacaoEstoque } from "../estoque/movimentacao-estoque";
@@ -160,6 +162,28 @@ export class FakeAnimalRepository implements AnimalRepository {
   async salvar(animal: Animal): Promise<void> {
     this.salvamentos += 1;
     this.itens.set(animal.id, animal);
+  }
+}
+
+export class FakeCompraRepository implements CompraRepository {
+  readonly itens = new Map<string, Compra>();
+  salvamentos = 0;
+
+  constructor(...compras: Compra[]) {
+    this.adicionar(...compras);
+  }
+
+  adicionar(...compras: Compra[]): void {
+    for (const compra of compras) this.itens.set(compra.id, compra);
+  }
+
+  async buscarPorId(id: string): Promise<Compra | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(compra: Compra): Promise<void> {
+    this.salvamentos += 1;
+    this.itens.set(compra.id, compra);
   }
 }
 
