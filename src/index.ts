@@ -6,7 +6,7 @@ import { criarModuloClientes, tratarErrosDeCliente } from './modules/clientes';
 
 const app: Express = express();
 const port = 3000;
-
+const version = 'v1';
 app.use(express.json());
 
 app.get('/', (req: Request, res: Response) => {
@@ -18,7 +18,7 @@ if (process.env.NODE_ENV !== 'production') {
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 }
 
-app.use('/api/v1/clientes', criarModuloClientes().router);
+app.use(`/api/${version}/clientes`, criarModuloClientes().router);
 app.use(tratarErrosDeCliente);
 
 app.listen(port, () => {
