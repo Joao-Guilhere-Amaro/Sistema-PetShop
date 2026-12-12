@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  Cnpj,
+  CnpjInvalidoError,
   Cpf,
   CpfInvalidoError,
   DataInvalidaError,
@@ -50,6 +52,41 @@ describe("Cpf", () => {
 
   it("deve ignorar a validação de dígitos quando reconstitui", () => {
     expect(Cpf.reconstituir("00000000000").valor).toBe("00000000000");
+  });
+});
+
+describe("Cnpj", () => {
+  it("deve normalizar e formatar CNPJ válido quando recebe máscara", () => {
+    const cnpj = Cnpj.criar("11.222.333/0001-81");
+
+    expect(cnpj.valor).toBe("11222333000181");
+    expect(cnpj.formatado).toBe("11.222.333/0001-81");
+  });
+
+  it("deve lançar CnpjInvalidoError quando os dígitos verificadores não conferem", () => {
+    expect(() => Cnpj.criar("11222333000180")).toThrow(CnpjInvalidoError);
+  });
+
+  it("deve lançar CnpjInvalidoError quando todos os dígitos são iguais", () => {
+    expect(() => Cnpj.criar("00000000000000")).toThrow(CnpjInvalidoError);
+  });
+
+  it("deve lançar CnpjInvalidoError quando o CNPJ não tem 14 dígitos", () => {
+    expect(() => Cnpj.criar("1122233300018")).toThrow(CnpjInvalidoError);
+  });
+
+  it("deve comparar CNPJs normalizados quando usa equals", () => {
+    expect(
+      Cnpj.criar("11.222.333/0001-81").equals(Cnpj.criar("11222333000181")),
+    ).toBe(true);
+    expect(
+      Cnpj.criar("11222333000181").equals(Cnpj.criar("45723174000110")),
+    ).toBe(false);
+  });
+
+  it("deve ser imutável e reconstituível quando criado", () => {
+    expect(Object.isFrozen(Cnpj.criar("11222333000181"))).toBe(true);
+    expect(Cnpj.reconstituir("00000000000000").valor).toBe("00000000000000");
   });
 });
 
@@ -158,6 +195,22 @@ describe("Preco", () => {
   it("deve comparar preços pelo valor em centavos quando usa equals", () => {
     expect(Preco.criar(10.5).equals(Preco.criar(10.5))).toBe(true);
     expect(Preco.criar(10.5).equals(Preco.criar(10.51))).toBe(false);
+  });
+
+  it("deve somar e subtrair preços quando o resultado é válido", () => {
+    expect(Preco.criar(10).adicionar(Preco.criar(2.5)).valor).toBe(12.5);
+    expect(Preco.criar(10).subtrair(Preco.criar(2.5)).valor).toBe(7.5);
+  });
+
+  it("deve lançar PrecoInvalidoError quando a subtração fica negativa", () => {
+    expect(() => Preco.criar(10).subtrair(Preco.criar(11))).toThrow(
+      PrecoInvalidoError,
+    );
+  });
+
+  it("deve multiplicar o preço por quantidade quando o resultado é válido", () => {
+    expect(Preco.criar(10).multiplicarPor(2.5).valor).toBe(25);
+    expect(Preco.criar(10).multiplicarPor(0.333).valor).toBe(3.33);
   });
 
   it("deve ser imutável quando criado", () => {

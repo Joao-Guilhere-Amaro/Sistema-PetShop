@@ -49,6 +49,32 @@ export class Preco {
     return this._centavos / CENTAVOS_POR_REAL;
   }
 
+  adicionar(outro: Preco): Preco {
+    const centavos = this._centavos + outro._centavos;
+    if (centavos > MAX_CENTAVOS) throw new PrecoInvalidoError();
+    return new Preco(centavos);
+  }
+
+  subtrair(outro: Preco): Preco {
+    const centavos = this._centavos - outro._centavos;
+    if (centavos < 0) throw new PrecoInvalidoError();
+    return new Preco(centavos);
+  }
+
+  multiplicarPor(quantidade: number): Preco {
+    if (
+      typeof quantidade !== "number" ||
+      !Number.isFinite(quantidade) ||
+      quantidade < 0
+    ) {
+      throw new PrecoInvalidoError();
+    }
+
+    const centavos = Math.round(this._centavos * quantidade);
+    if (centavos > MAX_CENTAVOS) throw new PrecoInvalidoError();
+    return new Preco(centavos);
+  }
+
   equals(outro: Preco): boolean {
     return outro instanceof Preco && outro._centavos === this._centavos;
   }

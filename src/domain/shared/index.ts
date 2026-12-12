@@ -1,4 +1,5 @@
 export * from "./clock";
+export * from "./cnpj";
 export * from "./cpf";
 export * from "./domain-error";
 export * from "./email";

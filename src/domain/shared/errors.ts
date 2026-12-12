@@ -76,6 +76,12 @@ export class CpfInvalidoError extends DomainError {
   }
 }
 
+export class CnpjInvalidoError extends DomainError {
+  constructor() {
+    super("O CNPJ informado é inválido.");
+  }
+}
+
 export class EmailInvalidoError extends DomainError {
   constructor() {
     super("O e-mail informado é inválido.");
