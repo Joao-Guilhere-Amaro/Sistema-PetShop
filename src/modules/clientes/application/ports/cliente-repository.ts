@@ -1,4 +1,4 @@
-import type { Cliente } from "../../domain/cliente.entity";
+import type { Cliente, ClienteData } from "../../domain/cliente.entity";
 import type { ClienteOrdenacao, DirecaoOrdenacao } from "../dto/cliente.dto";
 
 /**
@@ -43,8 +43,8 @@ export interface ClienteCriacao {
   complemento: string | null;
   bairro: string | null;
   cidade: string | null;
-  uf: string | null;
-  cep: string | null;
+  uf: ClienteData["uf"];
+  cep: ClienteData["cep"];
   observacoes: string | null;
   ativo: boolean;
 }
