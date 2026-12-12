@@ -63,5 +63,5 @@ export function transicaoAgendamentoPermitida(
   de: StatusAgendamento,
   para: StatusAgendamento,
 ): boolean {
-  return TRANSICOES_AGENDAMENTO[de].includes(para);
+  return TRANSICOES_AGENDAMENTO[de]?.includes(para) ?? false;
 }

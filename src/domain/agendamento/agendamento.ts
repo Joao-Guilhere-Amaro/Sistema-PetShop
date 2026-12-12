@@ -290,13 +290,8 @@ function validarAnimalId(valor: unknown): string {
 
 function normalizarFuncionarioId(valor: unknown): string | null {
   if (valor === null || valor === undefined) return null;
-  if (typeof valor !== "string") throw new ItemAgendamentoInvalidoError(
-    "o funcionário informado é inválido.",
-  );
-
-  const id = valor.trim();
-  if (id.length === 0) return null;
-  return validarId(id, "funcionarioId");
+  if (typeof valor === "string" && valor.trim().length === 0) return null;
+  return validarId(valor, "funcionarioId");
 }
 
 function validarItens(
