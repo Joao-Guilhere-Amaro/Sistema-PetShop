@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": [
+    "src/openapi/**/*.ts",
+    "src/modules/clientes/http/cliente.schemas.ts",
+    "src/modules/clientes/http/cliente.responses.ts",
+    "src/modules/clientes/http/cliente.openapi.ts"
+  ],
+  "exclude": ["src/openapi/__tests__/**"]
+}

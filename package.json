@@ -30,6 +30,7 @@
     "contract:emit": "prisma contract emit",
     "db:migrate": "prisma db migrate",
     "db:verify": "prisma db verify",
-    "db:status": "prisma migration status"
+    "db:status": "prisma migration status",
+    "openapi": "tsc -p tsconfig.openapi.json && node dist/openapi/cli.js"
   }
 }

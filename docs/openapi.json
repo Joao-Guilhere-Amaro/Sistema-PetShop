@@ -1,0 +1,13 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PetManager API",
+    "version": "1.0.0",
+    "description": "API do PetManager. Contrato em docs/contratos."
+  },
+  "components": {
+    "schemas": {},
+    "parameters": {}
+  },
+  "paths": {}
+}
