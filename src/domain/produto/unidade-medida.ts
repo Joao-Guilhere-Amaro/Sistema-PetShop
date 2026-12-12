@@ -1,7 +1,7 @@
 import { UnidadeMedidaInvalidaError } from "./errors";
 
 /** Unidades suportadas pelo catálogo (espelham o contrato Prisma). */
-export const UNIDADES_MEDIDA = [
+export const UNIDADES_MEDIDA = Object.freeze([
   "UNIDADE",
   "CAIXA",
   "PACOTE",
@@ -11,7 +11,7 @@ export const UNIDADES_MEDIDA = [
   "LITRO",
   "MILILITRO",
   "OUTRO",
-] as const;
+] as const);
 
 export type UnidadeMedida = (typeof UNIDADES_MEDIDA)[number];
 

@@ -302,19 +302,29 @@ function validarItens(
   }
 
   const servicos = new Set<string>();
+  const validados: ItemAgendamento[] = [];
+
   for (const item of itens) {
     if (!(item instanceof ItemAgendamento)) {
       throw new ItemAgendamentoInvalidoError(
         "todos os itens devem ser snapshots válidos de serviço.",
       );
     }
-    if (servicos.has(item.servicoId)) {
+
+    const validado = ItemAgendamento.criar({
+      servicoId: item.servicoId,
+      precoAplicado: item.precoAplicado.valor,
+      duracaoMinutos: item.duracaoMinutos,
+    });
+
+    if (servicos.has(validado.servicoId)) {
       throw new ServicoDuplicadoNoAgendamentoError();
     }
-    servicos.add(item.servicoId);
+    servicos.add(validado.servicoId);
+    validados.push(validado);
   }
 
-  return itens;
+  return validados;
 }
 
 function somarDuracoes(itens: readonly ItemAgendamento[]): number {

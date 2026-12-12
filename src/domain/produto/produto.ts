@@ -173,6 +173,12 @@ export class Produto {
         ? this._precoVenda
         : Preco.criar(novosPrecos.precoVenda);
     const quando = validarData(data, "data");
+    if (
+      precoCusto.equals(this._precoCusto) &&
+      precoVenda.equals(this._precoVenda)
+    ) {
+      return;
+    }
 
     this._precoCusto = precoCusto;
     this._precoVenda = precoVenda;

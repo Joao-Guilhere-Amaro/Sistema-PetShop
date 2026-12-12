@@ -1,6 +1,7 @@
 import { PrecoInvalidoError } from "./errors";
 
 const CENTAVOS_POR_REAL = 100;
+const MAX_CENTAVOS = 9_999_999_999;
 
 /**
  * Valor monetário imutável, armazenado em centavos para não sofrer com
@@ -20,10 +21,13 @@ export class Preco {
       throw new PrecoInvalidoError();
     }
 
-    const centavos = Math.round(valor * CENTAVOS_POR_REAL);
-    if (Math.abs(centavos - valor * CENTAVOS_POR_REAL) > 1e-6) {
+    const escalado = valor * CENTAVOS_POR_REAL;
+    const centavos = Math.round(escalado);
+    const tolerancia = 1e-9 * Math.max(1, Math.abs(escalado));
+    if (Math.abs(escalado - centavos) > tolerancia) {
       throw new PrecoInvalidoError();
     }
+    if (centavos > MAX_CENTAVOS) throw new PrecoInvalidoError();
 
     return new Preco(centavos);
   }

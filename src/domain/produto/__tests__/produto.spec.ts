@@ -7,12 +7,14 @@ import {
   PrecoInvalidoError,
 } from "../../shared";
 import {
+  ItemVendaSnapshot,
   Produto,
   ProdutoInativoError,
   ProdutoJaAtivoError,
   ProdutoJaInativoError,
   Quantidade,
   QuantidadeInvalidaError,
+  UNIDADES_MEDIDA,
   UnidadeMedidaInvalidaError,
   ehStatusProduto,
   ehUnidadeMedida,
@@ -82,6 +84,26 @@ describe("Quantidade", () => {
 
   it("deve ser imutável quando criada", () => {
     expect(Object.isFrozen(Quantidade.criar(1.5, "LITRO"))).toBe(true);
+  });
+
+  it("deve aceitar quantidade na escala máxima do contrato", () => {
+    expect(Quantidade.criar(539_968_784.162, "GRAMA").valor).toBe(
+      539_968_784.162,
+    );
+  });
+
+  it("deve lançar QuantidadeInvalidaError quando excede a escala do contrato", () => {
+    expect(() => Quantidade.criar(1_000_000_000, "GRAMA")).toThrow(
+      QuantidadeInvalidaError,
+    );
+  });
+
+  it("deve arredondar sem validar quando reconstitui", () => {
+    expect(Quantidade.reconstituir(1.2345, "QUILOGRAMA").valor).toBe(1.235);
+  });
+
+  it("deve manter a lista de unidades imutável", () => {
+    expect(Object.isFrozen(UNIDADES_MEDIDA)).toBe(true);
   });
 });
 
@@ -163,6 +185,31 @@ describe("Produto", () => {
     );
   });
 
+  it("deve lançar QuantidadeInvalidaError ao reconstituir snapshot com quantidade crua", () => {
+    expect(() =>
+      ItemVendaSnapshot.reconstituir({
+        produtoId: "p1",
+        nomeProduto: "Ração",
+        quantidade: 5 as unknown as Quantidade,
+        precoUnitario: 20,
+        dataVenda: AGORA,
+      }),
+    ).toThrow(QuantidadeInvalidaError);
+  });
+
+  it("deve reconstituir snapshot arredondando a quantidade sem reexecutar regra", () => {
+    const snapshot = ItemVendaSnapshot.reconstituir({
+      produtoId: "p1",
+      nomeProduto: "Ração",
+      quantidade: Quantidade.reconstituir(1.2345, "QUILOGRAMA"),
+      precoUnitario: 20,
+      dataVenda: AGORA,
+    });
+
+    expect(snapshot.quantidade.valor).toBe(1.235);
+    expect(snapshot.unidade).toBe("QUILOGRAMA");
+  });
+
   it("deve preservar o preço do snapshot quando o produto é reajustado", () => {
     const produto = umProduto();
     const item = produto.prepararVenda(1, AGORA);
@@ -172,6 +219,28 @@ describe("Produto", () => {
     expect(item.precoUnitario.valor).toBe(20);
     expect(produto.precoCusto.valor).toBe(12);
     expect(produto.precoVenda.valor).toBe(25);
+  });
+
+  it("deve manter atualizadoEm quando o reajuste não altera preços", () => {
+    const produto = umProduto();
+    const depois = new Date("2026-03-01T00:00:00.000Z");
+
+    produto.alterarPrecos({}, depois);
+
+    expect(produto.precoCusto.valor).toBe(10);
+    expect(produto.precoVenda.valor).toBe(20);
+    expect(produto.atualizadoEm).toEqual(AGORA);
+  });
+
+  it("deve alterar somente o custo quando informa apenas precoCusto", () => {
+    const produto = umProduto();
+    const depois = new Date("2026-03-01T00:00:00.000Z");
+
+    produto.alterarPrecos({ precoCusto: 12 }, depois);
+
+    expect(produto.precoCusto.valor).toBe(12);
+    expect(produto.precoVenda.valor).toBe(20);
+    expect(produto.atualizadoEm).toEqual(depois);
   });
 
   it("deve manter preços anteriores quando o reajuste é rejeitado", () => {

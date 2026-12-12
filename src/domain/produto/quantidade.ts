@@ -1,4 +1,6 @@
 import { QuantidadeInvalidaError } from "./errors";
+
+const MAX_ESCALADO = 999_999_999_999;
 import {
   casasDecimaisDaUnidade,
   validarUnidadeMedida,
@@ -29,10 +31,17 @@ export class Quantidade {
 
     const casas = casasDecimaisDaUnidade(unidadeValida);
     const fator = 10 ** casas;
-    const escalada = Math.round(valor * fator);
-    if (Math.abs(escalada - valor * fator) > 1e-6) {
+    const escalado = valor * fator;
+    const escalada = Math.round(escalado);
+    const tolerancia = 1e-9 * Math.max(1, Math.abs(escalado));
+    if (Math.abs(escalado - escalada) > tolerancia) {
       throw new QuantidadeInvalidaError(
         `a unidade ${unidadeValida} aceita no máximo ${casas} casa(s) decimal(is).`,
+      );
+    }
+    if (escalada > MAX_ESCALADO) {
+      throw new QuantidadeInvalidaError(
+        "a quantidade excede o limite de 12 dígitos do contrato.",
       );
     }
 

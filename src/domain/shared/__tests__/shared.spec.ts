@@ -164,6 +164,20 @@ describe("Preco", () => {
     expect(Object.isFrozen(Preco.criar(10))).toBe(true);
   });
 
+  it("deve aceitar valor no limite do contrato quando está na escala máxima", () => {
+    const preco = Preco.criar(99_999_999.99);
+
+    expect(preco.centavos).toBe(9_999_999_999);
+  });
+
+  it("deve lançar PrecoInvalidoError quando o valor excede a escala do contrato", () => {
+    expect(() => Preco.criar(100_000_000)).toThrow(PrecoInvalidoError);
+  });
+
+  it("deve tolerar ruído de ponto flutuante quando o valor tem duas casas", () => {
+    expect(Preco.criar(0.1 + 0.2).valor).toBe(0.3);
+  });
+
   it("deve ignorar a validação quando reconstitui do banco", () => {
     expect(Preco.reconstituir(-1).valor).toBe(-1);
   });

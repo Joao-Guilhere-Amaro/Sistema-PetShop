@@ -16,6 +16,7 @@ import {
   ItemAgendamento,
   ItemAgendamentoInvalidoError,
   ServicoDuplicadoNoAgendamentoError,
+  STATUS_AGENDAMENTO_VALIDOS,
   TransicaoStatusAgendamentoInvalidaError,
   ehStatusAgendamento,
   transicaoAgendamentoPermitida,
@@ -90,6 +91,30 @@ describe("ItemAgendamento", () => {
     expect(Object.isFrozen(item)).toBe(true);
     expect(item.equals(umItem())).toBe(true);
     expect(item.equals(umItem("s2"))).toBe(false);
+  });
+
+  it("deve reconstituir item inválido sem reexecutar regras de criação", () => {
+    const item = ItemAgendamento.reconstituir({
+      servicoId: "",
+      precoAplicado: -1,
+      duracaoMinutos: 0,
+    });
+
+    expect(item.servicoId).toBe("");
+    expect(item.precoAplicado.valor).toBe(-1);
+    expect(item.duracaoMinutos).toBe(0);
+  });
+
+  it("deve rejeitar item reconstituído inválido quando cria um agendamento", () => {
+    const invalido = ItemAgendamento.reconstituir({
+      servicoId: "s1",
+      precoAplicado: 80,
+      duracaoMinutos: 0,
+    });
+
+    expect(() => umAgendamento({ itens: [invalido] })).toThrow(
+      ItemAgendamentoInvalidoError,
+    );
   });
 
   it("deve preservar o preço quando o serviço sofre reajuste", () => {
@@ -325,6 +350,49 @@ describe("Agendamento", () => {
     );
     expect(ehStatusAgendamento("EM_ANDAMENTO")).toBe(true);
     expect(ehStatusAgendamento("PERDIDO")).toBe(false);
+  });
+
+  it("deve respeitar toda a matriz de transições permitidas", () => {
+    const permitidas = new Set([
+      "AGENDADO->CONFIRMADO",
+      "AGENDADO->CANCELADO",
+      "AGENDADO->NAO_COMPARECEU",
+      "CONFIRMADO->EM_ANDAMENTO",
+      "CONFIRMADO->CANCELADO",
+      "CONFIRMADO->NAO_COMPARECEU",
+      "EM_ANDAMENTO->CONCLUIDO",
+      "EM_ANDAMENTO->CANCELADO",
+    ]);
+
+    for (const de of STATUS_AGENDAMENTO_VALIDOS) {
+      for (const para of STATUS_AGENDAMENTO_VALIDOS) {
+        expect(transicaoAgendamentoPermitida(de, para)).toBe(
+          permitidas.has(`${de}->${para}`),
+        );
+      }
+    }
+  });
+
+  it("deve cancelar agendamento confirmado ou em andamento", () => {
+    const confirmado = umAgendamento();
+    confirmado.confirmar(AGORA);
+    confirmado.cancelar(AGORA, "Cliente desistiu");
+    expect(confirmado.status).toBe("CANCELADO");
+
+    const emAndamento = umAgendamento();
+    emAndamento.confirmar(AGORA);
+    emAndamento.iniciar(AGORA);
+    emAndamento.cancelar(AGORA, "Atendimento interrompido");
+    expect(emAndamento.status).toBe("CANCELADO");
+  });
+
+  it("deve marcar não compareceu quando o agendamento está confirmado", () => {
+    const agendamento = umAgendamento();
+    agendamento.confirmar(AGORA);
+
+    agendamento.marcarNaoCompareceu(AGORA);
+
+    expect(agendamento.status).toBe("NAO_COMPARECEU");
   });
 
   it("deve reconstituir agendamento sem reexecutar regras de criação", () => {

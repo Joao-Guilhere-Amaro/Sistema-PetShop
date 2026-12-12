@@ -46,16 +46,10 @@ export class ItemVendaSnapshot {
   }
 
   static criar(props: ItemVendaSnapshotProps): ItemVendaSnapshot {
-    if (!(props.quantidade instanceof Quantidade)) {
-      throw new QuantidadeInvalidaError(
-        "a quantidade deve ser um value object válido.",
-      );
-    }
-
     return new ItemVendaSnapshot({
       produtoId: validarId(props.produtoId, "produtoId"),
       nomeProduto: validarNome(props.nomeProduto, "nomeProduto"),
-      quantidade: props.quantidade,
+      quantidade: ItemVendaSnapshot.validarQuantidade(props.quantidade),
       precoUnitario: Preco.criar(props.precoUnitario),
       dataVenda: validarData(props.dataVenda, "dataVenda"),
     });
@@ -67,7 +61,7 @@ export class ItemVendaSnapshot {
     return new ItemVendaSnapshot({
       produtoId: props.produtoId,
       nomeProduto: props.nomeProduto,
-      quantidade: props.quantidade,
+      quantidade: ItemVendaSnapshot.validarQuantidade(props.quantidade),
       precoUnitario: Preco.reconstituir(props.precoUnitario),
       dataVenda: copiarData(props.dataVenda),
     });
@@ -95,6 +89,15 @@ export class ItemVendaSnapshot {
 
   get dataVenda(): Date {
     return copiarData(this._dataVenda);
+  }
+
+  private static validarQuantidade(valor: unknown): Quantidade {
+    if (!(valor instanceof Quantidade)) {
+      throw new QuantidadeInvalidaError(
+        "a quantidade deve ser um value object válido.",
+      );
+    }
+    return valor;
   }
 
   equals(outro: ItemVendaSnapshot): boolean {
