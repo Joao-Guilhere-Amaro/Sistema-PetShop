@@ -10,7 +10,6 @@ import {
   DevolucaoSemRecebimentoError,
   MovimentacaoEstoqueInvalidaError,
   OrigemIncompativelComTipoError,
-  TipoMovimentacaoInvalidoError,
 } from "./errors";
 import {
   OrigemMovimentacao,

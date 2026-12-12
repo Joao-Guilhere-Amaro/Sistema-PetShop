@@ -1,8 +1,5 @@
 import { motivoObrigatorio, validarId } from "../shared/validacao";
-import {
-  OrigemMovimentacaoInvalidaError,
-  TipoMovimentacaoInvalidoError,
-} from "./errors";
+import { OrigemMovimentacaoInvalidaError } from "./errors";
 
 /** Origem identificável de uma movimentação de estoque. */
 export const TIPOS_ORIGEM_MOVIMENTACAO = [
@@ -108,7 +105,9 @@ export class OrigemMovimentacao {
     if (
       !(TIPOS_ORIGEM_MOVIMENTACAO as readonly string[]).includes(props.tipo)
     ) {
-      throw new TipoMovimentacaoInvalidoError();
+      throw new OrigemMovimentacaoInvalidaError(
+        "o tipo de origem não é válido.",
+      );
     }
 
     return new OrigemMovimentacao({

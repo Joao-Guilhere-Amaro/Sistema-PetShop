@@ -88,6 +88,11 @@ export class SaldoEstoque {
         movimentacao.tipo,
       );
     }
+    if (novoSaldo > MAX_ESCALADO) {
+      throw new SaldoEstoqueInvalidoError(
+        "o saldo resultante excede o limite de 12 dígitos do contrato.",
+      );
+    }
 
     return new SaldoEstoque(novoSaldo, this._unidade);
   }
