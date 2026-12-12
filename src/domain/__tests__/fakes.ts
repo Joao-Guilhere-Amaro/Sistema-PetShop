@@ -1,10 +1,15 @@
+import type { Agendamento } from "../agendamento/agendamento";
 import type { Animal } from "../animal/animal";
 import type { Cliente } from "../cliente/cliente";
 import type { Funcionario } from "../funcionario/funcionario";
+import type { AgendamentoRepository } from "../ports/agendamento-repository";
 import type { AnimalRepository } from "../ports/animal-repository";
 import type { ClienteRepository } from "../ports/cliente-repository";
 import type { FuncionarioRepository } from "../ports/funcionario-repository";
+import type { GeradorId } from "../ports/gerador-id";
+import type { ServicoRepository } from "../ports/servico-repository";
 import type { UsuarioRepository } from "../ports/usuario-repository";
+import type { Servico } from "../servico/servico";
 import type { Usuario } from "../usuario/usuario";
 
 export { AGORA, RelogioFixo } from "./tempo";
@@ -84,6 +89,52 @@ export class FakeClienteRepository implements ClienteRepository {
   }
 }
 
+export class FakeServicoRepository implements ServicoRepository {
+  readonly itens = new Map<string, Servico>();
+  salvamentos = 0;
+
+  constructor(...servicos: Servico[]) {
+    this.adicionar(...servicos);
+  }
+
+  adicionar(...servicos: Servico[]): void {
+    for (const servico of servicos) this.itens.set(servico.id, servico);
+  }
+
+  async buscarPorId(id: string): Promise<Servico | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(servico: Servico): Promise<void> {
+    this.salvamentos += 1;
+    this.itens.set(servico.id, servico);
+  }
+}
+
+export class FakeAgendamentoRepository implements AgendamentoRepository {
+  readonly itens = new Map<string, Agendamento>();
+  salvamentos = 0;
+
+  constructor(...agendamentos: Agendamento[]) {
+    this.adicionar(...agendamentos);
+  }
+
+  adicionar(...agendamentos: Agendamento[]): void {
+    for (const agendamento of agendamentos) {
+      this.itens.set(agendamento.id, agendamento);
+    }
+  }
+
+  async buscarPorId(id: string): Promise<Agendamento | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(agendamento: Agendamento): Promise<void> {
+    this.salvamentos += 1;
+    this.itens.set(agendamento.id, agendamento);
+  }
+}
+
 export class FakeAnimalRepository implements AnimalRepository {
   readonly itens = new Map<string, Animal>();
   salvamentos = 0;
@@ -103,5 +154,19 @@ export class FakeAnimalRepository implements AnimalRepository {
   async salvar(animal: Animal): Promise<void> {
     this.salvamentos += 1;
     this.itens.set(animal.id, animal);
+  }
+}
+
+export class GeradorIdSequencial implements GeradorId {
+  private contador = 0;
+  private readonly prefixo: string;
+
+  constructor(prefixo = "id") {
+    this.prefixo = prefixo;
+  }
+
+  gerar(): string {
+    this.contador += 1;
+    return `${this.prefixo}-${this.contador}`;
   }
 }
