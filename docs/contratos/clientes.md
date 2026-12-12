@@ -7,8 +7,9 @@
 > **Escopo:** os 7 endpoints do módulo Clientes do documento de endpoints
 > (proposta) e as respostas que eles consomem do contrato Prisma.
 >
-> **Entrega:** endpoints 1–5 prontos para implementar; endpoints 6 e 7
-> (animais e histórico) no contrato como **implementação posterior**.
+> **Entrega:** endpoints 1–5 prontos para implementar; o endpoint 6
+> (`GET /clientes/:id/animais`) é implementado pelo módulo Animais; o endpoint
+> 7 (histórico) segue como **implementação posterior**.
 >
 > **Fontes de verdade**
 >
@@ -501,9 +502,11 @@ desativação altera apenas `ativo` e `updatedAt`.
 
 ---
 
-### 3.6 `GET /api/v1/clientes/:id/animais` — implementação posterior
+### 3.6 `GET /api/v1/clientes/:id/animais` — implementado no módulo Animais
 
-> **Implementação posterior:** contrato fechado; execução adiada.
+> **Implementado no módulo Animais:** a rota é servida por
+> `GET /api/v1/clientes/:id/animais` em `src/modules/animais/`; 404 se o
+> cliente não existir.
 
 Lista os animais do cliente.
 
@@ -777,7 +780,7 @@ Regras do envelope de erro:
 | `POST /clientes` | `POST /api/v1/clientes` | tutor | pronto para implementar |
 | `PATCH /clientes/:id` | `PATCH /api/v1/clientes/:id` | tutor | pronto para implementar |
 | `PATCH /clientes/:id/status` | `PATCH /api/v1/clientes/:id/status` | situação do tutor | pronto para implementar |
-| `GET /clientes/:id/animais` | `GET /api/v1/clientes/:id/animais` | animais do tutor | implementação posterior |
+| `GET /clientes/:id/animais` | `GET /api/v1/clientes/:id/animais` | animais do tutor | implementado no módulo Animais |
 | `GET /clientes/:id/historico` | `GET /api/v1/clientes/:id/historico` | agendamentos + vendas do tutor | implementação posterior |
 
 O mock legado `src/api.js:25-28` usa `cpf` e `PUT`/`DELETE` sem contrato; não é

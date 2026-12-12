@@ -4,12 +4,13 @@
 > validações de borda nem testes para estes endpoints. Este arquivo é a fonte de
 > verdade para a implementação futura.
 >
-> **Escopo:** os 10 endpoints do módulo Animais do documento de endpoints
-> (proposta).
+> **Escopo:** os 10 endpoints do módulo Animais: 9 do documento de endpoints
+> (proposta) + `GET /clientes/:id/animais` (decisão 7).
 >
-> **Entrega:** endpoints 1–5 (listar, buscar, criar, atualizar e status) prontos
-> para implementar. Endpoints 6–10 (histórico e anexos) ficam no contrato como
-> **implementação posterior**, porque dependem de Atendimentos e de storage.
+> **Entrega:** 6 endpoints prontos para implementar — listar, buscar, criar,
+> atualizar, status e animais do cliente. Histórico e anexos (4 endpoints) ficam
+> como **implementação posterior**; `POST /animais/:id/historico` foi removido
+> (decisão 4).
 >
 > **Fontes de verdade**
 >
@@ -110,7 +111,8 @@ A ordenação sempre inclui o `id` como desempate final.
 | HTTP | Código | Quando |
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | JSON inválido, tipo errado, campo desconhecido, obrigatório ausente, `id`/query malformado, `page`/`limit` fora da faixa, enum fora da lista, data não parseável, `pesoKg` não decimal |
-| 422 | `VALIDATION_ERROR` | bem-formado e semanticamente inválido: nome fora de 2..120, espécie/sexo inválidos, nascimento no futuro ou anterior a 1900, `pesoKg <= 0` ou acima da precisão, cliente inexistente |
+| 422 | `VALIDATION_ERROR` | bem-formado e semanticamente inválido: nome fora de 2..120, espécie/sexo inválidos, nascimento no futuro ou anterior a 1900, `pesoKg <= 0` ou acima da precisão |
+| 422 | `CLIENTE_NAO_ENCONTRADO` | cliente informado no body não existe (`details: clienteId`) |
 | 422 | `CLIENTE_INATIVO` | cliente informado existe, mas está inativo |
 
 ### 1.6 Exclusão lógica
@@ -327,7 +329,7 @@ Regras de entrada:
 - `nome`, `especie` e `clienteId` não aceitam `null`.
 - Rejeitados com 400: `id`, `ativo`, `deletedAt`, `createdAt`, `updatedAt`,
   `empresaId`.
-- `clienteId` inexistente → 422 `VALIDATION_ERROR` com `details[{field:
+- `clienteId` inexistente → 422 `CLIENTE_NAO_ENCONTRADO` com `details[{field:
   "clienteId"}]`; cliente inativo → 422 `CLIENTE_INATIVO` (decisão 1).
 
 **Resposta 201** (com `Location: /api/v1/animais/{id}`):
@@ -361,7 +363,8 @@ Regras de entrada:
 | HTTP | Código | Condição |
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | JSON inválido, campo desconhecido, tipo errado, ausência de `nome`/`especie`/`clienteId` |
-| 422 | `VALIDATION_ERROR` | nome fora de 2..120, espécie/sexo inválidos, nascimento futuro ou anterior a 1900, `pesoKg <= 0`/precisão, cliente inexistente |
+| 422 | `VALIDATION_ERROR` | nome fora de 2..120, espécie/sexo inválidos, nascimento futuro ou anterior a 1900, `pesoKg <= 0`/precisão |
+| 422 | `CLIENTE_NAO_ENCONTRADO` | cliente inexistente (`details: [{ field: "clienteId" }]`) |
 | 422 | `CLIENTE_INATIVO` | cliente existe, mas está inativo |
 | 401 | `NAO_AUTENTICADO` | sem credencial válida |
 | 403 | `SEM_PERMISSAO` | sem permissão no módulo |
@@ -379,8 +382,9 @@ Não há **409** neste módulo: `Animal` não tem índice único além da PK (de
 
 - Omitir = não alterar; `null` limpa o opcional.
 - `nome` e `especie` não aceitam `null`; `castrado` é boolean.
-- `clienteId` **não** entra aqui: a transferência de responsável ganha rota
-  própria (decisão 2), ainda não implementada.
+- `clienteId` **não** entra aqui: enviá-lo resulta em 400 (campo desconhecido).
+  A transferência de responsável ganha a rota futura
+  `POST /animais/:id/transferencias` (decisão 2), ainda não implementada.
 - `ativo` não entra aqui: use `PATCH /status`.
 - Corpo vazio (`{}`) → 400.
 
@@ -397,8 +401,9 @@ Não há **409** neste módulo: `Animal` não tem índice único além da PK (de
 | 403 | `SEM_PERMISSAO` | sem permissão no módulo |
 | 500 | `ERRO_INTERNO` | falha inesperada |
 
-O domain clássico não possui método de atualização; a Fase 2 cria um
-`atualizar`/`alterarDados` no agregado `Animal` (decisão 3).
+A atualização fica na entidade do módulo
+(`src/modules/animais/domain/animal.entity.ts`); o agregado clássico
+(`src/domain/animal/animal.ts`) não é alterado (decisão 3).
 
 ---
 
@@ -445,10 +450,39 @@ Não há 409 nem `motivo` (decisão herdada de Clientes).
 
 ---
 
-### 3.6 `GET /api/v1/animais/:id/historico` — implementação posterior
+### 3.6 `GET /api/v1/clientes/:id/animais`
+
+Lista os animais de um cliente reutilizando o caso de uso de listagem. 404 se o
+cliente não existir.
+
+**Params:** `id` integer, obrigatório, `>= 1` (cliente).
+
+**Query:** as mesmas de `GET /animais` (seção 3.1), exceto `clienteId`, que é
+fixado pelo path.
+
+**Resposta 200:** lista paginada dos animais do cliente, no mesmo formato da
+seção 3.1, com `meta`.
+
+**Erros:**
+
+| HTTP | Código | Condição |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | `id`/query inválidos |
+| 404 | `CLIENTE_NAO_ENCONTRADO` | cliente inexistente ou com `deletedAt != null` |
+| 401 | `NAO_AUTENTICADO` | sem credencial válida |
+| 403 | `SEM_PERMISSAO` | sem permissão no módulo |
+| 500 | `ERRO_INTERNO` | falha inesperada |
+
+> **Delegação:** o contrato de Clientes (`docs/contratos/clientes.md`, 3.6)
+> aponta para esta rota; a implementação fica no módulo Animais.
+
+---
+
+### 3.7 `GET /api/v1/animais/:id/historico` — implementação posterior
 
 > **Implementação posterior:** o read model depende de `Agendamento`
-> (atendimentos). Não existe tabela de histórico genérico no Prisma.
+> (atendimentos). `Venda` não possui `animalId` no Prisma, então incluir vendas
+> exigiria um vínculo novo; não há tabela de histórico genérico.
 
 **Params:** `id` integer, `>= 1`.
 
@@ -494,23 +528,6 @@ decrescente:
 ```
 
 **Erros:** 400 (query), 404 `ANIMAL_NAO_ENCONTRADO`, 401/403/500.
-
----
-
-### 3.7 `POST /api/v1/animais/:id/historico` — implementação posterior
-
-> **Implementação posterior e bloqueada:** o Prisma não possui model para
-> registro manual de histórico (`tipo`, `descricao`, `data`). A rota fica no
-> contrato, mas o formato de saída depende da decisão 5 (criar o model ou
-> descartar a rota). Não há como derivá-la de campos existentes.
-
-**Body pretendido:** `tipo` (string ≤50, proposto), `descricao` (3..1000),
-`data` (ISO 8601).
-
-**Saída pretendida:** 201 com `{ id, animalId, tipo, descricao, data,
-createdAt }` — **sem coluna/tabela no Prisma hoje**.
-
-**Erros previstos:** 400, 404 `ANIMAL_NAO_ENCONTRADO`, 422, 401/403/500.
 
 ---
 
@@ -587,6 +604,7 @@ pela `message`.
 | `VALIDATION_ERROR` | 400, 422 | entrada inválida (ver 1.5) | exemplo do documento de endpoints |
 | `ANIMAL_NAO_ENCONTRADO` | 404 | animal inexistente ou logicamente excluído | `src/domain/animal/errors.ts` |
 | `ANIMAL_INATIVO` | 422 | operação de negócio iniciada por animal inativo (reservado; nenhuma rota desta versão o emite) | `src/domain/animal/errors.ts` |
+| `CLIENTE_NAO_ENCONTRADO` | 422 | cliente referenciado no body não existe (`details: clienteId`); em Clientes o mesmo código é 404 (recurso da rota) | `src/domain/cliente/errors.ts` |
 | `CLIENTE_INATIVO` | 422 | cliente informado existe, mas está inativo | `src/domain/cliente/errors.ts` (código já usado em Clientes) |
 | `ANEXO_NAO_ENCONTRADO` | 404 | anexo inexistente (reservado; só na rota posterior 3.10) | `AnexoAnimal` |
 | `NAO_AUTENTICADO` | 401 | credencial ausente, inválida ou expirada | convenção da API |
@@ -615,27 +633,29 @@ Regras do envelope de erro:
 | `POST /animais` | `POST /api/v1/animais` | animal | pronto para implementar |
 | `PATCH /animais/:id` | `PATCH /api/v1/animais/:id` | animal | pronto para implementar |
 | `PATCH /animais/:id/status` | `PATCH /api/v1/animais/:id/status` | situação do animal | pronto para implementar |
+| `GET /clientes/:id/animais` (decisão 7) | `GET /api/v1/clientes/:id/animais` | animais do cliente | pronto para implementar (módulo Animais) |
 | `GET /animais/:id/historico` | idem | atendimentos do animal | implementação posterior |
-| `POST /animais/:id/historico` | idem | registro manual | implementação posterior (modelo ausente) |
 | `GET /animais/:id/anexos` | idem | anexos do animal | implementação posterior |
 | `POST /animais/:id/anexos` | idem | upload de anexo | implementação posterior |
 | `DELETE /animais/:id/anexos/:anexoId` | idem | exclusão de anexo | implementação posterior |
 
-A transferência de responsável existe no domain, mas **não** está no documento
-de endpoints; ver decisão 2.
+`POST /animais/:id/historico` foi removido do escopo (decisão 4). A transferência
+de responsável existe no domain, mas não no documento; a rota futura é
+`POST /api/v1/animais/:id/transferencias` (decisão 2) e não será implementada
+agora.
 
 ---
 
 ## 6. Sugerido pelo documento/domain e ausente no Prisma
 
-| Item | Onde aparece | Situação no Prisma | Decisão proposta |
+| Item | Onde aparece | Situação no Prisma | Decisão |
 |---|---|---|---|
 | `status` (`ATIVO`/`INATIVO`) | domain; status | só `ativo Boolean` (`:91`) | wire usa `ativo`; status fica no domain |
 | `desativadoEm` | `src/domain/animal/animal.ts` | sem coluna | não haverá coluna; não expor |
 | `motivoDesativacao` | `src/domain/animal/animal.ts` | sem coluna | não aceitar `motivo` (herdado de Clientes) |
-| `historicoResponsaveis` | `src/domain/animal/historico-responsavel.ts` | sem tabela | transferência exige tabela nova ou não registra histórico (decisão 2) |
-| histórico genérico (`tipo`, `descricao`, `data`) | `POST /animais/:id/historico` | sem tabela | criar model `HistoricoAnimal` ou descartar a rota (decisão 5) |
-| `AnexoAnimal` storage | `POST/GET/DELETE` anexos | model existe; binário/URL não | definir bucket, limites, MIME e URL (decisão 6) |
+| `historicoResponsaveis` | `src/domain/animal/historico-responsavel.ts` | sem tabela | transferência futura (`POST /animais/:id/transferencias`); sem tabela agora |
+| vendas no histórico | `GET /animais/:id/historico` | `Venda` não tem `animalId` | histórico posterior só com `Agendamento`; vendas exigiriam vínculo novo |
+| `AnexoAnimal` storage | `POST/GET/DELETE` anexos | model existe; binário/URL não | definir bucket, limites, MIME e URL depois |
 | `pesoKg` numérico | `src/domain/animal/animal.ts` (`number`) | `Decimal(6,3)` → string | wire string decimal; adaptador converte |
 | `id` string | `src/domain/animal/animal.ts` | `Int` | wire inteiro; adaptador converte |
 | `pelagem`/`observacoes`/`alerta` | `Animal` clássico | existem no Prisma | expor os três; não estão em `IdentificacaoAnimal` |
@@ -659,8 +679,8 @@ de endpoints; ver decisão 2.
 | `historicoResponsaveis` | não existe (sem tabela) |
 | `pesoKg: number` | `Decimal(6,3)` → string |
 | `IdentificacaoAnimal` (nome, espécie, raça, sexo, nascimento) | campos soltos no `Animal` |
-| `Animal` sem método de atualização | `PATCH` exige um método novo |
-| `transferirResponsavel` com motivo/histórico | sem tabela de histórico |
+| agregado clássico sem update | a entidade do módulo implementa `atualizar` (sem tocar no clássico) |
+| `transferirResponsavel` com motivo/histórico | sem tabela; rota futura |
 | `criadoEm`/`atualizadoEm` | `createdAt`/`updatedAt` |
 
 O domain é a camada de regra. A tradução `ativo` ⇄ `status`, a idempotência do
@@ -668,47 +688,35 @@ status e a exclusão lógica ficam na Application.
 
 ---
 
-## 8. Decisões que dependem de você
+## 8. Decisões aprovadas
 
-1. **`clienteId` no `POST`:** exigir cliente existente? E ativo? Proposta:
-   existente e ativo; inexistente → 422 `VALIDATION_ERROR` (`field:
-   clienteId`); inativo → 422 `CLIENTE_INATIVO`. Alternativa: 404
-   `CLIENTE_NAO_ENCONTRADO` para inexistente.
-2. **Transferência de responsável:** o domain tem `transferirResponsavel`, mas
-   o documento não tem rota e o Prisma não tem tabela de histórico. Proposta:
-   documentar `PATCH /api/v1/animais/:id/responsavel` (body `{ clienteId,
-   motivo }`) e decidir se cria a tabela `HistoricoResponsavelAnimal` ou se a
-   transferência não guarda histórico. **Não implementar agora.**
-3. **`PATCH /animais/:id` pode alterar identificação e peso?** O `Animal`
-   clássico não tem método de atualização. Proposta: sim, e a Fase 2 cria um
-   `atualizar` no agregado (sem tocar em Clientes).
-4. **`pesoKg`:** confirmar string decimal no wire (3 casas, `> 0`, ≤ `999.999`)
-   e conversão para `number` no domain.
-5. **Histórico manual:** criar o model `HistoricoAnimal` (`tipo`, `descricao`,
-   `data`, `animalId`) ou remover `POST /animais/:id/historico` do escopo? O
-   `GET` pode ser derivado de `Agendamento`, sem tabela nova.
-6. **Anexos:** qual storage/bucket, tamanho máximo, MIME permitidos, URL de
-   download e se `chave` fica oculta. Proposta: `chave` nunca sai; URL assinada
-   em rota futura.
-7. **`DELETE /anexos/:anexoId`:** 204 sem corpo ou 200 com mensagem? Excluir
-   também o objeto do storage?
-8. **Filtros da listagem:** confirmar `busca` (nome/raça/pelagem), `clienteId`,
-   `especie`, `sexo`, `ativo` e `castrado`.
-9. **`GET /clientes/:id/animais`:** o contrato de Clientes já tem esse endpoint
-   como "implementação posterior". O módulo Animais cobre o caso com
-   `GET /animais?clienteId=`. O endpoint antigo vira alias/delegação ou fica no
-   módulo Clientes?
-10. **`nascimento`/enums:** confirmar data de calendário `YYYY-MM-DD` (não
-    futuro, ≥ 1900) e os enums `Especie`/`SexoAnimal` do Prisma.
-11. **Ausência de 409:** `Animal` não tem índice único. Confirmar que o módulo
-    não terá 409 (nem duplicidade de nome por cliente).
-
----
+1. **`POST /animais`:** exige cliente existente e ativo. Inexistente → 422
+   `CLIENTE_NAO_ENCONTRADO` com `details: [{ field: "clienteId" }]`; inativo →
+   422 `CLIENTE_INATIVO`.
+2. **Transferência de responsável:** só no contrato, como implementação
+   posterior; sem tabela agora. Rota futura:
+   `POST /api/v1/animais/:id/transferencias`. `clienteId` no
+   `PATCH /animais/:id` é rejeitado com 400 (campo desconhecido).
+3. **`PATCH /animais/:id`:** altera `nome`, `especie`, `raca`, `sexo`,
+   `nascimento`, `pesoKg`, `castrado`, `pelagem`, `observacoes` e `alerta`.
+   Não altera `clienteId` nem `ativo`. A atualização fica na entidade do módulo,
+   sem alterar o agregado clássico.
+4. **Histórico:** `POST /animais/:id/historico` foi removido. `GET` fica como
+   implementação posterior, derivado de `Agendamento` (vendas não têm vínculo
+   com `Animal` no Prisma). Sem model `HistoricoAnimal`.
+5. **Anexos:** implementação posterior; `DELETE` responde 204. Storage, limites,
+   MIME e URL ficam para depois.
+6. **Filtros e formato:** confirmados `busca`, `clienteId`, `especie`, `sexo`,
+   `ativo` e `castrado`; `pesoKg` string decimal; sem 409.
+7. **`GET /clientes/:id/animais`:** implementado no módulo Animais, reutilizando
+   o caso de uso de listagem; 404 se o cliente não existir. O contrato de
+   Clientes aponta para esta rota.
 
 ## 9. Fora de escopo desta versão
 
-- Implementação dos endpoints 6–10 (histórico e anexos), upload/storage e
-  exclusão de anexo.
-- Rota de transferência de responsável e tabela de histórico de transferência.
+- Implementação de histórico (`GET`) e de anexos (`GET`, `POST`, `DELETE`).
+- Upload/storage de anexo, limites e URL de download.
+- Rota de transferência (`POST /animais/:id/transferencias`) e tabela de
+  histórico de transferência.
 - `DELETE /animais/:id` (não existe no documento).
 - Alteração de schema Prisma, migrations e relatórios.
