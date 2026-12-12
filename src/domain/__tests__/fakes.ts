@@ -7,8 +7,10 @@ import type { AnimalRepository } from "../ports/animal-repository";
 import type { ClienteRepository } from "../ports/cliente-repository";
 import type { FuncionarioRepository } from "../ports/funcionario-repository";
 import type { GeradorId } from "../ports/gerador-id";
+import type { ProdutoRepository } from "../ports/produto-repository";
 import type { ServicoRepository } from "../ports/servico-repository";
 import type { UsuarioRepository } from "../ports/usuario-repository";
+import type { Produto } from "../produto/produto";
 import type { Servico } from "../servico/servico";
 import type { Usuario } from "../usuario/usuario";
 
@@ -154,6 +156,28 @@ export class FakeAnimalRepository implements AnimalRepository {
   async salvar(animal: Animal): Promise<void> {
     this.salvamentos += 1;
     this.itens.set(animal.id, animal);
+  }
+}
+
+export class FakeProdutoRepository implements ProdutoRepository {
+  readonly itens = new Map<string, Produto>();
+  salvamentos = 0;
+
+  constructor(...produtos: Produto[]) {
+    this.adicionar(...produtos);
+  }
+
+  adicionar(...produtos: Produto[]): void {
+    for (const produto of produtos) this.itens.set(produto.id, produto);
+  }
+
+  async buscarPorId(id: string): Promise<Produto | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(produto: Produto): Promise<void> {
+    this.salvamentos += 1;
+    this.itens.set(produto.id, produto);
   }
 }
 
