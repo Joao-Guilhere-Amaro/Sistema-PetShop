@@ -6,7 +6,9 @@ import type { AgendamentoRepository } from "../ports/agendamento-repository";
 import type { AnimalRepository } from "../ports/animal-repository";
 import type { ClienteRepository } from "../ports/cliente-repository";
 import type { FuncionarioRepository } from "../ports/funcionario-repository";
+import type { MovimentacaoEstoque } from "../estoque/movimentacao-estoque";
 import type { GeradorId } from "../ports/gerador-id";
+import type { MovimentacaoEstoqueRepository } from "../ports/movimentacao-estoque-repository";
 import type { ProdutoRepository } from "../ports/produto-repository";
 import type { ServicoRepository } from "../ports/servico-repository";
 import type { UsuarioRepository } from "../ports/usuario-repository";
@@ -178,6 +180,32 @@ export class FakeProdutoRepository implements ProdutoRepository {
   async salvar(produto: Produto): Promise<void> {
     this.salvamentos += 1;
     this.itens.set(produto.id, produto);
+  }
+}
+
+export class FakeMovimentacaoEstoqueRepository
+  implements MovimentacaoEstoqueRepository
+{
+  readonly itens = new Map<string, MovimentacaoEstoque>();
+  salvamentos = 0;
+
+  constructor(...movimentacoes: MovimentacaoEstoque[]) {
+    this.adicionar(...movimentacoes);
+  }
+
+  adicionar(...movimentacoes: MovimentacaoEstoque[]): void {
+    for (const movimentacao of movimentacoes) {
+      this.itens.set(movimentacao.id, movimentacao);
+    }
+  }
+
+  async buscarPorId(id: string): Promise<MovimentacaoEstoque | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(movimentacao: MovimentacaoEstoque): Promise<void> {
+    this.salvamentos += 1;
+    this.itens.set(movimentacao.id, movimentacao);
   }
 }
 
