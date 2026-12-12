@@ -1,4 +1,14 @@
 import type { Models } from "../../../../prisma/contract";
+import { ValorInvalidoError } from "../../../domain/shared/errors";
+import type { AnimalDadosAtualizacao } from "./animal.types";
+import {
+  normalizarEspecie,
+  normalizarNascimento,
+  normalizarNome,
+  normalizarPeso,
+  normalizarSexo,
+  normalizarTextoOpcional,
+} from "./animal.validacao";
 
 /**
  * Dados escalares do model Prisma `Animal`.
@@ -67,5 +77,51 @@ export class Animal implements AnimalProps {
     this.deletedAt = props.deletedAt;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
+  }
+
+  /** Aplica um PATCH parcial; valida e normaliza só os campos presentes. */
+  atualizar(dados: AnimalDadosAtualizacao, agora: Date): void {
+    if (Object.keys(dados).length === 0) {
+      throw new ValorInvalidoError("body");
+    }
+
+    if (dados.nome !== undefined) this.nome = normalizarNome(dados.nome);
+    if (dados.especie !== undefined) {
+      this.especie = normalizarEspecie(dados.especie);
+    }
+    if (dados.raca !== undefined) {
+      this.raca = normalizarTextoOpcional(dados.raca, "raca");
+    }
+    if (dados.sexo !== undefined) this.sexo = normalizarSexo(dados.sexo);
+    if (dados.nascimento !== undefined) {
+      this.nascimento = normalizarNascimento(dados.nascimento, agora);
+    }
+    if (dados.pesoKg !== undefined) {
+      this.pesoKg = normalizarPeso(dados.pesoKg) as AnimalData["pesoKg"];
+    }
+    if (dados.castrado !== undefined) this.castrado = dados.castrado;
+    if (dados.pelagem !== undefined) {
+      this.pelagem = normalizarTextoOpcional(dados.pelagem, "pelagem");
+    }
+    if (dados.observacoes !== undefined) {
+      this.observacoes = normalizarTextoOpcional(
+        dados.observacoes,
+        "observacoes",
+      );
+    }
+    if (dados.alerta !== undefined) {
+      this.alerta = normalizarTextoOpcional(dados.alerta, "alerta");
+    }
+
+    this.updatedAt = agora;
+  }
+
+  /** Ativa/inativa. Devolve `false` quando o estado já é o pedido. */
+  alterarStatus(ativo: boolean, agora: Date): boolean {
+    if (this.ativo === ativo) return false;
+
+    this.ativo = ativo;
+    this.updatedAt = agora;
+    return true;
   }
 }

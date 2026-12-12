@@ -1,4 +1,8 @@
 import type { Animal, AnimalData } from "../../domain/animal.entity";
+import type {
+  AnimalDadosAtualizacao,
+  AnimalDadosCriacao,
+} from "../../domain/animal.types";
 import type { AnimalOrdenacao, DirecaoOrdenacao } from "../dto/animal.dto";
 
 /** Filtros já normalizados da listagem. */
@@ -20,26 +24,9 @@ export interface AnimalPaginado {
   total: number;
 }
 
-/** Dados já validados/normalizados para criar um animal. */
-export interface AnimalCriacao {
-  nome: string;
-  especie: AnimalData["especie"];
-  raca: AnimalData["raca"];
-  sexo: AnimalData["sexo"];
-  nascimento: AnimalData["nascimento"];
-  pesoKg: AnimalData["pesoKg"];
-  castrado: boolean;
-  pelagem: AnimalData["pelagem"];
-  observacoes: AnimalData["observacoes"];
-  alerta: AnimalData["alerta"];
-  clienteId: number;
-  ativo: boolean;
-}
+export type AnimalCriacao = AnimalDadosCriacao;
 
-/** Campos mutáveis no PATCH; `clienteId` e `ativo` têm regras próprias. */
-export type AnimalAtualizacao = Partial<
-  Omit<AnimalCriacao, "clienteId" | "ativo">
->;
+export type AnimalAtualizacao = AnimalDadosAtualizacao;
 
 /**
  * Porta de persistência do módulo Animais.
