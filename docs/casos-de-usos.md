@@ -29,5 +29,36 @@
 - [x] A transferência de responsável deve preservar o histórico.
 - [x] Registros históricos não devem ser sobrescritos silenciosamente.
 
+##### 5. Serviços
+- [x] Um serviço deve possuir nome válido.
+- [x] O preço não pode ser negativo.
+- [x] A duração deve ser maior que zero.
+- [x] Serviços inativos não podem ser adicionados a novos agendamentos.
+- [x] Alterações de preço não devem modificar valores históricos.
+- [x] Um serviço deve possuir uma descrição e características compatíveis com seu cadastro.
+
+##### 6. Agendamentos
+- [x] Um agendamento deve possuir cliente, animal e pelo menos um serviço.
+- [x] O horário final deve ser posterior ao horário inicial.
+- [x] A duração deve ser compatível com os serviços associados.
+- [x] Um agendamento cancelado não pode ser concluído.
+- [x] Um agendamento concluído não pode ser cancelado como se ainda estivesse pendente.
+- [x] Transições de status devem seguir um fluxo permitido.
+- [x] Um agendamento não pode possuir serviços sem identificação ou duração válida.
+- [x] O preço dos serviços deve ser preservado no momento do agendamento.
+
+> Disponibilidade de funcionário em determinado horário é validada na
+> Application, que consulta os demais agendamentos e conta com garantia de
+> concorrência no banco.
+
+##### 7. Produtos
+- [x] O nome do produto deve ser válido.
+- [x] O preço de venda não pode ser negativo.
+- [x] O custo não pode ser negativo.
+- [x] A unidade de medida deve ser válida.
+- [x] Um produto inativo não pode ser vendido.
+- [x] A quantidade deve respeitar a precisão da unidade de medida.
+- [x] Alterações de preço não devem modificar vendas anteriores.
+
 > Implementação em `src/domain/` (TypeScript puro), com testes unitários em Vitest
 > para cada regra e fakes em memória para as portas de repositório.
