@@ -60,5 +60,36 @@
 - [x] A quantidade deve respeitar a precisão da unidade de medida.
 - [x] Alterações de preço não devem modificar vendas anteriores.
 
+##### 8. Estoque
+- [x] Uma movimentação deve possuir tipo válido.
+- [x] A quantidade movimentada deve ser positiva.
+- [x] Entradas e saídas devem possuir origem identificável.
+- [x] Uma movimentação não pode ser alterada como se fosse outra movimentação.
+- [x] Ajustes devem possuir justificativa.
+- [x] O saldo não pode ficar negativo, caso essa seja a política adotada.
+- [x] Uma devolução só pode gerar entrada quando houver efetivo recebimento do produto.
+
+> Consultar o saldo real, bloquear concorrência e executar a transação de estoque
+> permanecem na Application.
+
+##### 9. Fornecedores
+- [x] Um fornecedor deve possuir identificação válida.
+- [x] Um fornecedor inativo não pode ser utilizado em novas compras.
+- [x] Um relacionamento entre produto e fornecedor deve representar uma associação válida.
+- [x] Dados históricos de compras devem permanecer preservados.
+
+##### 10. Compras
+- [x] Uma compra deve possuir fornecedor.
+- [x] Uma compra deve possuir pelo menos um item.
+- [x] Quantidades devem ser positivas.
+- [x] Custos unitários não podem ser negativos.
+- [x] O total deve corresponder à soma dos itens, considerando descontos e acréscimos.
+- [x] Uma compra cancelada não pode ser recebida.
+- [x] Uma compra recebida não pode ser recebida novamente integralmente.
+- [x] O status deve respeitar as transições permitidas.
+
+> Desconto e acréscimo são calculados no domínio; o contrato Prisma atual ainda
+> não possui colunas específicas para esses valores.
+
 > Implementação em `src/domain/` (TypeScript puro), com testes unitários em Vitest
 > para cada regra e fakes em memória para as portas de repositório.
