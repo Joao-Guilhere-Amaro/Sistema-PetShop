@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 
+import { API_PREFIX } from "../../../config/api";
 import type { AlterarStatusCliente } from "../application/use-cases/alterar-status-cliente";
 import type { AtualizarCliente } from "../application/use-cases/atualizar-cliente";
 import type { BuscarCliente } from "../application/use-cases/buscar-cliente";
@@ -79,7 +80,7 @@ export class ClienteController {
     const cliente = await this.criarCliente.executar(corpo);
     res
       .status(201)
-      .location(`/api/v1/clientes/${cliente.id}`)
+      .location(`${API_PREFIX}/clientes/${cliente.id}`)
       .json({
         success: true,
         data: cliente,

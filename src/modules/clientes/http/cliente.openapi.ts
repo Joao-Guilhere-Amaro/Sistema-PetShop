@@ -1,6 +1,7 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import type { ZodType } from "zod";
 
+import { API_PREFIX } from "../../../config/api";
 import {
   atualizarClienteSchema,
   clienteIdParamSchema,
@@ -38,7 +39,7 @@ function erro(description: string, example: unknown) {
 export function registrarRotasDeClientes(registro: OpenAPIRegistry): void {
   registro.registerPath({
     method: "get",
-    path: "/api/v1/clientes",
+    path: `${API_PREFIX}/clientes`,
     tags: ["Clientes"],
     summary: "Lista clientes",
     description: "Listagem paginada com busca e filtros.",
@@ -55,7 +56,7 @@ export function registrarRotasDeClientes(registro: OpenAPIRegistry): void {
 
   registro.registerPath({
     method: "get",
-    path: "/api/v1/clientes/{id}",
+    path: `${API_PREFIX}/clientes/{id}`,
     tags: ["Clientes"],
     summary: "Busca um cliente",
     request: { params: clienteIdParamSchema },
@@ -75,7 +76,7 @@ export function registrarRotasDeClientes(registro: OpenAPIRegistry): void {
 
   registro.registerPath({
     method: "post",
-    path: "/api/v1/clientes",
+    path: `${API_PREFIX}/clientes`,
     tags: ["Clientes"],
     summary: "Cria um cliente",
     request: {
@@ -110,7 +111,7 @@ export function registrarRotasDeClientes(registro: OpenAPIRegistry): void {
 
   registro.registerPath({
     method: "patch",
-    path: "/api/v1/clientes/{id}",
+    path: `${API_PREFIX}/clientes/{id}`,
     tags: ["Clientes"],
     summary: "Atualiza parcialmente um cliente",
     request: {
@@ -142,7 +143,7 @@ export function registrarRotasDeClientes(registro: OpenAPIRegistry): void {
 
   registro.registerPath({
     method: "patch",
-    path: "/api/v1/clientes/{id}/status",
+    path: `${API_PREFIX}/clientes/{id}/status`,
     tags: ["Clientes"],
     summary: "Altera a situação do cliente",
     description:

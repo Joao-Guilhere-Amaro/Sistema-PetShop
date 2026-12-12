@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { API_PREFIX } from "../../config/api";
 import { gerarDocumentoOpenApi } from "../document";
 
 type Caminhos = Record<string, any>;
@@ -18,11 +19,11 @@ describe("documento OpenAPI", () => {
   });
 
   it("registra as cinco rotas de Clientes", () => {
-    expect(caminhos["/api/v1/clientes"]?.get).toBeDefined();
-    expect(caminhos["/api/v1/clientes"]?.post).toBeDefined();
-    expect(caminhos["/api/v1/clientes/{id}"]?.get).toBeDefined();
-    expect(caminhos["/api/v1/clientes/{id}"]?.patch).toBeDefined();
-    expect(caminhos["/api/v1/clientes/{id}/status"]?.patch).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/clientes`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/clientes`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/clientes/{id}`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/clientes/{id}`]?.patch).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/clientes/{id}/status`]?.patch).toBeDefined();
   });
 
   it("reutiliza componentes em vez de repetir as formas", () => {
@@ -41,7 +42,7 @@ describe("documento OpenAPI", () => {
   });
 
   it("documenta 400, 404, 409 e 422 no PATCH de cliente", () => {
-    const respostas = caminhos["/api/v1/clientes/{id}"]?.patch?.responses ?? {};
+    const respostas = caminhos[`${API_PREFIX}/clientes/{id}`]?.patch?.responses ?? {};
 
     expect(respostas["400"]).toBeDefined();
     expect(respostas["404"]).toBeDefined();
@@ -51,11 +52,11 @@ describe("documento OpenAPI", () => {
 
   it("inclui exemplos de sucesso e de erro", () => {
     const exemplo200 =
-      caminhos["/api/v1/clientes/{id}"]?.get?.responses?.["200"]?.content?.[
+      caminhos[`${API_PREFIX}/clientes/{id}`]?.get?.responses?.["200"]?.content?.[
         "application/json"
       ]?.example;
     const exemplo404 =
-      caminhos["/api/v1/clientes/{id}"]?.get?.responses?.["404"]?.content?.[
+      caminhos[`${API_PREFIX}/clientes/{id}`]?.get?.responses?.["404"]?.content?.[
         "application/json"
       ]?.example;
 
@@ -65,7 +66,7 @@ describe("documento OpenAPI", () => {
 
   it("referencia o schema de resposta em vez de inlinar", () => {
     const schema200 =
-      caminhos["/api/v1/clientes/{id}"]?.get?.responses?.["200"]?.content?.[
+      caminhos[`${API_PREFIX}/clientes/{id}`]?.get?.responses?.["200"]?.content?.[
         "application/json"
       ]?.schema;
 

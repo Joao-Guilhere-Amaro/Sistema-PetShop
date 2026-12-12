@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AGORA, RelogioFixo } from "../../../../domain/__tests__/tempo";
+import { API_PREFIX } from "../../../../config/api";
 import { ClienteRepositorioEmMemoria } from "../../application/__tests__/cliente-repositorio-em-memoria";
 import {
   AlterarStatusCliente,
@@ -109,7 +110,7 @@ describe("ClienteController", () => {
     );
 
     expect(res.statusCode).toBe(201);
-    expect(res.locationUrl).toBe("/api/v1/clientes/1");
+    expect(res.locationUrl).toBe(`${API_PREFIX}/clientes/1`);
     expect(res.body).toMatchObject({
       success: true,
       data: { id: 1, nome: "Marina Souza", ativo: true },
