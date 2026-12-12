@@ -150,6 +150,17 @@ describe("PrismaClienteRepository (integração)", () => {
     expect(await repositorio.alterarStatus(9_999_999, true)).toBeNull();
   });
 
+  it("busca telefone com máscara normalizando para dígitos", async () => {
+    const telefone = `8299${String(Math.floor(Math.random() * 10_000_000)).padStart(7, "0")}`;
+    await criar({ nome: `${marca} Telefone`, telefone });
+
+    const comMascara = `${telefone.slice(0, 4)}.${telefone.slice(4)}`;
+    const resultado = await repositorio.listar(filtros({ busca: comMascara }));
+
+    expect(resultado.total).toBe(1);
+    expect(resultado.itens[0]?.telefone).toBe(telefone);
+  });
+
   it("rejeita CPF/CNPJ duplicado entre não excluídos", async () => {
     const cpfUnico = cpf.generate();
     await criar({ cpfCnpj: cpfUnico });

@@ -74,14 +74,25 @@ export class PrismaClienteRepository implements ClienteRepository {
       }
       if (filtros.busca !== undefined) {
         const termo = `%${filtros.busca}%`;
-        condicoes.push(
-          or(
-            cliente.nome.ilike(termo),
-            cliente.email.ilike(termo),
-            cliente.telefone.ilike(termo),
-            cliente.cpfCnpj.ilike(termo),
-          ),
-        );
+        const digitos = filtros.busca.replace(/\D/g, "");
+
+        const condicoesBusca: Condition[] = [
+          cliente.nome.ilike(termo),
+          cliente.email.ilike(termo),
+          cliente.telefone.ilike(termo),
+          cliente.cpfCnpj.ilike(termo),
+        ];
+
+        // `busca` também casa telefone/CPF-CNPJ por dígitos, ignorando máscara.
+        if (digitos.length > 0) {
+          const termoDigitos = `%${digitos}%`;
+          condicoesBusca.push(
+            cliente.telefone.ilike(termoDigitos),
+            cliente.cpfCnpj.ilike(termoDigitos),
+          );
+        }
+
+        condicoes.push(or(...condicoesBusca));
       }
 
       return and(...condicoes);
