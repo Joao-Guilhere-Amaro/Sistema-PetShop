@@ -91,5 +91,54 @@
 > Desconto e acréscimo são calculados no domínio; o contrato Prisma atual ainda
 > não possui colunas específicas para esses valores.
 
+##### 11. Vendas
+- [x] Uma venda deve possuir pelo menos um item.
+- [x] Um item deve representar um produto ou um serviço, nunca os dois simultaneamente.
+- [x] A quantidade deve ser positiva.
+- [x] O preço unitário não pode ser negativo.
+- [x] O subtotal deve corresponder à soma dos itens.
+- [x] Descontos não podem ultrapassar os limites permitidos.
+- [x] O total não pode ser negativo.
+- [x] Uma venda cancelada não pode ser finalizada.
+- [x] Uma venda concluída não pode ser finalizada novamente.
+- [x] Os preços históricos devem ser preservados.
+- [x] Estornos devem respeitar os valores efetivamente pagos.
+
+##### 12. Pagamentos
+- [x] Um pagamento deve possuir valor positivo.
+- [x] A forma de pagamento deve ser válida.
+- [x] Um pagamento recebido não pode ser tratado como pendente.
+- [x] Um pagamento estornado não pode ser considerado recebido.
+- [x] O valor estornado não pode ultrapassar o valor recebido.
+- [x] Pagamentos parciais devem ser representados corretamente.
+- [x] O estado financeiro de uma venda deve considerar todos os pagamentos válidos.
+
+> Confirmar se o Pix foi realmente recebido pelo provedor ou consultar a
+> operadora de cartão permanece fora do domínio.
+
+##### 13. Caixa
+- [x] Um caixa deve possuir saldo inicial válido.
+- [x] Movimentações devem possuir valores positivos.
+- [x] Uma movimentação deve possuir um tipo válido.
+- [x] Um caixa fechado não pode receber novas movimentações.
+- [x] O saldo esperado deve considerar as movimentações válidas.
+- [x] O fechamento deve registrar o valor contado.
+- [x] A diferença entre saldo esperado e contado deve ser calculada corretamente.
+
+> O saldo esperado é derivado das movimentações e não é persistido; consulta e
+> transação financeiras ficam na Application.
+
+##### 14. Financeiro
+- [x] Uma despesa deve possuir descrição, categoria e valor válidos.
+- [x] Uma despesa paga não pode continuar pendente.
+- [x] Uma despesa cancelada não pode ser paga.
+- [x] Parcelas devem possuir valores e vencimentos válidos.
+- [x] O total das parcelas deve corresponder ao valor da obrigação.
+- [x] Uma parcela já paga não pode ser paga novamente.
+- [x] Receitas e despesas devem manter seus registros históricos.
+
+> As parcelas de despesa existem no domínio, mas o contrato Prisma atual não
+> possui tabela específica para elas; a persistência precisará evoluir.
+
 > Implementação em `src/domain/` (TypeScript puro), com testes unitários em Vitest
 > para cada regra e fakes em memória para as portas de repositório.
