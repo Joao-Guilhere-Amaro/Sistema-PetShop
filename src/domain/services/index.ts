@@ -1,3 +1,4 @@
+export * from "./criar-agendamento.service";
 export * from "./iniciar-atendimento.service";
 export * from "./transferir-responsavel-animal.service";
 export * from "./vincular-usuario-ao-funcionario.service";
