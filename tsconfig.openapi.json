@@ -13,7 +13,10 @@
     "src/modules/clientes/http/cliente.openapi.ts",
     "src/modules/animais/http/animal.schemas.ts",
     "src/modules/animais/http/animal.responses.ts",
-    "src/modules/animais/http/animal.openapi.ts"
+    "src/modules/animais/http/animal.openapi.ts",
+    "src/modules/servicos/http/servico.schemas.ts",
+    "src/modules/servicos/http/servico.responses.ts",
+    "src/modules/servicos/http/servico.openapi.ts"
   ],
   "exclude": ["src/openapi/__tests__/**"]
 }
