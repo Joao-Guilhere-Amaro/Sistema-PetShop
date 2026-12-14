@@ -635,3 +635,28 @@ vendas, relatórios e `DELETE`.
    emitida pelos módulos Agendamentos/Vendas; aqui fica reservada no registro de
    códigos.
 4. Confirmação dos limites propostos (120/500/1440) com o produto.
+
+---
+
+## 10. Limitação conhecida — unicidade do nome entre caixas diferentes
+
+O índice `Servico_nome_key` (`prisma/contract/40-servicos.prisma:37`) é um
+`UNIQUE` comum: o PostgreSQL o compara **diferenciando maiúsculas de
+minúsculas**.
+
+- A aplicação compara o nome com `trim` e sem diferenciar caixa
+  (`ServicoRepository.buscarPorNome`), então o caminho normal devolve **409**
+  `SERVICO_NOME_DUPLICADO`.
+- O repositório também traduz a violação de unicidade do banco (SQLSTATE
+  `23505` no índice `Servico_nome_key`) para o mesmo 409, cobrindo a corrida
+  entre duas requisições com o **mesmo texto**.
+- **Limitação:** duas criações **simultâneas** com o mesmo nome escrito em
+  caixas diferentes (`"Banho"` e `"banho"`) podem passar pelas duas checagens e
+  gravar as duas linhas: a checagem da aplicação enxerga o banco ainda vazio e
+  o índice único não considera os dois valores iguais. Não há 500 nesse caso;
+  o efeito é a duplicidade semântica.
+
+**Correção futura (sem migration agora):** índice único funcional sobre
+`lower("nome")`, por exemplo
+`CREATE UNIQUE INDEX ... ON "Servico" (lower("nome"))`, mantendo a checagem da
+aplicação para o 409 amigável. Não implementar até a decisão do produto.
