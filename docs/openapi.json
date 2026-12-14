@@ -210,6 +210,9 @@
           "ANIMAL_NAO_ENCONTRADO",
           "ANIMAL_INATIVO",
           "ANEXO_NAO_ENCONTRADO",
+          "SERVICO_NAO_ENCONTRADO",
+          "SERVICO_NOME_DUPLICADO",
+          "SERVICO_INATIVO",
           "NAO_AUTENTICADO",
           "SEM_PERMISSAO",
           "ERRO_INTERNO"
@@ -498,6 +501,150 @@
           "updatedAt"
         ],
         "description": "Resultado de PATCH /animais/:id/status."
+      },
+      "RespostaListaServicos": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServicoSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de serviços."
+      },
+      "ServicoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "nome": {
+            "type": "string",
+            "example": "Banho e tosa pequeno porte"
+          },
+          "descricao": {
+            "type": "string",
+            "nullable": true,
+            "example": "Banho, secagem e tosa higiênica."
+          },
+          "preco": {
+            "type": "string",
+            "example": "90.00"
+          },
+          "duracaoMinutos": {
+            "type": "integer",
+            "example": 120
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "preco",
+          "duracaoMinutos",
+          "ativo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Serviço no formato do contrato."
+      },
+      "RespostaServico": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ServicoSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Serviço encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um serviço."
+      },
+      "RespostaStatusServico": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusServicoSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Serviço inativado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação."
+      },
+      "AlterarStatusServicoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-13T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /servicos/:id/status."
       }
     },
     "parameters": {}
@@ -2298,6 +2445,614 @@
                         "message": "O cliente informado não existe."
                       }
                     ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/servicos": {
+      "get": {
+        "tags": [
+          "Serviços"
+        ],
+        "summary": "Lista serviços",
+        "description": "Listagem paginada do catálogo, com busca por nome/descrição e filtro por situação. `categoria` não existe no contrato e resulta em 400.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "preco",
+                "duracaoMinutos",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de serviços.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 12,
+                      "nome": "Banho e tosa pequeno porte",
+                      "descricao": "Banho, secagem e tosa higiênica.",
+                      "preco": "90.00",
+                      "duracaoMinutos": 120,
+                      "ativo": true,
+                      "createdAt": "2026-12-12T13:57:18.000Z",
+                      "updatedAt": "2026-12-12T13:57:18.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaServicos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida (inclui `categoria`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Serviços"
+        ],
+        "summary": "Cria um serviço",
+        "description": "`descricao`, `preco` e `duracaoMinutos` são obrigatórios; o serviço nasce ativo e `nome` é único inclusive entre inativos.",
+        "requestBody": {
+          "description": "Dados do serviço.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Banho e tosa pequeno porte",
+                "descricao": "Banho, secagem e tosa higiênica.",
+                "preco": "90.00",
+                "duracaoMinutos": 120
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string"
+                  },
+                  "preco": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "duracaoMinutos": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "descricao",
+                  "preco",
+                  "duracaoMinutos"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Serviço criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "nome": "Banho e tosa pequeno porte",
+                    "descricao": "Banho, secagem e tosa higiênica.",
+                    "preco": "90.00",
+                    "duracaoMinutos": 120,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Serviço criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaServico"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, campo desconhecido ou JSON malformado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Já existe serviço com este nome.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SERVICO_NOME_DUPLICADO",
+                    "message": "Já existe um serviço com este nome."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio: nome 2..120, descrição 3..500, preço não negativo com 2 casas e duração 1..1440.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/servicos/{id}": {
+      "get": {
+        "tags": [
+          "Serviços"
+        ],
+        "summary": "Busca um serviço",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Serviço encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "nome": "Banho e tosa pequeno porte",
+                    "descricao": "Banho, secagem e tosa higiênica.",
+                    "preco": "90.00",
+                    "duracaoMinutos": 120,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Serviço encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaServico"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Serviço não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SERVICO_NAO_ENCONTRADO",
+                    "message": "Serviço não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Serviços"
+        ],
+        "summary": "Atualiza parcialmente um serviço",
+        "description": "`ativo` é rejeitado aqui (use `/status`); alterar o preço não reescreve valores históricos.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; `ativo`, `id`, `createdAt`, `updatedAt` e `empresaId` são rejeitados.",
+          "content": {
+            "application/json": {
+              "example": {
+                "preco": "105.00"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string"
+                  },
+                  "preco": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "duracaoMinutos": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Serviço atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "nome": "Banho e tosa pequeno porte",
+                    "descricao": "Banho, secagem e tosa higiênica.",
+                    "preco": "105.00",
+                    "duracaoMinutos": 120,
+                    "ativo": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T13:57:18.000Z"
+                  },
+                  "message": "Serviço atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaServico"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio/inválido ou campo imutável/desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Serviço não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SERVICO_NAO_ENCONTRADO",
+                    "message": "Serviço não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Novo nome já pertence a outro serviço.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SERVICO_NOME_DUPLICADO",
+                    "message": "Já existe um serviço com este nome."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/servicos/{id}/status": {
+      "patch": {
+        "tags": [
+          "Serviços"
+        ],
+        "summary": "Altera a situação do serviço",
+        "description": "Idempotente: repetir o valor atual devolve 200 sem regravar `updatedAt`. Não aceita `motivo`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação do serviço.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "ativo": false,
+                    "updatedAt": "2026-12-13T09:00:00.000Z"
+                  },
+                  "message": "Serviço inativado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusServico"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "preco",
+                        "message": "O preço informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Serviço não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SERVICO_NAO_ENCONTRADO",
+                    "message": "Serviço não encontrado."
                   }
                 },
                 "schema": {

@@ -1,6 +1,7 @@
 import { and, or, orderByField, type Condition } from "@prisma/orm-postgres/orm-client";
 
 import { db } from "../../../../prisma/db";
+import { ehViolacaoDeUnicidade } from "../../../infra/prisma/unicidade";
 import type {
   ClienteAtualizacao,
   ClienteCriacao,
@@ -11,40 +12,6 @@ import type {
 import type { Cliente } from "../domain/cliente.entity";
 import { CpfCnpjDuplicadoError } from "../domain/errors";
 import { paraAtualizacao, paraCriacao, paraEntidade } from "./cliente-mapper";
-
-/** SQLSTATE de violação de unicidade no PostgreSQL. */
-const UNIQUE_VIOLATION = "23505";
-
-/**
- * Detecta a violação do índice parcial `uq_cliente_cpfcnpj_ativo`.
- *
- * O driver entrega um `SqlQueryError` com `sqlState`/`constraint`; camadas
- * acima podem embrulhá-lo em `cause`, por isso a busca na cadeia.
- */
-function cpfCnpjDuplicado(erro: unknown): boolean {
-  let atual: unknown = erro;
-
-  for (let profundidade = 0; profundidade < 5 && atual; profundidade += 1) {
-    const candidato = atual as {
-      sqlState?: string;
-      code?: string;
-      constraint?: string;
-      cause?: unknown;
-    };
-
-    const ehUnico =
-      candidato.sqlState === UNIQUE_VIOLATION ||
-      candidato.code === UNIQUE_VIOLATION;
-    const ehDoCpfCnpj =
-      candidato.constraint === undefined ||
-      candidato.constraint.includes("cliente_cpfcnpj");
-
-    if (ehUnico && ehDoCpfCnpj) return true;
-    atual = candidato.cause;
-  }
-
-  return false;
-}
 
 /**
  * Repositório Prisma do módulo Clientes.
@@ -133,7 +100,9 @@ export class PrismaClienteRepository implements ClienteRepository {
       const linha = await db.orm.public.Cliente.create(paraCriacao(dados));
       return paraEntidade(linha);
     } catch (erro) {
-      if (cpfCnpjDuplicado(erro)) throw new CpfCnpjDuplicadoError();
+      if (ehViolacaoDeUnicidade(erro, "cliente_cpfcnpj")) {
+        throw new CpfCnpjDuplicadoError();
+      }
       throw erro;
     }
   }
@@ -149,7 +118,9 @@ export class PrismaClienteRepository implements ClienteRepository {
 
       return linha ? paraEntidade(linha) : null;
     } catch (erro) {
-      if (cpfCnpjDuplicado(erro)) throw new CpfCnpjDuplicadoError();
+      if (ehViolacaoDeUnicidade(erro, "cliente_cpfcnpj")) {
+        throw new CpfCnpjDuplicadoError();
+      }
       throw erro;
     }
   }

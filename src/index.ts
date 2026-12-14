@@ -5,6 +5,7 @@ import openapiDocument from '../docs/openapi.json' with { type: 'json' };
 import { API_PREFIX } from './config/api';
 import { criarModuloAnimais, tratarErrosDeAnimais } from './modules/animais';
 import { criarModuloClientes, tratarErrosDeCliente } from './modules/clientes';
+import { criarModuloServicos, tratarErrosDeServicos } from './modules/servicos';
 
 const app: Express = express();
 const port = 3000;
@@ -22,6 +23,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 const clientes = criarModuloClientes();
 const animais = criarModuloAnimais();
+const servicos = criarModuloServicos();
 
 // A rota aninhada de animais do cliente vem antes do router de Clientes.
 app.use(`${API_PREFIX}/animais`, animais.router, tratarErrosDeAnimais);
@@ -30,8 +32,17 @@ app.use(
   animais.routerClientes,
   tratarErrosDeAnimais,
 );
+// O middleware de Serviços fica escopado neste prefixo: erros de Clientes e
+// Animais continuam sendo tratados pelos handlers deles.
+app.use(`${API_PREFIX}/servicos`, servicos.router, tratarErrosDeServicos);
 app.use(`${API_PREFIX}/clientes`, clientes.router, tratarErrosDeCliente);
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-});
+// Em teste a aplicação é importada para exercitar as rotas completas; o
+// `listen` só acontece quando o processo roda a aplicação.
+if (process.env.NODE_ENV !== 'test' && process.env.VITEST === undefined) {
+  app.listen(port, () => {
+    console.log(`Example app listening on port ${port}`);
+  });
+}
+
+export { app };

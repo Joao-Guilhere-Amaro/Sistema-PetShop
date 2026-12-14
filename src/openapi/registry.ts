@@ -2,6 +2,7 @@ import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 
 import { registrarRotasDeAnimais } from "../modules/animais/http/animal.openapi";
 import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.openapi";
+import { registrarRotasDeServicos } from "../modules/servicos/http/servico.openapi";
 
 /**
  * Registro do documento OpenAPI.
@@ -13,5 +14,6 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
   const registro = new OpenAPIRegistry();
   registrarRotasDeClientes(registro);
   registrarRotasDeAnimais(registro);
+  registrarRotasDeServicos(registro);
   return registro;
 }

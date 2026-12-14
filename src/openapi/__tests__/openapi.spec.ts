@@ -115,4 +115,56 @@ describe("documento OpenAPI", () => {
 
     expect(schema200?.$ref).toBe("#/components/schemas/RespostaCliente");
   });
+  it("registra as cinco rotas de Serviços", () => {
+    expect(caminhos[`${API_PREFIX}/servicos`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/servicos`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/servicos/{id}`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/servicos/{id}`]?.patch).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/servicos/{id}/status`]?.patch).toBeDefined();
+  });
+
+  it("reutiliza os componentes de Serviços", () => {
+    for (const nome of [
+      "ServicoSaida",
+      "AlterarStatusServicoSaida",
+      "RespostaServico",
+      "RespostaListaServicos",
+      "RespostaStatusServico",
+    ]) {
+      expect(schemas[nome], nome).toBeDefined();
+    }
+  });
+
+  it("inclui os códigos de erro de Serviços no enum compartilhado", () => {
+    const codigoErro = schemas.CodigoErro as { enum?: string[] };
+
+    expect(codigoErro.enum).toContain("SERVICO_NAO_ENCONTRADO");
+    expect(codigoErro.enum).toContain("SERVICO_NOME_DUPLICADO");
+    expect(codigoErro.enum).toContain("SERVICO_INATIVO");
+  });
+
+  it("documenta 400, 404, 409 e 422 no PATCH de serviço", () => {
+    const respostas =
+      caminhos[`${API_PREFIX}/servicos/{id}`]?.patch?.responses ?? {};
+
+    expect(respostas["400"]).toBeDefined();
+    expect(respostas["404"]).toBeDefined();
+    expect(respostas["409"]).toBeDefined();
+    expect(respostas["422"]).toBeDefined();
+  });
+
+  it("inclui exemplos de sucesso e de erro em Serviços", () => {
+    const exemplo200 =
+      caminhos[`${API_PREFIX}/servicos/{id}`]?.get?.responses?.["200"]?.content?.[
+        "application/json"
+      ]?.example;
+    const exemplo404 =
+      caminhos[`${API_PREFIX}/servicos/{id}`]?.get?.responses?.["404"]?.content?.[
+        "application/json"
+      ]?.example;
+
+    expect(exemplo200?.data?.preco).toBe("90.00");
+    expect(exemplo404?.error?.code).toBe("SERVICO_NAO_ENCONTRADO");
+  });
+
 });
