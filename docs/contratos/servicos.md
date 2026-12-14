@@ -660,3 +660,20 @@ minúsculas**.
 `lower("nome")`, por exemplo
 `CREATE UNIQUE INDEX ... ON "Servico" (lower("nome"))`, mantendo a checagem da
 aplicação para o 409 amigável. Não implementar até a decisão do produto.
+
+---
+
+## 11. Dívida conhecida — três error handlers quase idênticos
+
+Serviços, Clientes e Animais têm, cada um, um `mapearErro<Modulo>` + middleware
+com o mesmo envelope, o mesmo `details[]` e a mesma regra de 500. O handler de
+Serviços foi criado assim de propósito, para não alterar os outros módulos
+nesta tarefa.
+
+**Dívida registrada:** três error handlers quase idênticos; extrair um
+compartilhado no futuro (mapeamento base + extensões por módulo), em commit
+separado e com os testes dos três módulos verdes.
+
+Até lá, `src/index.ts` registra cada middleware **só no prefixo do seu módulo**
+(`/animais`, `/clientes` e `/servicos`), então um erro de Serviços nunca passa
+pelo handler de Clientes/Animais, e vice-versa.
