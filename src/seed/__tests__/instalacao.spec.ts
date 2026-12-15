@@ -3,7 +3,7 @@ import postgres from "@prisma/orm-postgres/runtime";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { contract } from "../../../prisma/db";
-import { CnpjInvalidoError } from "../../domain/shared/errors";
+import { CnpjInvalidoError, EmailInvalidoError } from "../../domain/shared/errors";
 import type { EmpresaConfiguracoesDatabase } from "../../modules/empresa-configuracoes/infra/database";
 import { semearInstalacao, type InstalacaoDatabase } from "../instalacao";
 
@@ -38,6 +38,7 @@ const testDb = postgres({
 }) as EmpresaConfiguracoesDatabase;
 
 async function limparTudo(): Promise<void> {
+  await testDb.orm.public.User.where((usuario) => usuario.id.gt(0)).deleteAll();
   await testDb.orm.public.HorarioFuncionamento.where((horario) =>
     horario.id.gt(0),
   ).deleteAll();
@@ -78,6 +79,7 @@ describe("semearInstalacao", () => {
     expect(primeira).toEqual({
       empresaCriada: true,
       configuracoesCriadas: ["sistema", "agendamento", "recibo"],
+      adminCriado: false,
     });
 
     const empresa = await testDb.orm.public.Empresa.where((alvo) =>
@@ -108,6 +110,7 @@ describe("semearInstalacao", () => {
     expect(segunda).toEqual({
       empresaCriada: false,
       configuracoesCriadas: [],
+      adminCriado: false,
     });
 
     const totalEmpresas = await testDb.orm.public.Empresa.where((alvo) =>
@@ -140,6 +143,62 @@ describe("semearInstalacao", () => {
 
     expect(
       await testDb.orm.public.Empresa.where((alvo) => alvo.id.gt(0)).first(),
+    ).toBeNull();
+  });
+
+  it("cria o admin inicial uma única vez, com hash e papel ADMIN", async () => {
+    const senhaHash =
+      "scrypt$16384$8$1$c2FsdGUtZGUtdGVzdGU$ZGVyaXZhZGEtZGUtc2VuaGEtZGUtdGVzdGU";
+    const dados = {
+      razaoSocial: "PetManager",
+      cnpj: "11222333000181",
+      admin: {
+        nome: "  Ana Admin  ",
+        email: "  ADMIN@EXEMPLO.COM  ",
+        senhaHash,
+      },
+    };
+
+    const primeira = await semearInstalacao(
+      testDb as unknown as InstalacaoDatabase,
+      dados,
+    );
+    expect(primeira.adminCriado).toBe(true);
+
+    const admin = await testDb.orm.public.User.where((usuario) =>
+      usuario.email.eq("admin@exemplo.com"),
+    ).first();
+    expect(admin?.name).toBe("Ana Admin");
+    expect(admin?.papel).toBe("ADMIN");
+    expect(admin?.ativo).toBe(true);
+    expect(admin?.senhaHash).toBe(senhaHash);
+
+    const segunda = await semearInstalacao(
+      testDb as unknown as InstalacaoDatabase,
+      dados,
+    );
+    expect(segunda.adminCriado).toBe(false);
+
+    const total = await testDb.orm.public.User.where((usuario) =>
+      usuario.email.eq("admin@exemplo.com"),
+    ).aggregate((agregado) => ({ total: agregado.count() }));
+    expect(total.total).toBe(1);
+  });
+
+  it("falha antes de gravar quando o e-mail do admin é inválido", async () => {
+    await expect(
+      semearInstalacao(testDb as unknown as InstalacaoDatabase, {
+        razaoSocial: "PetManager",
+        cnpj: "11222333000181",
+        admin: { email: "invalido", senhaHash: "scrypt$x" },
+      }),
+    ).rejects.toBeInstanceOf(EmailInvalidoError);
+
+    expect(
+      await testDb.orm.public.Empresa.where((alvo) => alvo.id.gt(0)).first(),
+    ).toBeNull();
+    expect(
+      await testDb.orm.public.User.where((alvo) => alvo.id.gt(0)).first(),
     ).toBeNull();
   });
 });
