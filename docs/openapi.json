@@ -149,6 +149,7 @@
           "CONFIGURACAO_NAO_ENCONTRADA",
           "NAO_AUTENTICADO",
           "CREDENCIAIS_INVALIDAS",
+          "RATE_LIMITED",
           "SEM_PERMISSAO",
           "ULTIMO_ADMIN",
           "FUNCIONARIO_JA_VINCULADO",
@@ -1229,6 +1230,33 @@
                   "error": {
                     "code": "CREDENCIAIS_INVALIDAS",
                     "message": "E-mail ou senha inválidos."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas excedido por IP ou por e-mail. A mensagem é a mesma para qualquer e-mail.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até uma nova tentativa ser aceita.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "example": 900
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "Muitas tentativas de login. Tente novamente mais tarde."
                   }
                 },
                 "schema": {

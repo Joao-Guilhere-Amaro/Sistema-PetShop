@@ -89,6 +89,14 @@ describe("documento OpenAPI", () => {
     expect(login.responses?.["200"]?.content?.["application/json"]?.schema?.$ref)
       .toBe("#/components/schemas/RespostaLogin");
     expect(login.responses?.["400"]).toBeDefined();
+    expect(login.responses?.["429"]).toBeDefined();
+    expect(
+      login.responses?.["429"]?.headers?.["Retry-After"],
+    ).toBeDefined();
+    expect(
+      login.responses?.["429"]?.content?.["application/json"]?.example?.error
+        ?.code,
+    ).toBe("RATE_LIMITED");
     expect(
       login.responses?.["200"]?.content?.["application/json"]?.example?.data
         ?.token,
@@ -100,6 +108,7 @@ describe("documento OpenAPI", () => {
 
     expect(codigoErro.enum).toContain("NAO_AUTENTICADO");
     expect(codigoErro.enum).toContain("CREDENCIAIS_INVALIDAS");
+    expect(codigoErro.enum).toContain("RATE_LIMITED");
     expect(codigoErro.enum).toContain("SEM_PERMISSAO");
     expect(codigoErro.enum).toContain("ULTIMO_ADMIN");
     expect(codigoErro.enum).toContain("FUNCIONARIO_JA_VINCULADO");

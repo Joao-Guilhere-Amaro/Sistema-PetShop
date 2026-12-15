@@ -52,11 +52,14 @@ describe("lerConfiguracaoDeAutenticacao", () => {
   });
 
   it("o resolvedor de token também rejeita segredo fraco na composição", async () => {
-    const { criarModuloDeAutenticacao } = await import("../../modules/auth");
+    const { criarModuloDeAutenticacao, limitadorIlimitado } = await import(
+      "../../modules/auth"
+    );
 
     expect(() =>
       criarModuloDeAutenticacao({
         segredo: "curto",
+        limitador: limitadorIlimitado,
         hasher: {
           gerarHash: async () => "hash",
           verificarSenha: async () => false,

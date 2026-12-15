@@ -14,6 +14,7 @@ import {
   autorizar,
   autenticar,
   criarModuloDeAutenticacao,
+  limitadorIlimitado,
 } from "../../index";
 import { tratarErrosDeAutenticacao } from "../../http/auth-error-handler";
 import type { AutenticacaoDatabase } from "../database";
@@ -93,6 +94,7 @@ beforeAll(async () => {
     segredo: "segredo-de-integracao-com-mais-de-32-caracteres",
     repositorio,
     hasher,
+    limitador: limitadorIlimitado,
   });
 
   const app = express();

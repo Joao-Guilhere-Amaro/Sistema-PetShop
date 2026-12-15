@@ -6,6 +6,7 @@ import { loginSchema } from "./auth.schemas";
 import {
   exemploErroCredenciais,
   exemploErroLoginValidacao,
+  exemploErroRateLimited,
   exemploLogin,
   respostaErroSchema,
   respostaLoginSchema,
@@ -54,6 +55,18 @@ export function registrarRotasDeAutenticacao(
       },
       400: erro("Corpo inválido (e-mail/senha ausentes ou malformados).", exemploErroLoginValidacao),
       401: erro("E-mail ou senha inválidos (ou conta inativa).", exemploErroCredenciais),
+      429: {
+        description:
+          "Limite de tentativas excedido por IP ou por e-mail. A mensagem é " +
+          "a mesma para qualquer e-mail.",
+        headers: {
+          "Retry-After": {
+            description: "Segundos até uma nova tentativa ser aceita.",
+            schema: { type: "integer", minimum: 1, example: 900 },
+          },
+        },
+        content: json(respostaErroSchema, exemploErroRateLimited),
+      },
       500: erro("Falha inesperada.", {
         success: false,
         error: { code: "ERRO_INTERNO", message: "Erro interno." },

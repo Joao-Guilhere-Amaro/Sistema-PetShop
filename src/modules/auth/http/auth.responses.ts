@@ -2,6 +2,10 @@ import { z } from "zod";
 
 import { respostaErroSchema } from "../../clientes/http/cliente.responses";
 import { ORDEM_DE_PAPEIS } from "../domain/permissoes";
+import {
+  CODIGO_RATE_LIMITED,
+  MENSAGEM_RATE_LIMITED,
+} from "./limitador-de-login.middleware";
 
 export { respostaErroSchema };
 
@@ -69,5 +73,13 @@ export const exemploErroLoginValidacao = {
     code: "VALIDATION_ERROR" as const,
     message: "Um ou mais campos são inválidos.",
     details: [{ field: "email", message: "E-mail inválido." }],
+  },
+};
+
+export const exemploErroRateLimited = {
+  success: false as const,
+  error: {
+    code: CODIGO_RATE_LIMITED,
+    message: MENSAGEM_RATE_LIMITED,
   },
 };

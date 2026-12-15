@@ -5,10 +5,15 @@ import type { Clock } from "../../domain/shared/clock";
 import type { ResolvedorDePrincipal } from "./application/autenticacao";
 import { Login } from "./application/login";
 import type { HasherDeSenha } from "./application/ports/hasher-de-senha";
+import type { LimitadorDeLogin } from "./application/ports/limitador-de-login";
 import type { ServicoDeToken } from "./application/ports/servico-de-token";
 import type { UsuarioDeAutenticacaoRepository } from "./application/ports/usuario-de-autenticacao-repository";
 import type { AutenticacaoDatabase } from "./infra/database";
 import { ScryptHasher } from "./infra/hasher-scrypt";
+import {
+  LimitadorEmMemoria,
+  criarLimitadorEmMemoria,
+} from "./infra/limitador-em-memoria";
 import { PrismaUsuarioDeAutenticacaoRepository } from "./infra/prisma-usuario-de-autenticacao-repository";
 import { criarResolvedorDeToken } from "./infra/resolvedor-de-token";
 import { ServicoDeTokenHmac } from "./infra/token-hmac";
@@ -26,6 +31,8 @@ export interface DependenciasDoModuloDeAutenticacao {
   readonly hasher?: HasherDeSenha;
   readonly repositorio?: UsuarioDeAutenticacaoRepository;
   readonly servicoDeToken?: ServicoDeToken;
+  /** Obrigatório: o composition root sempre injeta o limitador do login. */
+  readonly limitador: LimitadorDeLogin;
 }
 
 /** Contrato entregue ao composition root da aplicação. */
@@ -52,13 +59,14 @@ export function criarModuloDeAutenticacao({
   hasher = new ScryptHasher(),
   repositorio = new PrismaUsuarioDeAutenticacaoRepository(db),
   servicoDeToken = new ServicoDeTokenHmac({ segredo, ttlSegundos, relogio }),
+  limitador,
 }: DependenciasDoModuloDeAutenticacao): ModuloDeAutenticacao {
   const controller = new AuthController(
     new Login(repositorio, hasher, servicoDeToken),
   );
 
   return {
-    router: criarAuthRouter(controller),
+    router: criarAuthRouter(controller, limitador),
     resolvedorDePrincipal: criarResolvedorDeToken({
       servicoDeToken,
       repositorio,
@@ -80,6 +88,13 @@ export type {
 } from "./application/login";
 export type { HasherDeSenha } from "./application/ports/hasher-de-senha";
 export type {
+  ConfiguracaoDoLimite,
+  ConfiguracaoDoLimitadorDeLogin,
+  ConsultaDeLimite,
+  LimitadorDeLogin,
+} from "./application/ports/limitador-de-login";
+export { limitadorIlimitado } from "./application/ports/limitador-de-login";
+export type {
   ClaimsDoToken,
   ServicoDeToken,
   TokenEmitido,
@@ -89,6 +104,11 @@ export type {
   UsuarioDeAutenticacaoRepository,
 } from "./application/ports/usuario-de-autenticacao-repository";
 export { ScryptHasher } from "./infra/hasher-scrypt";
+export {
+  LimitadorEmMemoria,
+  criarLimitadorEmMemoria,
+  type OpcoesDoLimitadorEmMemoria,
+} from "./infra/limitador-em-memoria";
 export { PrismaUsuarioDeAutenticacaoRepository } from "./infra/prisma-usuario-de-autenticacao-repository";
 export { criarResolvedorDeToken } from "./infra/resolvedor-de-token";
 export {
@@ -140,6 +160,12 @@ export {
   responderNaoAutenticado,
   responderSemPermissao,
 } from "./http/auth.middleware";
+export {
+  CODIGO_RATE_LIMITED,
+  MENSAGEM_RATE_LIMITED,
+  emailDoCorpo,
+  limitarLogin,
+} from "./http/limitador-de-login.middleware";
 export {
   definirPrincipal,
   limparPrincipal,
