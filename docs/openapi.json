@@ -739,6 +739,270 @@
         ],
         "description": "Resultado de PATCH /servicos/:id/status."
       },
+      "RespostaListaFuncionarios": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FuncionarioSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacaoFuncionario"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de funcionários."
+      },
+      "FuncionarioSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "nome": {
+            "type": "string",
+            "example": "Ana Paula Ribeiro"
+          },
+          "cpf": {
+            "type": "string",
+            "nullable": true,
+            "example": "52998224725",
+            "description": "Omitido para ATENDENTE."
+          },
+          "cargo": {
+            "type": "string",
+            "nullable": true,
+            "example": "Banhista"
+          },
+          "telefone": {
+            "type": "string",
+            "nullable": true,
+            "example": "82999123401"
+          },
+          "comissao": {
+            "type": "string",
+            "example": "12.50",
+            "description": "Omitida para ATENDENTE."
+          },
+          "admissao": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-03-10"
+          },
+          "desligamento": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "possuiUsuario": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2025-03-10T11:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T14:10:02.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cargo",
+          "telefone",
+          "admissao",
+          "desligamento",
+          "ativo",
+          "possuiUsuario",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Funcionário no formato do contrato."
+      },
+      "MetaPaginacaoFuncionario": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ],
+        "description": "Metadados de paginação do contrato."
+      },
+      "RespostaErroFuncionario": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/CodigoErroFuncionario"
+              },
+              "message": {
+                "type": "string",
+                "example": "Um ou mais campos são inválidos."
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DetalheErroFuncionario"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "description": "Envelope de erro do contrato."
+      },
+      "CodigoErroFuncionario": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "FUNCIONARIO_NAO_ENCONTRADO",
+          "FUNCIONARIO_CPF_DUPLICADO",
+          "NAO_AUTENTICADO",
+          "SEM_PERMISSAO",
+          "ERRO_INTERNO"
+        ],
+        "description": "Código estável do registro de erros do contrato."
+      },
+      "DetalheErroFuncionario": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "cpf"
+          },
+          "message": {
+            "type": "string",
+            "example": "O CPF informado é inválido."
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "description": "Campo e motivo de uma falha de validação."
+      },
+      "RespostaFuncionario": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/FuncionarioSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Funcionário encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um funcionário."
+      },
+      "RespostaStatusFuncionario": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusFuncionarioSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Funcionário desligado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação."
+      },
+      "AlterarStatusFuncionarioSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T14:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /funcionarios/:id/status."
+      },
       "RespostaEmpresa": {
         "type": "object",
         "properties": {
@@ -4311,6 +4575,978 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/funcionarios": {
+      "get": {
+        "tags": [
+          "Funcionários"
+        ],
+        "summary": "Lista funcionários",
+        "description": "Listagem paginada com busca, filtro por situação/cargo e período de admissão. `cpf` e `comissao` são omitidos para o papel ATENDENTE.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "required": false,
+            "name": "cargo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": false,
+            "name": "admissaoDe",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": false,
+            "name": "admissaoAte",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "admissao",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de funcionários.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 3,
+                      "nome": "Ana Paula Ribeiro",
+                      "cpf": "52998224725",
+                      "cargo": "Banhista",
+                      "telefone": "82999123401",
+                      "comissao": "12.50",
+                      "admissao": "2025-03-10",
+                      "desligamento": null,
+                      "ativo": true,
+                      "possuiUsuario": true,
+                      "createdAt": "2025-03-10T11:00:00.000Z",
+                      "updatedAt": "2026-12-12T14:10:02.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaFuncionarios"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período de admissão invertido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Funcionários"
+        ],
+        "summary": "Cria um funcionário",
+        "description": "`email`, `ativo`, `desligamento` e `userId` não são aceitos: campo desconhecido responde 400.",
+        "requestBody": {
+          "description": "Dados do funcionário.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Ana Paula Ribeiro",
+                "cpf": "52998224725",
+                "cargo": "Banhista",
+                "telefone": "82999123401",
+                "comissao": "12.50",
+                "admissao": "2025-03-10"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "cpf": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "cargo": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 60
+                  },
+                  "telefone": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "comissao": {
+                    "type": "string",
+                    "pattern": "^\\d{1,3}(\\.\\d{1,2})?$"
+                  },
+                  "admissao": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "nome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Funcionário criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "nome": "Ana Paula Ribeiro",
+                    "cpf": "52998224725",
+                    "cargo": "Banhista",
+                    "telefone": "82999123401",
+                    "comissao": "12.50",
+                    "admissao": "2025-03-10",
+                    "desligamento": null,
+                    "ativo": true,
+                    "possuiUsuario": true,
+                    "createdAt": "2025-03-10T11:00:00.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Funcionário criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFuncionario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido ou campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CPF já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FUNCIONARIO_CPF_DUPLICADO",
+                    "message": "Já existe um funcionário com este CPF."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CPF, telefone, nome, cargo, comissão ou data inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/funcionarios/{id}": {
+      "get": {
+        "tags": [
+          "Funcionários"
+        ],
+        "summary": "Busca um funcionário",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Funcionário encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "nome": "Ana Paula Ribeiro",
+                    "cpf": "52998224725",
+                    "cargo": "Banhista",
+                    "telefone": "82999123401",
+                    "comissao": "12.50",
+                    "admissao": "2025-03-10",
+                    "desligamento": null,
+                    "ativo": true,
+                    "possuiUsuario": true,
+                    "createdAt": "2025-03-10T11:00:00.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Funcionário encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFuncionario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Funcionário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FUNCIONARIO_NAO_ENCONTRADO",
+                    "message": "Funcionário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Funcionários"
+        ],
+        "summary": "Atualiza parcialmente um funcionário",
+        "description": "Único caminho para `desligamento` (`YYYY-MM-DD` ou `null`). Funcionário ativo não aceita data de desligamento (422).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; omitir mantém o valor e `null` limpa o opcional.",
+          "content": {
+            "application/json": {
+              "example": {
+                "cargo": "Tosadora",
+                "comissao": "15.00"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "cpf": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "cargo": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 60
+                  },
+                  "telefone": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "comissao": {
+                    "type": "string",
+                    "pattern": "^\\d{1,3}(\\.\\d{1,2})?$"
+                  },
+                  "admissao": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "desligamento": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Funcionário atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "nome": "Ana Paula Ribeiro",
+                    "cpf": "52998224725",
+                    "cargo": "Tosadora",
+                    "telefone": "82999123401",
+                    "comissao": "15.00",
+                    "admissao": "2025-03-10",
+                    "desligamento": null,
+                    "ativo": true,
+                    "possuiUsuario": true,
+                    "createdAt": "2025-03-10T11:00:00.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Funcionário atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFuncionario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio ou inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Funcionário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FUNCIONARIO_NAO_ENCONTRADO",
+                    "message": "Funcionário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CPF já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FUNCIONARIO_CPF_DUPLICADO",
+                    "message": "Já existe um funcionário com este CPF."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CPF, telefone, nome, comissão ou período inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/funcionarios/{id}/status": {
+      "patch": {
+        "tags": [
+          "Funcionários"
+        ],
+        "summary": "Altera a situação do funcionário",
+        "description": "Idempotente: repetir o valor atual devolve 200 sem regravar `updatedAt`. Altera só `ativo` e nunca toca `desligamento`; ativar com desligamento preenchido responde 422.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação do funcionário.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "ativo": false,
+                    "updatedAt": "2026-12-12T14:20:00.000Z"
+                  },
+                  "message": "Funcionário desligado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusFuncionario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Funcionário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FUNCIONARIO_NAO_ENCONTRADO",
+                    "message": "Funcionário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Funcionário com desligamento preenchido não pode ser ativado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cpf",
+                        "message": "O CPF informado é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroFuncionario"
                 }
               }
             }

@@ -129,15 +129,15 @@ A ordenação sempre inclui o `id` como desempate final.
 próprio registro" depende do vínculo com `User` e está registrada como pendência
 (seção 8).
 
-> **Divergência com a matriz (D4 aprovado).** A matriz implementada
-> (`src/modules/auth/domain/permissoes.ts:91-100`) concede `funcionarios:ler` a
-> `TOSADOR`/`VETERINARIO` com `somenteOProprio`, e o guard
-> `autorizar(recurso, ação)` (`src/modules/auth/http/auth.middleware.ts:107-121`)
-> decide **apenas** pela célula da matriz (`pode(...)`). Com o guard atual os
-> dois papéis passariam no `GET` e receberiam **200**, não 403. Expressar a
-> tabela acima exige alterar `permissoes.ts` (proibido por decisão) ou criar um
-> guard novo no módulo de auth (módulo pronto). **Registrado como bloqueio do
-> Passo 4**, resolvido só com a sua autorização.
+> **D4 resolvido na matriz (2026-12-15).** `funcionarios.ler` passou a ser
+> `ADMIN`/`GERENTE`/`ATENDENTE`, e a leitura do próprio registro virou a célula
+> separada `funcionarios.ler-proprio`
+> (`src/modules/auth/domain/permissoes.ts`, commit
+> `fix(auth): separa leitura do proprio registro de funcionarios`). As rotas
+> deste módulo declaram somente `funcionarios.ler`, então `TOSADOR` e
+> `VETERINARIO` recebem **403**, como aprovado. A rota que usaria
+> `ler-proprio` **não existe**: depende do vínculo com Usuários (pendência 1 da
+> seção 8).
 
 - A instalação é **single-tenant**: `Empresa` guarda uma única linha e nenhuma
   tabela possui `empresaId` (`prisma/contract/10-empresa.prisma:5-9`;
@@ -746,28 +746,19 @@ derivação de `possuiUsuario` ficam na Application.
     `incluirDadosSensiveis` nos casos de uso de leitura (Passo 2); o controller
     (Passo 4) a deriva do papel autenticado. O DTO nunca expõe `userId`.
 
-### Bloqueio do Passo 4 — D4 (precisa da sua autorização)
+### D4 — resolvido, com pendência de vínculo
 
-O guard existente não expressa a tabela da §1.4 sem alterar código de módulo
-pronto:
+`funcionarios.ler` agora é `ADMIN`/`GERENTE`/`ATENDENTE`; `TOSADOR` e
+`VETERINARIO` ficaram com a célula nova `funcionarios.ler-proprio`
+(`src/modules/auth/domain/permissoes.ts`), que as rotas deste módulo **não**
+consultam. Resultado nas rotas:
+`TOSADOR`/`VETERINARIO` → 403 em todos os endpoints, como aprovado
+(`GET` inclusive). Nenhuma linha de outro recurso da matriz mudou.
 
-- `autorizar(recurso, ação)` (`src/modules/auth/http/auth.middleware.ts:107-121`)
-  decide por `pode(papel, recurso, acao)`, que lê **só** a matriz.
-- A célula `funcionarios.ler` (`src/modules/auth/domain/permissoes.ts:91-100`)
-  lista `TOSADOR` e `VETERINARIO` com `somenteOProprio`.
-- Logo, `GET /api/v1/funcionarios` com o guard atual devolveria **200** para os
-  dois papéis, não o **403** aprovado.
-
-Opções (nenhuma aplicada):
-
-1. Remover `TOSADOR`/`VETERINARIO` de `funcionarios.ler` — altera
-   `permissoes.ts` e provavelmente `src/modules/auth/domain/__tests__/permissoes.spec.ts`;
-2. Criar um guard novo no módulo de auth (ex.: `autorizarPapeis([...])`) — código
-   novo em módulo pronto;
-3. Manter a matriz e aceitar que os dois papéis leiam o próprio registro —
-   muda o contrato e a decisão 1.
-
-Enquanto não houver decisão, os Passos 3 e 4 não devem começar pela camada HTTP.
+**Pendência (depende do módulo Usuários):** a leitura do próprio registro por
+`TOSADOR`/`VETERINARIO` precisa ligar `Funcionario.userId` a
+`Principal.usuarioId`; enquanto o vínculo funcionário↔usuário não for exposto,
+`ler-proprio` fica sem rota. O contrato não promete essa rota nesta versão.
 
 ### Fora de escopo desta versão
 

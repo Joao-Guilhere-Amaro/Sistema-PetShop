@@ -17,6 +17,9 @@
     "src/modules/servicos/http/servico.schemas.ts",
     "src/modules/servicos/http/servico.responses.ts",
     "src/modules/servicos/http/servico.openapi.ts",
+    "src/modules/funcionarios/http/funcionario.schemas.ts",
+    "src/modules/funcionarios/http/funcionario.responses.ts",
+    "src/modules/funcionarios/http/funcionario.openapi.ts",
     "src/modules/empresa-configuracoes/http/empresa-configuracoes.schemas.ts",
     "src/modules/empresa-configuracoes/http/empresa-configuracoes.responses.ts",
     "src/modules/empresa-configuracoes/http/empresa-configuracoes.openapi.ts"
