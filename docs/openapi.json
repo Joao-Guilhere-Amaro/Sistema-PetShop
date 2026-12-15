@@ -3,9 +3,16 @@
   "info": {
     "title": "PetManager API",
     "version": "1.0.0",
-    "description": "API do PetManager. Contrato em docs/contratos."
+    "description": "API do PetManager. Contrato em docs/contratos. Todas as rotas exigem Bearer token; os papéis autorizados por endpoint estão em docs/contratos e em src/modules/auth/domain/permissoes.ts."
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token de acesso emitido pelo módulo de autenticação (Authorization: Bearer <token>)."
+      }
+    },
     "schemas": {
       "RespostaListaClientes": {
         "type": "object",
@@ -217,6 +224,8 @@
           "CONFIGURACAO_NAO_ENCONTRADA",
           "NAO_AUTENTICADO",
           "SEM_PERMISSAO",
+          "ULTIMO_ADMIN",
+          "FUNCIONARIO_JA_VINCULADO",
           "ERRO_INTERNO"
         ],
         "description": "Código estável do registro de erros do contrato."
@@ -1214,6 +1223,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Período de criação invertido.",
             "content": {
@@ -1237,7 +1280,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1407,6 +1455,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "CPF/CNPJ já cadastrado.",
             "content": {
@@ -1447,7 +1529,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/clientes/{id}": {
@@ -1524,6 +1611,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente não encontrado.",
             "content": {
@@ -1541,7 +1662,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -1714,6 +1840,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente não encontrado.",
             "content": {
@@ -1771,7 +1931,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/clientes/{id}/status": {
@@ -1857,6 +2022,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente não encontrado.",
             "content": {
@@ -1874,7 +2073,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/animais": {
@@ -2060,8 +2264,47 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -2206,6 +2449,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validação de domínio: VALIDATION_ERROR, CLIENTE_NAO_ENCONTRADO (details clienteId) ou CLIENTE_INATIVO.",
             "content": {
@@ -2257,7 +2534,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/animais/{id}": {
@@ -2332,6 +2614,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Animal não encontrado.",
             "content": {
@@ -2349,7 +2665,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -2494,6 +2815,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Animal não encontrado.",
             "content": {
@@ -2534,7 +2889,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/animais/{id}/status": {
@@ -2620,6 +2980,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Animal não encontrado.",
             "content": {
@@ -2637,7 +3031,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/clientes/{id}/animais": {
@@ -2824,6 +3223,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Cliente não encontrado.",
             "content": {
@@ -2847,7 +3280,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/servicos": {
@@ -2979,8 +3417,47 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -3074,6 +3551,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "Já existe serviço com este nome.",
             "content": {
@@ -3114,7 +3625,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/servicos/{id}": {
@@ -3182,6 +3698,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Serviço não encontrado.",
             "content": {
@@ -3199,7 +3749,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -3295,6 +3850,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Serviço não encontrado.",
             "content": {
@@ -3352,7 +3941,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/servicos/{id}/status": {
@@ -3438,6 +4032,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Serviço não encontrado.",
             "content": {
@@ -3455,7 +4083,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/empresa": {
@@ -3496,6 +4129,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Instalação sem a linha única de Empresa.",
             "content": {
@@ -3513,7 +4180,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -3645,6 +4317,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Instalação sem a linha única de Empresa.",
             "content": {
@@ -3685,7 +4391,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/configuracoes": {
@@ -3719,6 +4430,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Singleton de configuração ausente.",
             "content": {
@@ -3736,7 +4481,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -3836,6 +4586,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Singleton de configuração ausente.",
             "content": {
@@ -3876,7 +4660,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/horarios-funcionamento": {
@@ -3967,8 +4756,47 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -4087,6 +4915,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Regra de horário inválida (dia, formato, intervalo ou duplicidade).",
             "content": {
@@ -4110,7 +4972,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/configuracoes/agendamento": {
@@ -4144,6 +5011,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Singleton de configuração ausente.",
             "content": {
@@ -4161,7 +5062,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -4253,6 +5159,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Singleton de configuração ausente.",
             "content": {
@@ -4293,7 +5233,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/configuracoes/recibo": {
@@ -4327,6 +5272,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Singleton de configuração ausente.",
             "content": {
@@ -4344,7 +5323,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -4439,6 +5423,40 @@
               }
             }
           },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Singleton de configuração ausente.",
             "content": {
@@ -4479,8 +5497,18 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

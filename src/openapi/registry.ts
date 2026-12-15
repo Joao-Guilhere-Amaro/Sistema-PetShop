@@ -5,6 +5,9 @@ import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.opena
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
 import { registrarRotasDeServicos } from "../modules/servicos/http/servico.openapi";
 
+/** Nome do esquema de segurança referenciado por todas as operações. */
+export const ESQUEMA_DE_SEGURANCA = "bearerAuth";
+
 /**
  * Registro do documento OpenAPI.
  *
@@ -13,6 +16,16 @@ import { registrarRotasDeServicos } from "../modules/servicos/http/servico.opena
  */
 export function criarRegistroOpenApi(): OpenAPIRegistry {
   const registro = new OpenAPIRegistry();
+
+  // Toda a API versionada exige Bearer token; `document.ts` aplica o requisito
+  // a cada operação e acrescenta as respostas 401/403.
+  registro.registerComponent("securitySchemes", ESQUEMA_DE_SEGURANCA, {
+    type: "http",
+    scheme: "bearer",
+    description:
+      "Token de acesso emitido pelo módulo de autenticação (Authorization: Bearer <token>).",
+  });
+
   registrarRotasDeClientes(registro);
   registrarRotasDeAnimais(registro);
   registrarRotasDeServicos(registro);

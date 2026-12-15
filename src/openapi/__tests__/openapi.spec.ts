@@ -18,6 +18,64 @@ describe("documento OpenAPI", () => {
     expect(documento.info.title).toBe("PetManager API");
   });
 
+  it("declara o esquema bearerAuth", () => {
+    const seguranca = (documento.components as any)?.securitySchemes
+      ?.bearerAuth;
+
+    expect(seguranca).toMatchObject({ type: "http", scheme: "bearer" });
+  });
+
+  it("exige bearer e documenta 401/403 em toda operação", () => {
+    const metodos = [
+      "get",
+      "post",
+      "patch",
+      "put",
+      "delete",
+      "head",
+      "options",
+    ] as const;
+    let operacoes = 0;
+
+    for (const [caminho, item] of Object.entries(caminhos)) {
+      for (const metodo of metodos) {
+        const operacao = (item as any)?.[metodo];
+        if (!operacao) continue;
+
+        operacoes += 1;
+        expect(operacao.security, `${metodo} ${caminho}`).toEqual([
+          { bearerAuth: [] },
+        ]);
+        expect(operacao.responses?.["401"], `${metodo} ${caminho}:401`)
+          .toBeDefined();
+        expect(operacao.responses?.["403"], `${metodo} ${caminho}:403`)
+          .toBeDefined();
+
+        expect(
+          operacao.responses["401"].content["application/json"].example.error
+            .code,
+          `${metodo} ${caminho}:401`,
+        ).toBe("NAO_AUTENTICADO");
+        expect(
+          operacao.responses["403"].content["application/json"].example.error
+            .code,
+          `${metodo} ${caminho}:403`,
+        ).toBe("SEM_PERMISSAO");
+      }
+    }
+
+    expect(operacoes).toBe(26);
+  });
+
+  it("inclui os códigos de autorização no enum compartilhado", () => {
+    const codigoErro = schemas.CodigoErro as { enum?: string[] };
+
+    expect(codigoErro.enum).toContain("NAO_AUTENTICADO");
+    expect(codigoErro.enum).toContain("SEM_PERMISSAO");
+    expect(codigoErro.enum).toContain("ULTIMO_ADMIN");
+    expect(codigoErro.enum).toContain("FUNCIONARIO_JA_VINCULADO");
+  });
+
   it("registra as cinco rotas de Clientes", () => {
     expect(caminhos[`${API_PREFIX}/clientes`]?.get).toBeDefined();
     expect(caminhos[`${API_PREFIX}/clientes`]?.post).toBeDefined();
