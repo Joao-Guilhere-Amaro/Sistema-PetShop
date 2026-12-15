@@ -32,6 +32,8 @@
     "db:verify": "prisma db verify",
     "db:status": "prisma migration status",
     "openapi": "tsc -p tsconfig.openapi.json && node dist/openapi/cli.js",
-    "seed": "tsc -p tsconfig.seed.json && cp prisma/contract.json dist/seed/prisma/ && node dist/seed/prisma/seed.js"
+    "seed": "tsc -p tsconfig.seed.json && cp prisma/contract.json dist/seed/prisma/ && node dist/seed/prisma/seed.js",
+    "build:server": "esbuild src/index.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist/server/index.cjs",
+    "start": "npm run build:server && node dist/server/index.cjs"
   }
 }
