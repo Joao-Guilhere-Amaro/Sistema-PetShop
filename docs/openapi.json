@@ -1003,6 +1003,255 @@
         ],
         "description": "Resultado de PATCH /funcionarios/:id/status."
       },
+      "RespostaListaUsuarios": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsuarioSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacaoUsuario"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de usuários."
+      },
+      "UsuarioSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "nome": {
+            "type": "string",
+            "example": "Ana Paula Ribeiro"
+          },
+          "email": {
+            "type": "string",
+            "example": "ana@petmanager.local"
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "GERENTE",
+              "ATENDENTE",
+              "TOSADOR",
+              "VETERINARIO"
+            ],
+            "description": "Papel do enum PapelUsuario.",
+            "example": "ATENDENTE"
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "possuiFuncionario": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-12T13:57:18.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T14:10:02.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "email",
+          "papel",
+          "ativo",
+          "possuiFuncionario",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Usuário no formato do contrato, sem credenciais."
+      },
+      "MetaPaginacaoUsuario": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ],
+        "description": "Metadados de paginação do contrato."
+      },
+      "RespostaErroUsuario": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/CodigoErroUsuario"
+              },
+              "message": {
+                "type": "string",
+                "example": "Um ou mais campos são inválidos."
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DetalheErroUsuario"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "description": "Envelope de erro do contrato."
+      },
+      "CodigoErroUsuario": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "USUARIO_NAO_ENCONTRADO",
+          "EMAIL_JA_CADASTRADO",
+          "FUNCIONARIO_JA_VINCULADO",
+          "ULTIMO_ADMIN",
+          "NAO_AUTENTICADO",
+          "SEM_PERMISSAO",
+          "ERRO_INTERNO"
+        ],
+        "description": "Código estável do registro de erros do contrato."
+      },
+      "DetalheErroUsuario": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "senha"
+          },
+          "message": {
+            "type": "string",
+            "example": "A senha deve ter entre 10 e 128 caracteres."
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "description": "Campo e motivo de uma falha de validação."
+      },
+      "RespostaUsuario": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/UsuarioSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Usuário encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um usuário."
+      },
+      "RespostaStatusUsuario": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusUsuarioSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Usuário desativado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação."
+      },
+      "AlterarStatusUsuarioSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-12T14:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /usuarios/:id/status."
+      },
       "RespostaEmpresa": {
         "type": "object",
         "properties": {
@@ -5547,6 +5796,1021 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/RespostaErroFuncionario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Lista usuários",
+        "description": "Listagem paginada com busca por nome/e-mail e filtros por papel e situação. Nunca devolve senha, hash, tokens ou username.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ADMIN",
+                "GERENTE",
+                "ATENDENTE",
+                "TOSADOR",
+                "VETERINARIO"
+              ]
+            },
+            "required": false,
+            "name": "papel",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "email",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de usuários.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 7,
+                      "nome": "Ana Paula Ribeiro",
+                      "email": "ana@petmanager.local",
+                      "papel": "ATENDENTE",
+                      "ativo": true,
+                      "possuiFuncionario": true,
+                      "createdAt": "2026-12-12T13:57:18.000Z",
+                      "updatedAt": "2026-12-12T14:10:02.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaUsuarios"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Cria um usuário",
+        "description": "A senha só entra neste endpoint: 10..128 caracteres, validada no Zod antes do hash (400) e revalidada no domínio (422 como defesa). O hash scrypt nunca aparece na resposta. O e-mail é normalizado para minúsculas e é único (409 EMAIL_JA_CADASTRADO, sem revelar a conta existente). `funcionarioId` é opcional; um funcionário já vinculado responde 409 FUNCIONARIO_JA_VINCULADO. ADMIN e GERENTE acessam a superfície. GERENTE só cria/edita contas ATENDENTE, TOSADOR e VETERINARIO e nunca toca conta ADMIN; ADMIN cria/edita qualquer papel, inclusive ADMIN. Ninguém altera o próprio papel nem desativa a si mesmo (403 SEM_PERMISSAO).",
+        "requestBody": {
+          "description": "Dados de acesso e vínculo opcional.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Ana Paula Ribeiro",
+                "email": "ana@petmanager.local",
+                "senha": "senha-com-10-ou-mais",
+                "papel": "ATENDENTE",
+                "funcionarioId": 3
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "senha": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 128
+                  },
+                  "papel": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN",
+                      "GERENTE",
+                      "ATENDENTE",
+                      "TOSADOR",
+                      "VETERINARIO"
+                    ]
+                  },
+                  "funcionarioId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "nome",
+                  "email",
+                  "senha",
+                  "papel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuário criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Ana Paula Ribeiro",
+                    "email": "ana@petmanager.local",
+                    "papel": "ATENDENTE",
+                    "ativo": true,
+                    "possuiFuncionario": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Usuário criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido ou campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Papel não atribuível pelo perfil autenticado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "E-mail já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "EMAIL_JA_CADASTRADO",
+                    "message": "Já existe um usuário com este e-mail."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Senha fraca, e-mail inválido, nome inválido ou funcionário inexistente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Busca um usuário",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuário encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Ana Paula Ribeiro",
+                    "email": "ana@petmanager.local",
+                    "papel": "ATENDENTE",
+                    "ativo": true,
+                    "possuiFuncionario": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Usuário encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "USUARIO_NAO_ENCONTRADO",
+                    "message": "Usuário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Atualiza parcialmente um usuário",
+        "description": "Altera somente dados cadastrais (nome e e-mail). Papel e situação têm rotas próprias; senha não é aceita (troca de senha é fluxo futuro). Campo desconhecido, inclusive senha/papel/ativo, responde 400. E-mail duplicado responde 409.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; omitir mantém o valor.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Ana Paula Lima",
+                "email": "ana.lima@petmanager.local"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuário atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Ana Paula Lima",
+                    "email": "ana.lima@petmanager.local",
+                    "papel": "ATENDENTE",
+                    "ativo": true,
+                    "possuiFuncionario": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Usuário atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio, inválido ou com campo imutável.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão sobre esta conta.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "USUARIO_NAO_ENCONTRADO",
+                    "message": "Usuário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "E-mail já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "EMAIL_JA_CADASTRADO",
+                    "message": "Já existe um usuário com este e-mail."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Nome ou e-mail inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}/status": {
+      "patch": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Altera a situação do usuário",
+        "description": "Idempotente: repetir o estado atual devolve 200 sem regravar `updatedAt`. A desativação vale na hora, porque o resolvedor de token relê o banco a cada requisição. Desativar ou rebaixar o último ADMIN ativo responde 409 ULTIMO_ADMIN. A contagem e a escrita acontecem na mesma transação, com bloqueio das linhas de ADMIN ativo. Desativar a si mesmo responde 403 SEM_PERMISSAO.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação da conta.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "ativo": false,
+                    "updatedAt": "2026-12-12T14:20:00.000Z"
+                  },
+                  "message": "Usuário desativado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Autoalteração ou conta ADMIN fora do alcance do GERENTE.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "USUARIO_NAO_ENCONTRADO",
+                    "message": "Usuário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A operação deixaria a instalação sem ADMIN ativo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ULTIMO_ADMIN",
+                    "message": "Não é possível desativar o último ADMIN ativo."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}/papel": {
+      "patch": {
+        "tags": [
+          "Usuários"
+        ],
+        "summary": "Altera o papel do usuário",
+        "description": "ADMIN pode atribuir qualquer papel; GERENTE só ATENDENTE, TOSADOR e VETERINARIO (403 caso contrário). Ninguém altera o próprio papel (403). Desativar ou rebaixar o último ADMIN ativo responde 409 ULTIMO_ADMIN. A contagem e a escrita acontecem na mesma transação, com bloqueio das linhas de ADMIN ativo. Repetir o papel atual é no-op. ADMIN e GERENTE acessam a superfície. GERENTE só cria/edita contas ATENDENTE, TOSADOR e VETERINARIO e nunca toca conta ADMIN; ADMIN cria/edita qualquer papel, inclusive ADMIN. Ninguém altera o próprio papel nem desativa a si mesmo (403 SEM_PERMISSAO).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Novo papel do usuário.",
+          "content": {
+            "application/json": {
+              "example": {
+                "papel": "TOSADOR"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "papel": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN",
+                      "GERENTE",
+                      "ATENDENTE",
+                      "TOSADOR",
+                      "VETERINARIO"
+                    ]
+                  }
+                },
+                "required": [
+                  "papel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Papel atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "nome": "Ana Paula Ribeiro",
+                    "email": "ana@petmanager.local",
+                    "papel": "TOSADOR",
+                    "ativo": true,
+                    "possuiFuncionario": true,
+                    "createdAt": "2026-12-12T13:57:18.000Z",
+                    "updatedAt": "2026-12-12T14:10:02.000Z"
+                  },
+                  "message": "Papel do usuário atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`papel` ausente ou fora do enum.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "senha",
+                        "message": "A senha deve ter entre 10 e 128 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Autoalteração ou papel não atribuível pelo perfil.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuário não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "USUARIO_NAO_ENCONTRADO",
+                    "message": "Usuário não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rebaixamento deixaria a instalação sem ADMIN ativo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ULTIMO_ADMIN",
+                    "message": "Não é possível desativar o último ADMIN ativo."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErroUsuario"
                 }
               }
             }

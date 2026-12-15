@@ -6,6 +6,7 @@ import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.opena
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
 import { registrarRotasDeFuncionarios } from "../modules/funcionarios/http/funcionario.openapi";
 import { registrarRotasDeServicos } from "../modules/servicos/http/servico.openapi";
+import { registrarRotasDeUsuarios } from "../modules/usuarios/http/usuario.openapi";
 
 /** Nome do esquema de segurança referenciado por todas as operações. */
 export const ESQUEMA_DE_SEGURANCA = "bearerAuth";
@@ -33,6 +34,7 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
   registrarRotasDeAnimais(registro);
   registrarRotasDeServicos(registro);
   registrarRotasDeFuncionarios(registro);
+  registrarRotasDeUsuarios(registro);
   registrarRotasDeEmpresaConfiguracoes(registro);
   return registro;
 }

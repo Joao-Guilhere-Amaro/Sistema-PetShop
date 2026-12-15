@@ -24,6 +24,7 @@ import {
   tratarErrosDeEmpresaConfiguracoes,
 } from './modules/empresa-configuracoes';
 import { criarModuloServicos, tratarErrosDeServicos } from './modules/servicos';
+import { criarModuloUsuarios, tratarErrosDeUsuario } from './modules/usuarios';
 
 /** Dependências externas da aplicação; os testes injetam um módulo falso. */
 export interface OpcoesDaAplicacao {
@@ -74,6 +75,7 @@ export function criarApp({
 
   const clientes = criarModuloClientes();
   const funcionarios = criarModuloFuncionarios();
+  const usuarios = criarModuloUsuarios();
   const animais = criarModuloAnimais();
   const servicos = criarModuloServicos();
   const empresaConfiguracoes = criarModuloEmpresaConfiguracoes();
@@ -113,6 +115,8 @@ export function criarApp({
     funcionarios.router,
     tratarErrosDeFuncionario,
   );
+
+  app.use(`${API_PREFIX}/usuarios`, usuarios.router, tratarErrosDeUsuario);
 
   return app;
 }
