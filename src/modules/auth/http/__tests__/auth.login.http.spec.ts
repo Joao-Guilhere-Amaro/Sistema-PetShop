@@ -18,6 +18,7 @@ import {
   autorizar,
   autenticar,
   criarModuloDeAutenticacao,
+  limitadorIlimitado,
 } from "../../index";
 import { tratarErrosDeAutenticacao } from "../auth-error-handler";
 import { obterPrincipal } from "../contexto";
@@ -68,6 +69,7 @@ beforeAll(async () => {
     relogio: relogio(),
     hasher,
     repositorio,
+    limitador: limitadorIlimitado,
   });
 
   const app = express();

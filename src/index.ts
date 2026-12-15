@@ -4,8 +4,11 @@ import swaggerUi from 'swagger-ui-express';
 import openapiDocument from '../docs/openapi.json' with { type: 'json' };
 import { lerConfiguracaoDeAutenticacao } from './config/autenticacao';
 import { API_PREFIX } from './config/api';
+import { lerConfiguracaoDoLimitadorDeLogin } from './config/limitador-de-login';
+import { lerTrustProxy, type TrustProxy } from './config/proxy';
 import {
   autenticar,
+  criarLimitadorEmMemoria,
   criarModuloDeAutenticacao,
   tratarErrosDeAutenticacao,
   type ModuloDeAutenticacao,
@@ -21,6 +24,11 @@ import { criarModuloServicos, tratarErrosDeServicos } from './modules/servicos';
 /** Dependências externas da aplicação; os testes injetam um módulo falso. */
 export interface OpcoesDaAplicacao {
   readonly autenticacao: ModuloDeAutenticacao;
+  /**
+   * `trust proxy` do Express (header `X-Forwarded-For`). Padrão `false`, que
+   * é o valor seguro sem proxy: o IP vem do socket.
+   */
+  readonly trustProxy?: TrustProxy;
 }
 
 /**
@@ -30,8 +38,14 @@ export interface OpcoesDaAplicacao {
  * as demais rotas de `${API_PREFIX}` exigem Bearer token. `/` e `/docs`
  * continuam públicos.
  */
-export function criarApp({ autenticacao }: OpcoesDaAplicacao): Express {
+export function criarApp({
+  autenticacao,
+  trustProxy = false,
+}: OpcoesDaAplicacao): Express {
   const app: Express = express();
+
+  // Precisa vir antes de qualquer leitura de `req.ip` (limitador de login).
+  app.set('trust proxy', trustProxy);
 
   app.use(express.json());
 
@@ -101,8 +115,11 @@ export function criarApp({ autenticacao }: OpcoesDaAplicacao): Express {
  */
 function criarAutenticacaoPadrao(): ModuloDeAutenticacao {
   const { segredo, ttlSegundos } = lerConfiguracaoDeAutenticacao();
+  const limitador = criarLimitadorEmMemoria(
+    lerConfiguracaoDoLimitadorDeLogin(),
+  );
 
-  return criarModuloDeAutenticacao({ segredo, ttlSegundos });
+  return criarModuloDeAutenticacao({ segredo, ttlSegundos, limitador });
 }
 
 /**
@@ -111,7 +128,10 @@ function criarAutenticacaoPadrao(): ModuloDeAutenticacao {
  * O composition root monta o módulo real (scrypt + HMAC + Prisma). Os testes
  * usam `criarApp` com um módulo injetado e não passam por esta configuração.
  */
-const app = criarApp({ autenticacao: criarAutenticacaoPadrao() });
+const app = criarApp({
+  autenticacao: criarAutenticacaoPadrao(),
+  trustProxy: lerTrustProxy(),
+});
 
 // Em teste a aplicação é importada para exercitar as rotas completas; o
 // `listen` só acontece quando o processo roda a aplicação.

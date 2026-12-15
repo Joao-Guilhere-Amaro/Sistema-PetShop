@@ -1,14 +1,27 @@
+import { scryptSync, randomBytes } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
-import { ScryptHasher } from "../hasher-scrypt";
+import { PARAMETROS_DO_SCRYPT, ScryptHasher } from "../hasher-scrypt";
 
 describe("ScryptHasher", () => {
   const hasher = new ScryptHasher();
 
+  it("usa N=131072, r=8, p=1 e maxmem de 256 MiB", () => {
+    expect(PARAMETROS_DO_SCRYPT).toEqual({
+      N: 131072,
+      r: 8,
+      p: 1,
+      maxmem: 256 * 1024 * 1024,
+    });
+  });
+
   it("gera hash autodescritivo e confere a senha correta", async () => {
     const hash = await hasher.gerarHash("Senha-secreta-123");
 
-    expect(hash).toMatch(/^scrypt\$16384\$8\$1\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/);
+    expect(hash).toMatch(
+      /^scrypt\$131072\$8\$1\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/,
+    );
     expect(hash).not.toContain("Senha-secreta-123");
     await expect(hasher.verificarSenha("Senha-secreta-123", hash)).resolves.toBe(
       true,
@@ -34,6 +47,42 @@ describe("ScryptHasher", () => {
     await expect(hasher.verificarSenha("mesma-senha", segundo)).resolves.toBe(
       true,
     );
+  });
+
+  it("continua verificando hashes antigos com N=16384", async () => {
+    const sal = randomBytes(16);
+    const derivada = scryptSync("senha-legada", sal, 64, {
+      N: 16384,
+      r: 8,
+      p: 1,
+    });
+    const legado = [
+      "scrypt",
+      "16384",
+      "8",
+      "1",
+      sal.toString("base64url"),
+      derivada.toString("base64url"),
+    ].join("$");
+
+    await expect(hasher.verificarSenha("senha-legada", legado)).resolves.toBe(
+      true,
+    );
+    await expect(hasher.verificarSenha("errada", legado)).resolves.toBe(false);
+  });
+
+  it("recusa parâmetros que estourariam o maxmem sem lançar", async () => {
+    // N=1048576, r=32 → 4 GiB, acima dos 256 MiB configurados.
+    const hash = [
+      "scrypt",
+      "1048576",
+      "32",
+      "1",
+      randomBytes(16).toString("base64url"),
+      randomBytes(64).toString("base64url"),
+    ].join("$");
+
+    await expect(hasher.verificarSenha("x", hash)).resolves.toBe(false);
   });
 
   it("recusa hash malformado, algoritmo desconhecido ou parâmetros fora do limite", async () => {

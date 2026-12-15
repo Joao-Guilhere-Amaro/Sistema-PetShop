@@ -141,6 +141,23 @@ describe("ServicoDeTokenHmac", () => {
     }
   });
 
+  it("rejeita token sem exp mesmo com assinatura válida", () => {
+    const servico = new ServicoDeTokenHmac({ segredo: SEGREDO });
+    const cabecalho = Buffer.from(
+      JSON.stringify({ alg: "HS256", typ: "JWT" }),
+    ).toString("base64url");
+    const corpo = Buffer.from(
+      JSON.stringify({ sub: "1", iat: 0 }),
+    ).toString("base64url");
+    const assinatura = createHmac("sha256", SEGREDO)
+      .update(`${cabecalho}.${corpo}`, "utf8")
+      .digest("base64url");
+
+    expect(
+      servico.verificar(`${cabecalho}.${corpo}.${assinatura}`),
+    ).toBeNull();
+  });
+
   it("exige segredo forte e TTL válido", () => {
     expect(() => new ServicoDeTokenHmac({ segredo: "curto" })).toThrow();
     expect(

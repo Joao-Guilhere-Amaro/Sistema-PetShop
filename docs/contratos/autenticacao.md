@@ -58,6 +58,7 @@ Rota **pública** (única da API que não exige token).
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | corpo malformado, e-mail inválido, senha ausente/vazia, campo desconhecido |
 | 401 | `CREDENCIAIS_INVALIDAS` | e-mail inexistente, senha errada, conta inativa ou conta sem senha — resposta **idêntica** em todos os casos |
+| 429 | `RATE_LIMITED` | limite por IP ou por e-mail excedido; header `Retry-After` em segundos |
 | 500 | `ERRO_INTERNO` | falha inesperada, sem detalhe técnico |
 
 ## 3. Token
@@ -73,28 +74,31 @@ Rota **pública** (única da API que não exige token).
 
 - Hash `scrypt` nativo (`scrypt$N$r$p$sal$hash`), sal aleatório por senha e
   comparação em tempo constante.
-- E-mail inexistente também executa uma verificação com hash fictício, para
-  não vazar existência de conta por tempo de resposta.
+- Parâmetros padrão: **N=131072, r=8, p=1, maxmem=256 MiB** (~128 MiB por
+  verificação). Hashes antigos com N=16384 continuam válidos, porque a
+  verificação usa os parâmetros gravados no próprio hash.
+- E-mail inexistente também executa uma verificação com hash fictício (mesmo
+  custo), para não vazar existência de conta por tempo de resposta.
 
-## 5. Pendência obrigatória antes de exposição pública
+## 5. Rate limiting do login
 
-### 5.1 Rate limiting / lockout no login
+Implementado em memória, com janela deslizante, por processo.
 
-**Não implementado.** O login hoje aceita tentativas ilimitadas. Isso é
-**bloqueante** para expor a API fora de rede confiável (internet ou rede de
-cliente sem controle de acesso), pois permite força bruta e pulverização de
-credenciais.
+- **Por IP**: 10 requisições a cada 15 minutos. Toda requisição ao login
+  consome uma unidade, inclusive as bem-sucedidas.
+- **Por e-mail** (normalizado, minúsculo): 5 **falhas** a cada 15 minutos,
+  global entre IPs e aplicado também a e-mails inexistentes. Login bem-sucedido
+  não consome.
+- Excedido → **429** `RATE_LIMITED` com header `Retry-After` (segundos) e
+  mensagem única, idêntica para e-mail existente ou inexistente.
+- O contador expira sozinho; não existe bloqueio permanente de conta.
+- Configurável por `LOGIN_LIMITE_IP_MAX`, `LOGIN_LIMITE_IP_JANELA_SEGUNDOS`,
+  `LOGIN_LIMITE_EMAIL_MAX` e `LOGIN_LIMITE_EMAIL_JANELA_SEGUNDOS`.
+- O IP vem de `req.ip`; `TRUST_PROXY` define se `X-Forwarded-For` é confiável
+  (padrão seguro: `false`; atrás de um proxy controlado use `1`).
 
-Critérios de aceite propostos:
-
-- limitar por **IP** e por **e-mail normalizado** em janela deslizante;
-- sugerido: 5 falhas por e-mail a cada 15 min e 20 falhas por IP a cada
-  15 min, com bloqueio temporário (lockout) e decaimento;
-- excedido o limite → **429** `RATE_LIMITED`, com `Retry-After` em segundos;
-- adicionar `RATE_LIMITED` ao enum `CodigoErro` e ao OpenAPI;
-- resposta 429 não pode revelar se o e-mail existe;
-- métricas/alertas de tentativas falhas, sem registrar senha, hash ou token;
-- teste cobrindo sucesso, bloqueio, decaimento e resposta genérica.
-
-Enquanto a pendência não for resolvida, a recomendação é não expor
-`/api/v1/auth/login` publicamente.
+**Limitação registrada:** o armazenamento é local do processo. Reiniciar zera
+os contadores e cada réplica tem o seu, então uma frota com N instâncias
+multiplica o limite efetivo por N. Antes de escalar horizontalmente, trocar por
+armazenamento compartilhado (ex.: Redis) mantendo as mesmas chaves e janelas.
+Enquanto for uma instância, o limite do contrato vale integralmente.
