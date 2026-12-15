@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { API_PREFIX } from "../../config/api";
-import { gerarDocumentoOpenApi } from "../document";
+import { ROTAS_PUBLICAS, gerarDocumentoOpenApi } from "../document";
 
 type Caminhos = Record<string, any>;
 
@@ -25,7 +25,7 @@ describe("documento OpenAPI", () => {
     expect(seguranca).toMatchObject({ type: "http", scheme: "bearer" });
   });
 
-  it("exige bearer e documenta 401/403 em toda operação", () => {
+  it("exige bearer e documenta 401/403 em toda operação protegida", () => {
     const metodos = [
       "get",
       "post",
@@ -36,6 +36,7 @@ describe("documento OpenAPI", () => {
       "options",
     ] as const;
     let operacoes = 0;
+    let publicas = 0;
 
     for (const [caminho, item] of Object.entries(caminhos)) {
       for (const metodo of metodos) {
@@ -43,6 +44,18 @@ describe("documento OpenAPI", () => {
         if (!operacao) continue;
 
         operacoes += 1;
+
+        if (ROTAS_PUBLICAS.has(caminho)) {
+          publicas += 1;
+          expect(operacao.security, `${metodo} ${caminho}`).toEqual([]);
+          expect(
+            operacao.responses?.["401"].content["application/json"].example
+              .error.code,
+            `${metodo} ${caminho}:401`,
+          ).toBe("CREDENCIAIS_INVALIDAS");
+          continue;
+        }
+
         expect(operacao.security, `${metodo} ${caminho}`).toEqual([
           { bearerAuth: [] },
         ]);
@@ -64,13 +77,29 @@ describe("documento OpenAPI", () => {
       }
     }
 
-    expect(operacoes).toBe(26);
+    expect(publicas).toBe(1);
+    expect(operacoes).toBe(27);
+  });
+
+  it("documenta o login como rota pública com token de saída", () => {
+    const login = caminhos[`${API_PREFIX}/auth/login`]?.post;
+
+    expect(login).toBeDefined();
+    expect(login.security).toEqual([]);
+    expect(login.responses?.["200"]?.content?.["application/json"]?.schema?.$ref)
+      .toBe("#/components/schemas/RespostaLogin");
+    expect(login.responses?.["400"]).toBeDefined();
+    expect(
+      login.responses?.["200"]?.content?.["application/json"]?.example?.data
+        ?.token,
+    ).toEqual(expect.any(String));
   });
 
   it("inclui os códigos de autorização no enum compartilhado", () => {
     const codigoErro = schemas.CodigoErro as { enum?: string[] };
 
     expect(codigoErro.enum).toContain("NAO_AUTENTICADO");
+    expect(codigoErro.enum).toContain("CREDENCIAIS_INVALIDAS");
     expect(codigoErro.enum).toContain("SEM_PERMISSAO");
     expect(codigoErro.enum).toContain("ULTIMO_ADMIN");
     expect(codigoErro.enum).toContain("FUNCIONARIO_JA_VINCULADO");

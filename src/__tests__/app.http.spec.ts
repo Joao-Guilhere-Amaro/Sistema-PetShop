@@ -2,6 +2,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { cpf } from "cpf-cnpj-validator";
+import { Router } from "express";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { ResolvedorDePrincipal } from "../modules/auth";
@@ -93,11 +94,22 @@ beforeAll(async () => {
   const { config } = await import("dotenv");
   config({ override: true, quiet: true });
 
+  // A aplicação real falha sem segredo; o teste fornece um válido caso o
+  // ambiente não tenha `.env` (CI/execução isolada).
+  process.env.AUTH_TOKEN_SEGREDO ??=
+    "segredo-de-teste-com-mais-de-32-caracteres";
+
   const moduloDb = await import("../../prisma/db");
   db = moduloDb.db;
 
   const { criarApp } = await import("../index");
-  const app = criarApp({ resolvedorDePrincipal: resolvedorDeTeste });
+  const app = criarApp({
+    autenticacao: {
+      resolvedorDePrincipal: resolvedorDeTeste,
+      // O login real tem teste próprio; aqui só as rotas protegidas importam.
+      router: Router(),
+    },
+  });
 
   servidor = await new Promise<Server>((resolver) => {
     const aberto = app.listen(0, () => resolver(aberto));

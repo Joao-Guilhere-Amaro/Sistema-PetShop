@@ -6,6 +6,7 @@ import postgres from "@prisma/orm-postgres/runtime";
 import { contractFromJson } from "@prisma/orm-postgres/static";
 
 import { semearInstalacao, type DadosInstalacao } from "../src/seed/instalacao";
+import { ScryptHasher } from "../src/modules/auth/infra/hasher-scrypt";
 import type { Contract } from "./contract.d";
 
 // `prisma/db.ts` também carrega o `.env`; o seed evita importá-lo no build do
@@ -39,8 +40,37 @@ function dadosDaEmpresa(): DadosInstalacao {
   };
 }
 
+/**
+ * Admin inicial opcional.
+ *
+ * Só existe quando `ADMIN_EMAIL` e `ADMIN_SENHA` são definidas juntas; a senha
+ * é transformada em hash aqui e nunca é impressa nem persistida em texto puro.
+ */
+async function dadosDoAdmin(): Promise<DadosInstalacao["admin"]> {
+  const email = process.env["ADMIN_EMAIL"]?.trim();
+  const senha = process.env["ADMIN_SENHA"];
+
+  if (!email && !senha) return undefined;
+  if (!email || !senha) {
+    throw new Error("Defina ADMIN_EMAIL e ADMIN_SENHA juntos (ou nenhum).");
+  }
+  if (senha.length < 8) {
+    throw new Error("ADMIN_SENHA deve ter ao menos 8 caracteres.");
+  }
+
+  return {
+    nome: process.env["ADMIN_NOME"]?.trim() || "Administrador",
+    email,
+    senhaHash: await new ScryptHasher().gerarHash(senha),
+  };
+}
+
 async function main(): Promise<void> {
-  const resultado = await semearInstalacao(db, dadosDaEmpresa());
+  const admin = await dadosDoAdmin();
+  const resultado = await semearInstalacao(db, {
+    ...dadosDaEmpresa(),
+    ...(admin ? { admin } : {}),
+  });
 
   console.log(
     [
@@ -48,6 +78,9 @@ async function main(): Promise<void> {
       `Empresa: ${resultado.empresaCriada ? "criada" : "já existia"}.`,
       `Configurações criadas: ${
         resultado.configuracoesCriadas.join(", ") || "nenhuma"
+      }.`,
+      `Admin: ${
+        !admin ? "não configurado" : resultado.adminCriado ? "criado" : "já existia"
       }.`,
     ].join(" "),
   );

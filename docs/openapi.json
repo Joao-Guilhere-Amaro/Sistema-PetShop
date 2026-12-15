@@ -14,6 +14,166 @@
       }
     },
     "schemas": {
+      "RespostaLogin": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/LoginSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Autenticado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso do login."
+      },
+      "LoginSaida": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "expiraEm": {
+            "type": "string",
+            "example": "2026-12-16T02:00:00.000Z"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioAutenticado"
+          }
+        },
+        "required": [
+          "token",
+          "expiraEm",
+          "usuario"
+        ],
+        "description": "Token de acesso e dados públicos do usuário."
+      },
+      "UsuarioAutenticado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Administrador"
+          },
+          "email": {
+            "type": "string",
+            "example": "admin@petmanager.local"
+          },
+          "papel": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "GERENTE",
+              "ATENDENTE",
+              "TOSADOR",
+              "VETERINARIO"
+            ],
+            "example": "ADMIN"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "email",
+          "papel"
+        ],
+        "description": "Dados públicos do usuário autenticado."
+      },
+      "RespostaErro": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/CodigoErro"
+              },
+              "message": {
+                "type": "string",
+                "example": "Um ou mais campos são inválidos."
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DetalheErro"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "description": "Envelope de erro do contrato."
+      },
+      "CodigoErro": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "CLIENTE_NAO_ENCONTRADO",
+          "CPF_CNPJ_DUPLICADO",
+          "CLIENTE_INATIVO",
+          "ANIMAL_NAO_ENCONTRADO",
+          "ANIMAL_INATIVO",
+          "ANEXO_NAO_ENCONTRADO",
+          "SERVICO_NAO_ENCONTRADO",
+          "SERVICO_NOME_DUPLICADO",
+          "SERVICO_INATIVO",
+          "EMPRESA_NAO_CONFIGURADA",
+          "CONFIGURACAO_NAO_ENCONTRADA",
+          "NAO_AUTENTICADO",
+          "CREDENCIAIS_INVALIDAS",
+          "SEM_PERMISSAO",
+          "ULTIMO_ADMIN",
+          "FUNCIONARIO_JA_VINCULADO",
+          "ERRO_INTERNO"
+        ],
+        "description": "Código estável do registro de erros do contrato."
+      },
+      "DetalheErro": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "telefone"
+          },
+          "message": {
+            "type": "string",
+            "example": "Use somente dígitos, sem máscara."
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "description": "Campo e motivo de uma falha de validação."
+      },
       "RespostaListaClientes": {
         "type": "object",
         "properties": {
@@ -168,85 +328,6 @@
           "totalPages"
         ],
         "description": "Metadados de paginação do contrato."
-      },
-      "RespostaErro": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "enum": [
-              false
-            ]
-          },
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "$ref": "#/components/schemas/CodigoErro"
-              },
-              "message": {
-                "type": "string",
-                "example": "Um ou mais campos são inválidos."
-              },
-              "details": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/DetalheErro"
-                }
-              }
-            },
-            "required": [
-              "code",
-              "message"
-            ]
-          }
-        },
-        "required": [
-          "success",
-          "error"
-        ],
-        "description": "Envelope de erro do contrato."
-      },
-      "CodigoErro": {
-        "type": "string",
-        "enum": [
-          "VALIDATION_ERROR",
-          "CLIENTE_NAO_ENCONTRADO",
-          "CPF_CNPJ_DUPLICADO",
-          "CLIENTE_INATIVO",
-          "ANIMAL_NAO_ENCONTRADO",
-          "ANIMAL_INATIVO",
-          "ANEXO_NAO_ENCONTRADO",
-          "SERVICO_NAO_ENCONTRADO",
-          "SERVICO_NOME_DUPLICADO",
-          "SERVICO_INATIVO",
-          "EMPRESA_NAO_CONFIGURADA",
-          "CONFIGURACAO_NAO_ENCONTRADA",
-          "NAO_AUTENTICADO",
-          "SEM_PERMISSAO",
-          "ULTIMO_ADMIN",
-          "FUNCIONARIO_JA_VINCULADO",
-          "ERRO_INTERNO"
-        ],
-        "description": "Código estável do registro de erros do contrato."
-      },
-      "DetalheErro": {
-        "type": "object",
-        "properties": {
-          "field": {
-            "type": "string",
-            "example": "telefone"
-          },
-          "message": {
-            "type": "string",
-            "example": "Use somente dígitos, sem máscara."
-          }
-        },
-        "required": [
-          "field",
-          "message"
-        ],
-        "description": "Campo e motivo de uma falha de validação."
       },
       "RespostaCliente": {
         "type": "object",
@@ -1053,6 +1134,129 @@
     "parameters": {}
   },
   "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Autentica com e-mail e senha",
+        "description": "Rota pública. Devolve o token Bearer usado nas demais rotas. O papel é lido do banco a cada requisição, então rebaixamento e desativação valem imediatamente.",
+        "security": [],
+        "requestBody": {
+          "description": "Credenciais do usuário.",
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "admin@petmanager.local",
+                "senha": "senha-de-exemplo"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "senha": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "email",
+                  "senha"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Credenciais válidas; token emitido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.assinatura",
+                    "expiraEm": "2026-12-16T02:00:00.000Z",
+                    "usuario": {
+                      "id": 1,
+                      "nome": "Administrador",
+                      "email": "admin@petmanager.local",
+                      "papel": "ADMIN"
+                    }
+                  },
+                  "message": "Autenticado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaLogin"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido (e-mail/senha ausentes ou malformados).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "email",
+                        "message": "E-mail inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E-mail ou senha inválidos (ou conta inativa).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CREDENCIAIS_INVALIDAS",
+                    "message": "E-mail ou senha inválidos."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha inesperada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ERRO_INTERNO",
+                    "message": "Erro interno."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clientes": {
       "get": {
         "tags": [

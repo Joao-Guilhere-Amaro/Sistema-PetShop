@@ -15,7 +15,7 @@ interface TabelaSeed<T> {
   where(filtro: (alvo: any) => any): {
     first(): Promise<T | null>;
   };
-  create(dados: any): Promise<T>;
+  create(dados: any): Promise<unknown>;
 }
 
 export interface InstalacaoDatabase {
@@ -25,6 +25,7 @@ export interface InstalacaoDatabase {
       ConfiguracaoSistema: TabelaSeed<Models.public_ConfiguracaoSistema>;
       ConfiguracaoAgendamento: TabelaSeed<Models.public_ConfiguracaoAgendamento>;
       ConfiguracaoRecibo: TabelaSeed<Models.public_ConfiguracaoRecibo>;
+      User: TabelaSeed<Models.public_User>;
     };
   };
 }
@@ -36,11 +37,21 @@ export interface DadosInstalacao {
   nomeFantasia?: string;
   email?: string;
   telefone?: string;
+  /**
+   * Admin inicial. Opcional: a senha chega já transformada em hash (o seed
+   * nunca manipula senha em texto puro). Se o e-mail já existir, nada muda.
+   */
+  admin?: {
+    nome?: string;
+    email: string;
+    senhaHash: string;
+  };
 }
 
 export interface ResultadoSeed {
   empresaCriada: boolean;
   configuracoesCriadas: string[];
+  adminCriado: boolean;
 }
 
 /**
@@ -64,6 +75,20 @@ export async function semearInstalacao(
     : null;
 
   const cnpj = Cnpj.criar(dados.cnpj).valor;
+
+  // Valida o admin antes de qualquer escrita: e-mail inválido não pode deixar
+  // a instalação meio semeada.
+  const admin = dados.admin
+    ? {
+        nome: dados.admin.nome?.trim() || "Administrador",
+        email: Email.criar(dados.admin.email).valor,
+        senhaHash: dados.admin.senhaHash?.trim() ?? "",
+      }
+    : null;
+
+  if (admin && admin.senhaHash.length === 0) {
+    throw new Error("O hash da senha do admin é obrigatório.");
+  }
 
   const empresa = new Empresa({
     id: 1,
@@ -138,5 +163,23 @@ export async function semearInstalacao(
     configuracoesCriadas.push("recibo");
   }
 
-  return { empresaCriada, configuracoesCriadas };
+  let adminCriado = false;
+  if (admin) {
+    const adminExistente = await db.orm.public.User.where((alvo) =>
+      alvo.email.eq(admin.email),
+    ).first();
+
+    if (!adminExistente) {
+      await db.orm.public.User.create({
+        email: admin.email,
+        name: admin.nome,
+        senhaHash: admin.senhaHash,
+        papel: "ADMIN",
+        ativo: true,
+      });
+      adminCriado = true;
+    }
+  }
+
+  return { empresaCriada, configuracoesCriadas, adminCriado };
 }
