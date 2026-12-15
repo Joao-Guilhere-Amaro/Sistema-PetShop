@@ -46,6 +46,10 @@ const ESPERADO: Array<[Recurso, Acao, Papel[]]> = [
   ["servicos", "ler", TODOS],
   ["servicos", "criar", ["ADMIN", "GERENTE"]],
   ["servicos", "editar", ["ADMIN", "GERENTE"]],
+
+  ["fornecedores", "ler", ["ADMIN", "GERENTE"]],
+  ["fornecedores", "criar", ["ADMIN", "GERENTE"]],
+  ["fornecedores", "editar", ["ADMIN", "GERENTE"]],
 ];
 
 describe("matriz de permissões", () => {

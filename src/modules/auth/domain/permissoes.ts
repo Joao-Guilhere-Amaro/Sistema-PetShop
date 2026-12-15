@@ -41,6 +41,7 @@ export const RECURSOS = {
   CLIENTES: "clientes",
   ANIMAIS: "animais",
   SERVICOS: "servicos",
+  FORNECEDORES: "fornecedores",
 } as const;
 
 export type Recurso = (typeof RECURSOS)[keyof typeof RECURSOS];
@@ -119,6 +120,13 @@ export const MATRIZ_DE_PERMISSOES = {
   },
   servicos: {
     ler: { papeis: ["ADMIN", "GERENTE", "ATENDENTE", "TOSADOR", "VETERINARIO"] },
+    criar: { papeis: ["ADMIN", "GERENTE"] },
+    editar: { papeis: ["ADMIN", "GERENTE"] },
+  },
+  // Fornecedores: somente ADMIN/GERENTE (decisão D3 do contrato). ATENDENTE,
+  // TOSADOR e VETERINARIO recebem 403 em todas as rotas do módulo.
+  fornecedores: {
+    ler: { papeis: ["ADMIN", "GERENTE"] },
     criar: { papeis: ["ADMIN", "GERENTE"] },
     editar: { papeis: ["ADMIN", "GERENTE"] },
   },
