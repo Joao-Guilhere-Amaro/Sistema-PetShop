@@ -11,7 +11,7 @@ import type { UsuarioDeAutenticacaoRepository } from "./ports/usuario-de-autenti
  * existir, dificultando a enumeração de e-mails por tempo de resposta.
  */
 const HASH_FICTICIO =
-  "scrypt$16384$8$1$LcFdARhRCi8Ku598EbI_1w$HZJOcVIU_guZf1MxvxKhfcoMfzv-Ifv1fAPTyq4YtmTKz9UT6J4RLWEInYjpqK1tcJO3cahkd2LAu7I22WFOKg";
+  "scrypt$131072$8$1$vpGb4gxp9pAi_FkC6PYPDw$SH8ViQph05mrcRwZ7OmnYE_f81_rJoYsUciiD_uc55tMi9eQBDAyY8-pMYU_N9r7SU2ipNBYJ4ijyOHCSbBUBw";
 
 export interface LoginEntrada {
   readonly email: string;

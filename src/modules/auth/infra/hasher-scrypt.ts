@@ -5,10 +5,24 @@ import type { HasherDeSenha } from "../application/ports/hasher-de-senha";
 const ALGORITMO = "scrypt";
 const TAMANHO_DO_SAL = 16;
 const TAMANHO_DA_CHAVE = 64;
-const MAXMEM = 64 * 1024 * 1024;
+/** 256 MiB: acomoda N=131072, r=8 (~128 MiB) com folga para o overhead. */
+const MAXMEM = 256 * 1024 * 1024;
 
-/** Parâmetros padrão (custo ~16 MB de RAM, adequado a login interativo). */
-const CUSTO_PADRAO = { N: 16384, r: 8, p: 1 } as const;
+/**
+ * Parâmetros padrão do hash de senha: N=131072, r=8, p=1 (~128 MiB, ~0,5 s).
+ *
+ * Hashes antigos com N=16384 continuam válidos: a verificação usa os
+ * parâmetros gravados no próprio hash.
+ */
+const CUSTO_PADRAO = { N: 131072, r: 8, p: 1 } as const;
+
+/** Parâmetros expostos para documentação/observabilidade. */
+export const PARAMETROS_DO_SCRYPT = {
+  N: CUSTO_PADRAO.N,
+  r: CUSTO_PADRAO.r,
+  p: CUSTO_PADRAO.p,
+  maxmem: MAXMEM,
+} as const;
 
 /** Limites aceitos na verificação, para um hash corrompido não virar DoS. */
 const LIMITES = {
@@ -111,6 +125,9 @@ export class ScryptHasher implements HasherDeSenha {
     ) {
       return false;
     }
+
+    // Hash corrompido com parâmetros gigantes não pode virar DoS de memória.
+    if (128 * custo * r > MAXMEM) return false;
 
     let sal: Buffer;
     let esperado: Buffer;

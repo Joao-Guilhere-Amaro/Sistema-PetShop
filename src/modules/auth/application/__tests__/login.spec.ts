@@ -109,7 +109,7 @@ describe("Login", () => {
     // Equaliza o tempo de resposta: o hash fictício também é verificado.
     expect(hasher.verificarSenha).toHaveBeenCalledWith(
       "qualquer",
-      expect.stringMatching(/^scrypt\$16384\$8\$1\$/),
+      expect.stringMatching(/^scrypt\$131072\$8\$1\$/),
     );
   });
 
