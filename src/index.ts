@@ -16,6 +16,10 @@ import {
 import { criarModuloAnimais, tratarErrosDeAnimais } from './modules/animais';
 import { criarModuloClientes, tratarErrosDeCliente } from './modules/clientes';
 import {
+  criarModuloFuncionarios,
+  tratarErrosDeFuncionario,
+} from './modules/funcionarios';
+import {
   criarModuloEmpresaConfiguracoes,
   tratarErrosDeEmpresaConfiguracoes,
 } from './modules/empresa-configuracoes';
@@ -69,6 +73,7 @@ export function criarApp({
   app.use(`${API_PREFIX}`, autenticar(autenticacao.resolvedorDePrincipal));
 
   const clientes = criarModuloClientes();
+  const funcionarios = criarModuloFuncionarios();
   const animais = criarModuloAnimais();
   const servicos = criarModuloServicos();
   const empresaConfiguracoes = criarModuloEmpresaConfiguracoes();
@@ -102,6 +107,12 @@ export function criarApp({
   );
 
   app.use(`${API_PREFIX}/clientes`, clientes.router, tratarErrosDeCliente);
+
+  app.use(
+    `${API_PREFIX}/funcionarios`,
+    funcionarios.router,
+    tratarErrosDeFuncionario,
+  );
 
   return app;
 }
