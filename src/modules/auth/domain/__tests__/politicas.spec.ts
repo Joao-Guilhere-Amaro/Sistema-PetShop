@@ -15,6 +15,8 @@ import {
   validarAlteracaoDePapel,
   validarCriacaoDeUsuario,
   validarDesativacaoDeUsuario,
+  validarEdicaoDeUsuario,
+  validarReativacaoDeUsuario,
   validarVinculoDeFuncionario,
 } from "../politicas";
 import type { ContaDeUsuario } from "../politicas";
@@ -134,6 +136,33 @@ describe("gestão de usuários", () => {
     expect(() =>
       validarDesativacaoDeUsuario(ator("GERENTE", 1), conta(2, "ADMIN"), 3),
     ).toThrow(SemPermissaoError);
+  });
+
+  it("edita nome/e-mail sem permitir que GERENTE toque conta ADMIN", () => {
+    expect(() =>
+      validarEdicaoDeUsuario(ator("ADMIN"), conta(9, "ADMIN")),
+    ).not.toThrow();
+    expect(() =>
+      validarEdicaoDeUsuario(ator("GERENTE"), conta(9, "ATENDENTE")),
+    ).not.toThrow();
+    expect(() =>
+      validarEdicaoDeUsuario(ator("GERENTE"), conta(9, "ADMIN")),
+    ).toThrow(SemPermissaoError);
+    expect(() =>
+      validarEdicaoDeUsuario(ator("ATENDENTE"), conta(9, "ATENDENTE")),
+    ).toThrow(SemPermissaoError);
+  });
+
+  it("reativa sem a restrição de autoalteração, mas mantém a de alvo", () => {
+    expect(() =>
+      validarReativacaoDeUsuario(ator("ADMIN", 7), conta(7, "ADMIN", false)),
+    ).not.toThrow();
+    expect(() =>
+      validarReativacaoDeUsuario(ator("GERENTE", 1), conta(2, "ADMIN", false)),
+    ).toThrow(SemPermissaoError);
+    expect(() =>
+      validarReativacaoDeUsuario(ator("GERENTE", 1), conta(3, "ATENDENTE", false)),
+    ).not.toThrow();
   });
 });
 

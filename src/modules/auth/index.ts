@@ -140,6 +140,8 @@ export {
   validarAlteracaoDePapel,
   validarCriacaoDeUsuario,
   validarDesativacaoDeUsuario,
+  validarEdicaoDeUsuario,
+  validarReativacaoDeUsuario,
   validarVinculoDeFuncionario,
 } from "./domain/politicas";
 export type { ContaDeUsuario, FuncionarioComVinculo } from "./domain/politicas";

@@ -105,6 +105,38 @@ export function validarAlteracaoDePapel(
 }
 
 /**
+ * Valida a edição dos dados cadastrais (nome/e-mail) de uma conta.
+ *
+ * Não altera papel nem situação: para essas operações existem
+ * `validarAlteracaoDePapel` e `validarDesativacaoDeUsuario`. ADMIN edita
+ * qualquer conta; GERENTE edita apenas contas que não são ADMIN.
+ */
+export function validarEdicaoDeUsuario(
+  ator: Principal,
+  alvo: ContaDeUsuario,
+): void {
+  if (!pode(ator.papel, "usuarios", "editar") || !podeGerenciarConta(ator, alvo)) {
+    throw new SemPermissaoError();
+  }
+}
+
+/**
+ * Valida a reativação de uma conta.
+ *
+ * A restrição de "não desativar a si mesmo" não se aplica aqui: reativar a
+ * própria conta não reduz o acesso de ninguém. ADMIN reativa qualquer conta;
+ * GERENTE reativa apenas contas que não são ADMIN.
+ */
+export function validarReativacaoDeUsuario(
+  ator: Principal,
+  alvo: ContaDeUsuario,
+): void {
+  if (!pode(ator.papel, "usuarios", "desativar") || !podeGerenciarConta(ator, alvo)) {
+    throw new SemPermissaoError();
+  }
+}
+
+/**
  * Valida a desativação de uma conta. Desativar o último ADMIN ativo é
  * recusado com 409.
  */
