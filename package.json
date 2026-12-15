@@ -31,6 +31,7 @@
     "db:migrate": "prisma db migrate",
     "db:verify": "prisma db verify",
     "db:status": "prisma migration status",
-    "openapi": "tsc -p tsconfig.openapi.json && node dist/openapi/cli.js"
+    "openapi": "tsc -p tsconfig.openapi.json && node dist/openapi/cli.js",
+    "seed": "tsc -p tsconfig.seed.json && cp prisma/contract.json dist/seed/prisma/ && node dist/seed/prisma/seed.js"
   }
 }
