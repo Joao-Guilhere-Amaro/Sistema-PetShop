@@ -213,6 +213,8 @@
           "SERVICO_NAO_ENCONTRADO",
           "SERVICO_NOME_DUPLICADO",
           "SERVICO_INATIVO",
+          "EMPRESA_NAO_CONFIGURADA",
+          "CONFIGURACAO_NAO_ENCONTRADA",
           "NAO_AUTENTICADO",
           "SEM_PERMISSAO",
           "ERRO_INTERNO"
@@ -645,6 +647,398 @@
           "updatedAt"
         ],
         "description": "Resultado de PATCH /servicos/:id/status."
+      },
+      "RespostaEmpresa": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EmpresaSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Empresa encontrada."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com a empresa."
+      },
+      "EmpresaSaida": {
+        "type": "object",
+        "properties": {
+          "razaoSocial": {
+            "type": "string",
+            "example": "PetManager Serviços Ltda"
+          },
+          "nomeFantasia": {
+            "type": "string",
+            "nullable": true,
+            "example": "PetManager"
+          },
+          "cnpj": {
+            "type": "string",
+            "example": "11222333000181"
+          },
+          "inscricaoEstadual": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "contato@petmanager.com"
+          },
+          "telefone": {
+            "type": "string",
+            "nullable": true,
+            "example": "82999990000"
+          },
+          "logradouro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Rua das Flores"
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "123"
+          },
+          "complemento": {
+            "type": "string",
+            "nullable": true
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Centro"
+          },
+          "cidade": {
+            "type": "string",
+            "nullable": true,
+            "example": "Maceió"
+          },
+          "uf": {
+            "type": "string",
+            "nullable": true,
+            "example": "AL"
+          },
+          "cep": {
+            "type": "string",
+            "nullable": true,
+            "example": "57020-000"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-14T18:30:00.000Z"
+          }
+        },
+        "required": [
+          "razaoSocial",
+          "nomeFantasia",
+          "cnpj",
+          "inscricaoEstadual",
+          "email",
+          "telefone",
+          "logradouro",
+          "numero",
+          "complemento",
+          "bairro",
+          "cidade",
+          "uf",
+          "cep",
+          "updatedAt"
+        ],
+        "description": "Empresa no formato do contrato."
+      },
+      "RespostaConfiguracaoSistema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConfiguracaoSistemaSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Configurações encontradas."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com a configuração geral."
+      },
+      "ConfiguracaoSistemaSaida": {
+        "type": "object",
+        "properties": {
+          "nomeSistema": {
+            "type": "string",
+            "example": "PetManager"
+          },
+          "fusoHorario": {
+            "type": "string",
+            "example": "America/Maceio"
+          },
+          "moeda": {
+            "type": "string",
+            "example": "BRL"
+          },
+          "tema": {
+            "type": "string",
+            "enum": [
+              "CLARO",
+              "ESCURO",
+              "SISTEMA"
+            ],
+            "example": "SISTEMA"
+          },
+          "permiteVendaSemEstoque": {
+            "type": "boolean",
+            "example": false
+          },
+          "alertaEstoqueBaixo": {
+            "type": "boolean",
+            "example": true
+          },
+          "diasAlertaVencimento": {
+            "type": "integer",
+            "example": 30
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-14T18:30:00.000Z"
+          }
+        },
+        "required": [
+          "nomeSistema",
+          "fusoHorario",
+          "moeda",
+          "tema",
+          "permiteVendaSemEstoque",
+          "alertaEstoqueBaixo",
+          "diasAlertaVencimento",
+          "updatedAt"
+        ],
+        "description": "Configuração geral no formato do contrato."
+      },
+      "RespostaHorariosFuncionamento": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HorarioFuncionamentoSaida"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com os horários de funcionamento."
+      },
+      "HorarioFuncionamentoSaida": {
+        "type": "object",
+        "properties": {
+          "diaSemana": {
+            "type": "string",
+            "enum": [
+              "SEGUNDA",
+              "TERCA",
+              "QUARTA",
+              "QUINTA",
+              "SEXTA",
+              "SABADO",
+              "DOMINGO"
+            ],
+            "example": "SEGUNDA"
+          },
+          "aberto": {
+            "type": "boolean",
+            "example": true
+          },
+          "abertura": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00"
+          },
+          "fechamento": {
+            "type": "string",
+            "nullable": true,
+            "example": "18:00"
+          }
+        },
+        "required": [
+          "diaSemana",
+          "aberto",
+          "abertura",
+          "fechamento"
+        ],
+        "description": "Horário de funcionamento de um dia da semana."
+      },
+      "RespostaConfiguracaoAgendamento": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConfiguracaoAgendamentoSaida"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com a configuração de agendamento."
+      },
+      "ConfiguracaoAgendamentoSaida": {
+        "type": "object",
+        "properties": {
+          "duracaoPadraoMinutos": {
+            "type": "integer",
+            "example": 30
+          },
+          "intervaloEntreAgendamentosMinutos": {
+            "type": "integer",
+            "example": 0
+          },
+          "antecedenciaMinimaMinutos": {
+            "type": "integer",
+            "example": 0
+          },
+          "diasAntecedenciaMaxima": {
+            "type": "integer",
+            "example": 90
+          },
+          "limiteCancelamentoHoras": {
+            "type": "integer",
+            "example": 24
+          },
+          "permiteEncaixe": {
+            "type": "boolean",
+            "example": true
+          },
+          "confirmacaoAutomatica": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-14T18:30:00.000Z"
+          }
+        },
+        "required": [
+          "duracaoPadraoMinutos",
+          "intervaloEntreAgendamentosMinutos",
+          "antecedenciaMinimaMinutos",
+          "diasAntecedenciaMaxima",
+          "limiteCancelamentoHoras",
+          "permiteEncaixe",
+          "confirmacaoAutomatica",
+          "updatedAt"
+        ],
+        "description": "Configuração de agendamento no formato do contrato."
+      },
+      "RespostaConfiguracaoRecibo": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConfiguracaoReciboSaida"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com a configuração de recibo."
+      },
+      "ConfiguracaoReciboSaida": {
+        "type": "object",
+        "properties": {
+          "cabecalho": {
+            "type": "string",
+            "nullable": true,
+            "example": "PetManager — Banho e Tosa"
+          },
+          "rodape": {
+            "type": "string",
+            "nullable": true,
+            "example": "Obrigado pela preferência!"
+          },
+          "exibirLogo": {
+            "type": "boolean",
+            "example": true
+          },
+          "exibirCnpj": {
+            "type": "boolean",
+            "example": true
+          },
+          "exibirEndereco": {
+            "type": "boolean",
+            "example": true
+          },
+          "exibirTelefone": {
+            "type": "boolean",
+            "example": true
+          },
+          "observacoesPadrao": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-14T18:30:00.000Z"
+          }
+        },
+        "required": [
+          "cabecalho",
+          "rodape",
+          "exibirLogo",
+          "exibirCnpj",
+          "exibirEndereco",
+          "exibirTelefone",
+          "observacoesPadrao",
+          "updatedAt"
+        ],
+        "description": "Configuração de recibo no formato do contrato."
       }
     },
     "parameters": {}
@@ -3053,6 +3447,1030 @@
                   "error": {
                     "code": "SERVICO_NAO_ENCONTRADO",
                     "message": "Serviço não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/empresa": {
+      "get": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Retorna a empresa da instalação",
+        "description": "Registro único; 404 quando o seed ainda não criou a linha `Empresa`.",
+        "responses": {
+          "200": {
+            "description": "Empresa encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "razaoSocial": "PetManager Serviços Ltda",
+                    "nomeFantasia": "PetManager",
+                    "cnpj": "11222333000181",
+                    "inscricaoEstadual": null,
+                    "email": "contato@petmanager.com",
+                    "telefone": "82999990000",
+                    "logradouro": "Rua das Flores",
+                    "numero": "123",
+                    "complemento": null,
+                    "bairro": "Centro",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57020-000",
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Empresa encontrada."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaEmpresa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Instalação sem a linha única de Empresa.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "EMPRESA_NAO_CONFIGURADA",
+                    "message": "Empresa não configurada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Atualiza parcialmente a empresa",
+        "description": "`razaoSocial` e `cnpj` não aceitam `null`; os demais campos aceitam. Máscara em CNPJ/telefone/CEP é 400; CNPJ/e-mail/telefone/UF/CEP inválidos são 422.",
+        "requestBody": {
+          "description": "Campos a alterar; ao menos um é obrigatório.",
+          "content": {
+            "application/json": {
+              "example": {
+                "razaoSocial": "PetManager Serviços ME",
+                "telefone": "82999990000"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "razaoSocial": {
+                    "type": "string"
+                  },
+                  "nomeFantasia": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cnpj": {
+                    "type": "string",
+                    "pattern": "^\\d{14}$"
+                  },
+                  "inscricaoEstadual": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "telefone": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{10,11}$"
+                  },
+                  "logradouro": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "numero": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "complemento": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "bairro": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cidade": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "uf": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cep": {
+                    "type": "string",
+                    "nullable": true,
+                    "pattern": "^\\d{8}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Empresa atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "razaoSocial": "PetManager Serviços ME",
+                    "nomeFantasia": "PetManager",
+                    "cnpj": "11222333000181",
+                    "inscricaoEstadual": null,
+                    "email": "contato@petmanager.com",
+                    "telefone": "82999990000",
+                    "logradouro": "Rua das Flores",
+                    "numero": "123",
+                    "complemento": null,
+                    "bairro": "Centro",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57020-000",
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Empresa atualizada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaEmpresa"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo/query inválido, vazio ou com campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Instalação sem a linha única de Empresa.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "EMPRESA_NAO_CONFIGURADA",
+                    "message": "Empresa não configurada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio da empresa.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracoes": {
+      "get": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Retorna a configuração geral",
+        "responses": {
+          "200": {
+            "description": "Configurações encontradas.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "nomeSistema": "PetManager",
+                    "fusoHorario": "America/Maceio",
+                    "moeda": "BRL",
+                    "tema": "SISTEMA",
+                    "permiteVendaSemEstoque": false,
+                    "alertaEstoqueBaixo": true,
+                    "diasAlertaVencimento": 30,
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Configurações encontradas."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaConfiguracaoSistema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Singleton de configuração ausente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CONFIGURACAO_NAO_ENCONTRADA",
+                    "message": "Configuração não encontrada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Atualiza a configuração geral",
+        "description": "Não altera agendamento nem recibo; cada um tem rota própria.",
+        "requestBody": {
+          "description": "Campos a alterar; ao menos um é obrigatório.",
+          "content": {
+            "application/json": {
+              "example": {
+                "moeda": "BRL",
+                "diasAlertaVencimento": 45
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nomeSistema": {
+                    "type": "string"
+                  },
+                  "fusoHorario": {
+                    "type": "string"
+                  },
+                  "moeda": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{3}$"
+                  },
+                  "tema": {
+                    "type": "string",
+                    "enum": [
+                      "CLARO",
+                      "ESCURO",
+                      "SISTEMA"
+                    ]
+                  },
+                  "permiteVendaSemEstoque": {
+                    "type": "boolean"
+                  },
+                  "alertaEstoqueBaixo": {
+                    "type": "boolean"
+                  },
+                  "diasAlertaVencimento": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configurações atualizadas.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "nomeSistema": "PetManager",
+                    "fusoHorario": "America/Maceio",
+                    "moeda": "BRL",
+                    "tema": "SISTEMA",
+                    "permiteVendaSemEstoque": false,
+                    "alertaEstoqueBaixo": true,
+                    "diasAlertaVencimento": 45,
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Configurações atualizadas com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaConfiguracaoSistema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo/query inválido, vazio ou com campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Singleton de configuração ausente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CONFIGURACAO_NAO_ENCONTRADA",
+                    "message": "Configuração não encontrada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio (fuso IANA, faixas).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/horarios-funcionamento": {
+      "get": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Lista os horários de funcionamento",
+        "description": "Devolve só os dias cadastrados, na ordem canônica da semana. Lista vazia é válida.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SEGUNDA",
+                "TERCA",
+                "QUARTA",
+                "QUINTA",
+                "SEXTA",
+                "SABADO",
+                "DOMINGO"
+              ]
+            },
+            "required": false,
+            "name": "diaSemana",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "aberto",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Horários encontrados.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "diaSemana": "SEGUNDA",
+                      "aberto": true,
+                      "abertura": "08:00",
+                      "fechamento": "18:00"
+                    },
+                    {
+                      "diaSemana": "DOMINGO",
+                      "aberto": false,
+                      "abertura": null,
+                      "fechamento": null
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaHorariosFuncionamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Substitui a lista de horários",
+        "description": "Substituição atômica: dias omitidos são removidos. `[]` limpa tudo. Um período por dia; dia duplicado, formato inválido ou fim ≤ início são 422.",
+        "requestBody": {
+          "description": "Lista completa de horários.",
+          "content": {
+            "application/json": {
+              "example": {
+                "horarios": [
+                  {
+                    "diaSemana": "SEGUNDA",
+                    "aberto": true,
+                    "abertura": "08:00",
+                    "fechamento": "18:00"
+                  },
+                  {
+                    "diaSemana": "DOMINGO",
+                    "aberto": false,
+                    "abertura": null,
+                    "fechamento": null
+                  }
+                ]
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "horarios": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "diaSemana": {
+                          "type": "string"
+                        },
+                        "aberto": {
+                          "type": "boolean"
+                        },
+                        "abertura": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "fechamento": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "diaSemana",
+                        "aberto"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "horarios"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Horários substituídos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "diaSemana": "SEGUNDA",
+                      "aberto": true,
+                      "abertura": "08:00",
+                      "fechamento": "18:00"
+                    },
+                    {
+                      "diaSemana": "DOMINGO",
+                      "aberto": false,
+                      "abertura": null,
+                      "fechamento": null
+                    }
+                  ],
+                  "message": "Horários de funcionamento atualizados."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaHorariosFuncionamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo/query inválido, vazio ou com campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Regra de horário inválida (dia, formato, intervalo ou duplicidade).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracoes/agendamento": {
+      "get": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Retorna a configuração de agendamento",
+        "responses": {
+          "200": {
+            "description": "Configuração de agendamento encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "duracaoPadraoMinutos": 30,
+                    "intervaloEntreAgendamentosMinutos": 0,
+                    "antecedenciaMinimaMinutos": 0,
+                    "diasAntecedenciaMaxima": 90,
+                    "limiteCancelamentoHoras": 24,
+                    "permiteEncaixe": true,
+                    "confirmacaoAutomatica": false,
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Configuração de agendamento encontrada."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaConfiguracaoAgendamento"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Singleton de configuração ausente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CONFIGURACAO_NAO_ENCONTRADA",
+                    "message": "Configuração não encontrada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Atualiza a configuração de agendamento",
+        "requestBody": {
+          "description": "Campos a alterar; ao menos um é obrigatório.",
+          "content": {
+            "application/json": {
+              "example": {
+                "duracaoPadraoMinutos": 60
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "duracaoPadraoMinutos": {
+                    "type": "integer"
+                  },
+                  "intervaloEntreAgendamentosMinutos": {
+                    "type": "integer"
+                  },
+                  "antecedenciaMinimaMinutos": {
+                    "type": "integer"
+                  },
+                  "diasAntecedenciaMaxima": {
+                    "type": "integer"
+                  },
+                  "limiteCancelamentoHoras": {
+                    "type": "integer"
+                  },
+                  "permiteEncaixe": {
+                    "type": "boolean"
+                  },
+                  "confirmacaoAutomatica": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuração de agendamento atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "duracaoPadraoMinutos": 60,
+                    "intervaloEntreAgendamentosMinutos": 0,
+                    "antecedenciaMinimaMinutos": 0,
+                    "diasAntecedenciaMaxima": 90,
+                    "limiteCancelamentoHoras": 24,
+                    "permiteEncaixe": true,
+                    "confirmacaoAutomatica": false,
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Configuração de agendamento atualizada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaConfiguracaoAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo/query inválido, vazio ou com campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Singleton de configuração ausente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CONFIGURACAO_NAO_ENCONTRADA",
+                    "message": "Configuração não encontrada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio (faixas).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracoes/recibo": {
+      "get": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Retorna a configuração de recibo",
+        "responses": {
+          "200": {
+            "description": "Configuração de recibo encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "cabecalho": "PetManager — Banho e Tosa",
+                    "rodape": "Obrigado pela preferência!",
+                    "exibirLogo": true,
+                    "exibirCnpj": true,
+                    "exibirEndereco": true,
+                    "exibirTelefone": true,
+                    "observacoesPadrao": null,
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Configuração de recibo encontrada."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaConfiguracaoRecibo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Singleton de configuração ausente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CONFIGURACAO_NAO_ENCONTRADA",
+                    "message": "Configuração não encontrada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Empresa e configurações"
+        ],
+        "summary": "Atualiza a configuração de recibo",
+        "requestBody": {
+          "description": "Campos a alterar; ao menos um é obrigatório.",
+          "content": {
+            "application/json": {
+              "example": {
+                "exibirLogo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cabecalho": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "rodape": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "exibirLogo": {
+                    "type": "boolean"
+                  },
+                  "exibirCnpj": {
+                    "type": "boolean"
+                  },
+                  "exibirEndereco": {
+                    "type": "boolean"
+                  },
+                  "exibirTelefone": {
+                    "type": "boolean"
+                  },
+                  "observacoesPadrao": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuração de recibo atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "cabecalho": "PetManager — Banho e Tosa",
+                    "rodape": "Obrigado pela preferência!",
+                    "exibirLogo": false,
+                    "exibirCnpj": true,
+                    "exibirEndereco": true,
+                    "exibirTelefone": true,
+                    "observacoesPadrao": null,
+                    "updatedAt": "2026-12-14T18:30:00.000Z"
+                  },
+                  "message": "Configuração de recibo atualizada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaConfiguracaoRecibo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo/query inválido, vazio ou com campo desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Singleton de configuração ausente.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CONFIGURACAO_NAO_ENCONTRADA",
+                    "message": "Configuração não encontrada nesta instalação."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio (limites de texto).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "cnpj",
+                        "message": "CNPJ inválido."
+                      }
+                    ]
                   }
                 },
                 "schema": {

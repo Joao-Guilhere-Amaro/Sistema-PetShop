@@ -16,7 +16,10 @@
     "src/modules/animais/http/animal.openapi.ts",
     "src/modules/servicos/http/servico.schemas.ts",
     "src/modules/servicos/http/servico.responses.ts",
-    "src/modules/servicos/http/servico.openapi.ts"
+    "src/modules/servicos/http/servico.openapi.ts",
+    "src/modules/empresa-configuracoes/http/empresa-configuracoes.schemas.ts",
+    "src/modules/empresa-configuracoes/http/empresa-configuracoes.responses.ts",
+    "src/modules/empresa-configuracoes/http/empresa-configuracoes.openapi.ts"
   ],
   "exclude": ["src/openapi/__tests__/**"]
 }
