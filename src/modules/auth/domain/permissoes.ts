@@ -45,12 +45,17 @@ export const RECURSOS = {
 
 export type Recurso = (typeof RECURSOS)[keyof typeof RECURSOS];
 
-/** Ações do contrato. `desativar` só existe onde o recurso tem soft delete. */
+/**
+ * Ações do contrato. `desativar` só existe onde o recurso tem soft delete;
+ * `ler-proprio` é a leitura restrita ao registro ligado ao próprio usuário
+ * (não dá acesso à coleção nem a outro cadastro).
+ */
 export const ACOES = {
   LER: "ler",
   CRIAR: "criar",
   EDITAR: "editar",
   DESATIVAR: "desativar",
+  LER_PROPRIO: "ler-proprio",
 } as const;
 
 export type Acao = (typeof ACOES)[keyof typeof ACOES];
@@ -89,9 +94,13 @@ export const MATRIZ_DE_PERMISSOES = {
     desativar: { papeis: ["ADMIN", "GERENTE"] },
   },
   funcionarios: {
-    // ATENDENTE lê todos; TOSADOR/VETERINARIO leem apenas o próprio vínculo.
-    ler: {
-      papeis: ["ADMIN", "GERENTE", "ATENDENTE", "TOSADOR", "VETERINARIO"],
+    // Somente ADMIN/GERENTE/ATENDENTE leem a coleção e qualquer cadastro.
+    ler: { papeis: ["ADMIN", "GERENTE", "ATENDENTE"] },
+    // Leitura do próprio cadastro, para quem é funcionário sem acesso à
+    // listagem. A rota que a consome ainda não existe: depende do vínculo com
+    // Usuários (pendência registrada em docs/contratos/funcionarios.md).
+    "ler-proprio": {
+      papeis: ["TOSADOR", "VETERINARIO"],
       somenteOProprio: ["TOSADOR", "VETERINARIO"],
     },
     criar: { papeis: ["ADMIN", "GERENTE"] },
@@ -160,8 +169,9 @@ export function escopoDeAcesso(
 
 /**
  * Papel mínimo de um endpoint, derivado da matriz: o maior nível que ainda
- * tem acesso. Para leitura de funcionários devolve o nível mais baixo
- * (`TOSADOR`/`VETERINARIO`), que só alcança o próprio registro.
+ * tem acesso. Para `funcionarios.ler` devolve `ATENDENTE`; a leitura do próprio
+ * registro tem célula própria (`funcionarios.ler-proprio`), que não substitui a
+ * listagem.
  */
 export function papelMinimo(recurso: Recurso, acao: Acao): Papel | null {
   const permitidos = papeisPermitidos(recurso, acao);
