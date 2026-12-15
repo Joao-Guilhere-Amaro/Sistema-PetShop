@@ -120,15 +120,31 @@ não repetem o valor enviado (ver 1.8).
 ### 1.4 Autenticação e autorização
 
 - Todas as rotas exigem usuário autenticado: credencial ausente, inválida ou
-  expirada → **401** `NAO_AUTENTICADO`.
-- Autenticado sem permissão para o módulo → **403** `SEM_PERMISSAO`.
+  expirada → **401** `NAO_AUTENTICADO` (`Authorization: Bearer <token>`).
+- Autenticado sem permissão para a operação → **403** `SEM_PERMISSAO`.
+- A matriz de permissões é única e vive em
+  `src/modules/auth/domain/permissoes.ts`; cada rota declara a célula
+  (recurso, ação) via `autorizar(...)`.
+- Papéis autorizados por endpoint (leitura só ADMIN/GERENTE; escrita só ADMIN):
+
+| Endpoint | Papéis permitidos |
+|---|---|
+| `GET /api/v1/empresa` | `ADMIN`, `GERENTE` |
+| `PATCH /api/v1/empresa` | `ADMIN` |
+| `GET /api/v1/configuracoes` | `ADMIN`, `GERENTE` |
+| `PATCH /api/v1/configuracoes` | `ADMIN` |
+| `GET /api/v1/horarios-funcionamento` | `ADMIN`, `GERENTE` |
+| `PUT /api/v1/horarios-funcionamento` | `ADMIN` |
+| `GET /api/v1/configuracoes/agendamento` | `ADMIN`, `GERENTE` |
+| `PATCH /api/v1/configuracoes/agendamento` | `ADMIN` |
+| `GET /api/v1/configuracoes/recibo` | `ADMIN`, `GERENTE` |
+| `PATCH /api/v1/configuracoes/recibo` | `ADMIN` |
+
 - A instalação é **single-tenant**: nenhuma tabela tem `empresaId`
   (`10-empresa.prisma:4-10`). `empresaId` no corpo ou na query é campo
   desconhecido → **400**; não há escopo de tenant a validar.
 - Registro único inexistente é estado de instalação, não de permissão: a
   resposta é **404** (seção 8, decisão 1), nunca 403.
-- A política de quem pode alterar (ex.: papel `ADMIN`) pertence ao módulo de
-  auth. Este contrato só prevê que a borda responda 401/403.
 
 ### 1.5 400 vs 422
 

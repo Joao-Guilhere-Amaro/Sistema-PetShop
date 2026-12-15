@@ -1,16 +1,33 @@
 import { Router } from "express";
 
+import { ACOES, RECURSOS, autorizar } from "../../auth";
 import type { AnimalController } from "./animal.controller";
 
 /** Rotas `/api/v1/animais`. */
 export function criarAnimalRouter(controller: AnimalController) {
   const router = Router();
 
-  router.get("/", controller.listar);
-  router.get("/:id", controller.buscar);
-  router.post("/", controller.criar);
-  router.patch("/:id/status", controller.alterarStatus);
-  router.patch("/:id", controller.atualizar);
+  router.get("/", autorizar(RECURSOS.ANIMAIS, ACOES.LER), controller.listar);
+  router.get(
+    "/:id",
+    autorizar(RECURSOS.ANIMAIS, ACOES.LER),
+    controller.buscar,
+  );
+  router.post(
+    "/",
+    autorizar(RECURSOS.ANIMAIS, ACOES.CRIAR),
+    controller.criar,
+  );
+  router.patch(
+    "/:id/status",
+    autorizar(RECURSOS.ANIMAIS, ACOES.EDITAR),
+    controller.alterarStatus,
+  );
+  router.patch(
+    "/:id",
+    autorizar(RECURSOS.ANIMAIS, ACOES.EDITAR),
+    controller.atualizar,
+  );
 
   return router;
 }
@@ -19,7 +36,11 @@ export function criarAnimalRouter(controller: AnimalController) {
 export function criarAnimaisDoClienteRouter(controller: AnimalController) {
   const router = Router({ mergeParams: true });
 
-  router.get("/", controller.listarDoCliente);
+  router.get(
+    "/",
+    autorizar(RECURSOS.ANIMAIS, ACOES.LER),
+    controller.listarDoCliente,
+  );
 
   return router;
 }

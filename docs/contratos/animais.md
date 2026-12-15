@@ -97,14 +97,27 @@ A ordenação sempre inclui o `id` como desempate final.
 
 ### 1.4 Autenticação e autorização
 
-- Todas as rotas exigem usuário autenticado: ausência/expiração de credencial →
-  **401** `NAO_AUTENTICADO`.
-- Autenticado sem permissão para o módulo → **403** `SEM_PERMISSAO`.
+- Todas as rotas exigem usuário autenticado: credencial ausente, inválida ou
+  expirada → **401** `NAO_AUTENTICADO` (`Authorization: Bearer <token>`).
+- Autenticado sem permissão para a operação → **403** `SEM_PERMISSAO`.
+- A matriz de permissões é única e vive em
+  `src/modules/auth/domain/permissoes.ts`; cada rota declara a célula
+  (recurso, ação) via `autorizar(...)`.
+- Papéis autorizados por endpoint:
+
+| Endpoint | Papéis permitidos |
+|---|---|
+| `GET /api/v1/animais` | `ADMIN`, `GERENTE`, `ATENDENTE`, `TOSADOR`, `VETERINARIO` |
+| `GET /api/v1/animais/:id` | `ADMIN`, `GERENTE`, `ATENDENTE`, `TOSADOR`, `VETERINARIO` |
+| `POST /api/v1/animais` | `ADMIN`, `GERENTE`, `ATENDENTE` |
+| `PATCH /api/v1/animais/:id` | `ADMIN`, `GERENTE`, `ATENDENTE` |
+| `PATCH /api/v1/animais/:id/status` | `ADMIN`, `GERENTE`, `ATENDENTE` |
+| `GET /api/v1/clientes/:id/animais` | `ADMIN`, `GERENTE`, `ATENDENTE`, `TOSADOR`, `VETERINARIO` |
+
 - A instalação é **single-tenant**: nenhuma tabela possui `empresaId`
   (`prisma/contract/10-empresa.prisma:4-10`). `empresaId` enviado pelo cliente é
   campo desconhecido → 400.
 - Recurso inexistente ou logicamente excluído → **404**, nunca 403.
-- Permissões finas (papéis) ficam no módulo de auth.
 
 ### 1.5 400 vs 422
 

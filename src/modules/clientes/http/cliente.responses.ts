@@ -88,6 +88,8 @@ export const codigoErroSchema = z
     "CONFIGURACAO_NAO_ENCONTRADA",
     "NAO_AUTENTICADO",
     "SEM_PERMISSAO",
+    "ULTIMO_ADMIN",
+    "FUNCIONARIO_JA_VINCULADO",
     "ERRO_INTERNO",
   ])
   .meta({

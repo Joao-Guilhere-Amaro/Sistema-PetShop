@@ -1,5 +1,6 @@
 import { Router } from "express";
 
+import { ACOES, RECURSOS, autorizar } from "../../auth";
 import type { EmpresaConfiguracoesController } from "./empresa-configuracoes.controller";
 
 /** Rotas `/api/v1/empresa`. */
@@ -8,8 +9,16 @@ export function criarEmpresaRouter(
 ) {
   const router = Router();
 
-  router.get("/", controller.obterEmpresaHandler);
-  router.patch("/", controller.atualizarEmpresaHandler);
+  router.get(
+    "/",
+    autorizar(RECURSOS.EMPRESA, ACOES.LER),
+    controller.obterEmpresaHandler,
+  );
+  router.patch(
+    "/",
+    autorizar(RECURSOS.EMPRESA, ACOES.EDITAR),
+    controller.atualizarEmpresaHandler,
+  );
 
   return router;
 }
@@ -20,15 +29,36 @@ export function criarConfiguracoesRouter(
 ) {
   const router = Router();
 
-  router.get("/", controller.obterConfiguracaoSistemaHandler);
-  router.patch("/", controller.atualizarConfiguracaoSistemaHandler);
-  router.get("/agendamento", controller.obterConfiguracaoAgendamentoHandler);
+  router.get(
+    "/",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.LER),
+    controller.obterConfiguracaoSistemaHandler,
+  );
+  router.patch(
+    "/",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.EDITAR),
+    controller.atualizarConfiguracaoSistemaHandler,
+  );
+  router.get(
+    "/agendamento",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.LER),
+    controller.obterConfiguracaoAgendamentoHandler,
+  );
   router.patch(
     "/agendamento",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.EDITAR),
     controller.atualizarConfiguracaoAgendamentoHandler,
   );
-  router.get("/recibo", controller.obterConfiguracaoReciboHandler);
-  router.patch("/recibo", controller.atualizarConfiguracaoReciboHandler);
+  router.get(
+    "/recibo",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.LER),
+    controller.obterConfiguracaoReciboHandler,
+  );
+  router.patch(
+    "/recibo",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.EDITAR),
+    controller.atualizarConfiguracaoReciboHandler,
+  );
 
   return router;
 }
@@ -39,8 +69,16 @@ export function criarHorariosRouter(
 ) {
   const router = Router();
 
-  router.get("/", controller.listarHorariosHandler);
-  router.put("/", controller.substituirHorariosHandler);
+  router.get(
+    "/",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.LER),
+    controller.listarHorariosHandler,
+  );
+  router.put(
+    "/",
+    autorizar(RECURSOS.CONFIGURACOES, ACOES.EDITAR),
+    controller.substituirHorariosHandler,
+  );
 
   return router;
 }
