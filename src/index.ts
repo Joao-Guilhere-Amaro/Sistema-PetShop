@@ -1,9 +1,8 @@
-import { randomBytes } from 'node:crypto';
-
 import express, { type Express, type Request, type Response } from 'express';
 import swaggerUi from 'swagger-ui-express';
 
 import openapiDocument from '../docs/openapi.json' with { type: 'json' };
+import { lerConfiguracaoDeAutenticacao } from './config/autenticacao';
 import { API_PREFIX } from './config/api';
 import {
   autenticar,
@@ -94,36 +93,16 @@ export function criarApp({ autenticacao }: OpcoesDaAplicacao): Express {
 }
 
 /**
- * Segredo HMAC do token.
+ * Autenticação do processo.
  *
- * Em produção a ausência é erro de configuração; fora dela, gera um segredo
- * efêmero com aviso (tokens deixam de valer ao reiniciar o processo).
+ * `lerConfiguracaoDeAutenticacao` falha na importação (antes do `listen`)
+ * quando `AUTH_TOKEN_SEGREDO` está ausente ou tem menos de 32 caracteres, de
+ * modo que um deploy sem segredo válido não sobe.
  */
-function segredoDoToken(): string {
-  const segredo = process.env.AUTH_TOKEN_SEGREDO?.trim();
-  if (segredo) return segredo;
+function criarAutenticacaoPadrao(): ModuloDeAutenticacao {
+  const { segredo, ttlSegundos } = lerConfiguracaoDeAutenticacao();
 
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error(
-      'Defina AUTH_TOKEN_SEGREDO (mínimo de 32 caracteres) para emitir tokens.',
-    );
-  }
-
-  console.warn(
-    '[auth] AUTH_TOKEN_SEGREDO ausente; usando segredo efêmero (tokens invalidam ao reiniciar).',
-  );
-  return randomBytes(32).toString('hex');
-}
-
-function ttlDoToken(): number | undefined {
-  const bruto = process.env.AUTH_TOKEN_TTL_SEGUNDOS?.trim();
-  if (!bruto) return undefined;
-
-  const valor = Number(bruto);
-  if (!Number.isInteger(valor) || valor <= 0) {
-    throw new Error('AUTH_TOKEN_TTL_SEGUNDOS deve ser um inteiro positivo.');
-  }
-  return valor;
+  return criarModuloDeAutenticacao({ segredo, ttlSegundos });
 }
 
 /**
@@ -132,12 +111,7 @@ function ttlDoToken(): number | undefined {
  * O composition root monta o módulo real (scrypt + HMAC + Prisma). Os testes
  * usam `criarApp` com um módulo injetado e não passam por esta configuração.
  */
-const app = criarApp({
-  autenticacao: criarModuloDeAutenticacao({
-    segredo: segredoDoToken(),
-    ttlSegundos: ttlDoToken(),
-  }),
-});
+const app = criarApp({ autenticacao: criarAutenticacaoPadrao() });
 
 // Em teste a aplicação é importada para exercitar as rotas completas; o
 // `listen` só acontece quando o processo roda a aplicação.

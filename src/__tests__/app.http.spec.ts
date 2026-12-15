@@ -94,6 +94,11 @@ beforeAll(async () => {
   const { config } = await import("dotenv");
   config({ override: true, quiet: true });
 
+  // A aplicação real falha sem segredo; o teste fornece um válido caso o
+  // ambiente não tenha `.env` (CI/execução isolada).
+  process.env.AUTH_TOKEN_SEGREDO ??=
+    "segredo-de-teste-com-mais-de-32-caracteres";
+
   const moduloDb = await import("../../prisma/db");
   db = moduloDb.db;
 
