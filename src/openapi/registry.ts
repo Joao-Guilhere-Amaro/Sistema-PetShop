@@ -1,6 +1,7 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 
 import { registrarRotasDeAnimais } from "../modules/animais/http/animal.openapi";
+import { registrarRotasDeAutenticacao } from "../modules/auth/http/auth.openapi";
 import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.openapi";
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
 import { registrarRotasDeServicos } from "../modules/servicos/http/servico.openapi";
@@ -26,6 +27,7 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
       "Token de acesso emitido pelo módulo de autenticação (Authorization: Bearer <token>).",
   });
 
+  registrarRotasDeAutenticacao(registro);
   registrarRotasDeClientes(registro);
   registrarRotasDeAnimais(registro);
   registrarRotasDeServicos(registro);

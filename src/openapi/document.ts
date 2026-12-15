@@ -1,9 +1,19 @@
 import { OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
 
+import { API_PREFIX } from "../config/api";
 import { ESQUEMA_DE_SEGURANCA, criarRegistroOpenApi } from "./registry";
 
 /** Versão do documento gerado; o Swagger UI consome OpenAPI 3.0. */
 export const OPENAPI_VERSION = "3.0.3";
+
+/**
+ * Operações públicas, que não recebem o Bearer padrão nem 401/403 genéricos.
+ * Hoje só o login: ele emite o token e responde 401 `CREDENCIAIS_INVALIDAS`
+ * por conta própria.
+ */
+export const ROTAS_PUBLICAS: ReadonlySet<string> = new Set([
+  `${API_PREFIX}/auth/login`,
+]);
 
 const METODOS = [
   "get",
@@ -55,7 +65,9 @@ function aplicarAutenticacaoPadrao(documento: unknown): void {
   const alvo = documento as DocumentoMutavel;
   alvo.security = SEGURANCA_BEARER;
 
-  for (const item of Object.values(alvo.paths ?? {})) {
+  for (const [caminho, item] of Object.entries(alvo.paths ?? {})) {
+    if (ROTAS_PUBLICAS.has(caminho)) continue;
+
     for (const metodo of METODOS) {
       const valor = item[metodo];
       if (!valor || typeof valor !== "object") continue;

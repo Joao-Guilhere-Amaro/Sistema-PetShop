@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import express, { type Express, type Request, type Response } from 'express';
 import swaggerUi from 'swagger-ui-express';
 
@@ -5,8 +7,9 @@ import openapiDocument from '../docs/openapi.json' with { type: 'json' };
 import { API_PREFIX } from './config/api';
 import {
   autenticar,
-  resolvedorIndisponivel,
-  type ResolvedorDePrincipal,
+  criarModuloDeAutenticacao,
+  tratarErrosDeAutenticacao,
+  type ModuloDeAutenticacao,
 } from './modules/auth';
 import { criarModuloAnimais, tratarErrosDeAnimais } from './modules/animais';
 import { criarModuloClientes, tratarErrosDeCliente } from './modules/clientes';
@@ -16,21 +19,19 @@ import {
 } from './modules/empresa-configuracoes';
 import { criarModuloServicos, tratarErrosDeServicos } from './modules/servicos';
 
-/** Dependências externas da aplicação; os testes injetam um resolvedor falso. */
+/** Dependências externas da aplicação; os testes injetam um módulo falso. */
 export interface OpcoesDaAplicacao {
-  readonly resolvedorDePrincipal: ResolvedorDePrincipal;
+  readonly autenticacao: ModuloDeAutenticacao;
 }
 
 /**
  * Monta a aplicação Express.
  *
- * A autenticação é montada uma única vez em `${API_PREFIX}`: daí para dentro
- * cada rota decide autorização com `autorizar(recurso, ação)`. `/` e `/docs`
+ * `/auth/login` é montado antes de `autenticar` (única rota pública da API);
+ * as demais rotas de `${API_PREFIX}` exigem Bearer token. `/` e `/docs`
  * continuam públicos.
  */
-export function criarApp({
-  resolvedorDePrincipal,
-}: OpcoesDaAplicacao): Express {
+export function criarApp({ autenticacao }: OpcoesDaAplicacao): Express {
   const app: Express = express();
 
   app.use(express.json());
@@ -44,8 +45,15 @@ export function criarApp({
     app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
   }
 
+  // Login público: precisa vir antes do middleware de autenticação.
+  app.use(
+    `${API_PREFIX}/auth`,
+    autenticacao.router,
+    tratarErrosDeAutenticacao,
+  );
+
   // Toda a API versionada exige credencial; sem token → 401 `NAO_AUTENTICADO`.
-  app.use(`${API_PREFIX}`, autenticar(resolvedorDePrincipal));
+  app.use(`${API_PREFIX}`, autenticar(autenticacao.resolvedorDePrincipal));
 
   const clientes = criarModuloClientes();
   const animais = criarModuloAnimais();
@@ -86,13 +94,50 @@ export function criarApp({
 }
 
 /**
+ * Segredo HMAC do token.
+ *
+ * Em produção a ausência é erro de configuração; fora dela, gera um segredo
+ * efêmero com aviso (tokens deixam de valer ao reiniciar o processo).
+ */
+function segredoDoToken(): string {
+  const segredo = process.env.AUTH_TOKEN_SEGREDO?.trim();
+  if (segredo) return segredo;
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'Defina AUTH_TOKEN_SEGREDO (mínimo de 32 caracteres) para emitir tokens.',
+    );
+  }
+
+  console.warn(
+    '[auth] AUTH_TOKEN_SEGREDO ausente; usando segredo efêmero (tokens invalidam ao reiniciar).',
+  );
+  return randomBytes(32).toString('hex');
+}
+
+function ttlDoToken(): number | undefined {
+  const bruto = process.env.AUTH_TOKEN_TTL_SEGUNDOS?.trim();
+  if (!bruto) return undefined;
+
+  const valor = Number(bruto);
+  if (!Number.isInteger(valor) || valor <= 0) {
+    throw new Error('AUTH_TOKEN_TTL_SEGUNDOS deve ser um inteiro positivo.');
+  }
+  return valor;
+}
+
+/**
  * Aplicação do processo.
  *
- * Até o módulo de login existir, o resolvedor padrão nega toda credencial —
- * qualquer chamada à API responde 401. O composition root do login deve
- * trocar `resolvedorIndisponivel` pelo validador de token real.
+ * O composition root monta o módulo real (scrypt + HMAC + Prisma). Os testes
+ * usam `criarApp` com um módulo injetado e não passam por esta configuração.
  */
-const app = criarApp({ resolvedorDePrincipal: resolvedorIndisponivel });
+const app = criarApp({
+  autenticacao: criarModuloDeAutenticacao({
+    segredo: segredoDoToken(),
+    ttlSegundos: ttlDoToken(),
+  }),
+});
 
 // Em teste a aplicação é importada para exercitar as rotas completas; o
 // `listen` só acontece quando o processo roda a aplicação.

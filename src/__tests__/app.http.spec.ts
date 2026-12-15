@@ -2,6 +2,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { cpf } from "cpf-cnpj-validator";
+import { Router } from "express";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { ResolvedorDePrincipal } from "../modules/auth";
@@ -97,7 +98,13 @@ beforeAll(async () => {
   db = moduloDb.db;
 
   const { criarApp } = await import("../index");
-  const app = criarApp({ resolvedorDePrincipal: resolvedorDeTeste });
+  const app = criarApp({
+    autenticacao: {
+      resolvedorDePrincipal: resolvedorDeTeste,
+      // O login real tem teste próprio; aqui só as rotas protegidas importam.
+      router: Router(),
+    },
+  });
 
   servidor = await new Promise<Server>((resolver) => {
     const aberto = app.listen(0, () => resolver(aberto));
