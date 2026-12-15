@@ -8,6 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { contract } from "../../../../../prisma/db";
 import { API_PREFIX } from "../../../../config/api";
+import { autenticar } from "../../../auth";
 import type { ServicoRepository } from "../../application/ports/servico-repository";
 import {
   AlterarStatusServico,
@@ -89,6 +90,13 @@ async function subirApp(
 ): Promise<{ base: string; fechar: () => Promise<void> }> {
   const app = express();
   app.use(express.json());
+  // O módulo não é o dono da autenticação; aqui ele é montado com um
+  // principal ADMIN para exercitar só o comportamento do router.
+  app.use(
+    autenticar({
+      resolver: () => ({ usuarioId: 1, papel: "ADMIN" as const }),
+    }),
+  );
   app.use(
     `${API_PREFIX}/servicos`,
     criarServicoRouter(controller),
@@ -109,10 +117,12 @@ async function subirApp(
   };
 }
 
+const AUTORIZACAO = { authorization: "Bearer teste" } as const;
+
 function postar(base: string, corpo: unknown): Promise<Response> {
   return fetch(base, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...AUTORIZACAO },
     body: JSON.stringify(corpo),
   });
 }
@@ -120,7 +130,7 @@ function postar(base: string, corpo: unknown): Promise<Response> {
 function patch(base: string, corpo: unknown): Promise<Response> {
   return fetch(base, {
     method: "PATCH",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...AUTORIZACAO },
     body: JSON.stringify(corpo),
   });
 }
@@ -159,7 +169,7 @@ describe("Serviços via HTTP", () => {
   it("400 para JSON malformado, com envelope de erro", async () => {
     const res = await fetch(app.base, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...AUTORIZACAO },
       body: '{"nome": ',
     });
 
@@ -184,7 +194,9 @@ describe("Serviços via HTTP", () => {
   });
 
   it("404 para serviço inexistente", async () => {
-    const res = await fetch(`${app.base}/999999999`);
+    const res = await fetch(`${app.base}/999999999`, {
+      headers: AUTORIZACAO,
+    });
 
     expect(res.status).toBe(404);
     expect(await res.json()).toMatchObject({
@@ -295,7 +307,9 @@ describe("Serviços via HTTP", () => {
     const quebrada = await subirApp(montarController(repositorioQuebrado));
 
     try {
-      const res = await fetch(`${quebrada.base}/1`);
+      const res = await fetch(`${quebrada.base}/1`, {
+        headers: AUTORIZACAO,
+      });
       const corpo = (await res.json()) as EnvelopeErro;
 
       expect(res.status).toBe(500);
