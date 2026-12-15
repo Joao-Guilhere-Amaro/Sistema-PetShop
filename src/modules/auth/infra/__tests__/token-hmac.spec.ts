@@ -97,13 +97,24 @@ describe("ServicoDeTokenHmac", () => {
       expect(servico.verificar(token), token).toBeNull();
     }
 
-    const cabecalho = Buffer.from(
-      JSON.stringify({ alg: "none", typ: "JWT" }),
-    ).toString("base64url");
     const corpo = Buffer.from(
-      JSON.stringify({ sub: "1", exp: 9999999999 }),
+      JSON.stringify({ sub: "1", iat: 0, exp: 9999999999 }),
     ).toString("base64url");
-    expect(servico.verificar(`${cabecalho}.${corpo}.`)).toBeNull();
+
+    // Assinatura HMAC-SHA256 correta: só o cabeçalho `alg` deve recusar.
+    for (const alg of ["none", "HS512", "RS256"]) {
+      const cabecalho = Buffer.from(
+        JSON.stringify({ alg, typ: "JWT" }),
+      ).toString("base64url");
+      const assinatura = createHmac("sha256", SEGREDO)
+        .update(`${cabecalho}.${corpo}`, "utf8")
+        .digest("base64url");
+
+      expect(
+        servico.verificar(`${cabecalho}.${corpo}.${assinatura}`),
+        alg,
+      ).toBeNull();
+    }
   });
 
   it("recusa sub inválido e exp ausente", () => {

@@ -1,6 +1,8 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
+import { createHmac } from "node:crypto";
+
 import express from "express";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -105,6 +107,25 @@ function acessarProtegido(token?: string): Promise<Response> {
   });
 }
 
+/**
+ * Token com cabeçalho `alg` arbitrário, mas assinatura HMAC-SHA256 correta.
+ *
+ * Assim a rejeição prova a checagem do algoritmo, e não apenas a da assinatura.
+ */
+function tokenComAlg(alg: string): string {
+  const cabecalho = Buffer.from(
+    JSON.stringify({ alg, typ: "JWT" }),
+  ).toString("base64url");
+  const corpo = Buffer.from(
+    JSON.stringify({ sub: "1", iat: 0, exp: 9999999999 }),
+  ).toString("base64url");
+  const assinatura = createHmac("sha256", SEGREDO)
+    .update(`${cabecalho}.${corpo}`, "utf8")
+    .digest("base64url");
+
+  return `${cabecalho}.${corpo}.${assinatura}`;
+}
+
 interface EnvelopeLogin {
   success: boolean;
   data?: {
@@ -142,7 +163,7 @@ describe("POST /auth/login", () => {
     expect(texto).not.toContain("Senha-forte-123");
   });
 
-  it("responde 401 com o mesmo código/mensagem para senha errada e e-mail inexistente", async () => {
+  it("responde 401 idêntico para senha errada e e-mail inexistente", async () => {
     const senhaErrada = await postarLogin({
       email: "admin@petmanager.local",
       senha: "errada",
@@ -155,10 +176,31 @@ describe("POST /auth/login", () => {
     expect(senhaErrada.status).toBe(401);
     expect(emailInexistente.status).toBe(401);
 
-    const primeiro = (await senhaErrada.json()) as EnvelopeLogin;
-    const segundo = (await emailInexistente.json()) as EnvelopeLogin;
-    expect(primeiro.error).toEqual(segundo.error);
-    expect(primeiro.error?.code).toBe("CREDENCIAIS_INVALIDAS");
+    const corpoSenhaErrada = await senhaErrada.json();
+    const corpoEmailInexistente = await emailInexistente.json();
+
+    // Corpo e status idênticos: não dá para descobrir se o e-mail existe.
+    expect(corpoSenhaErrada).toEqual(corpoEmailInexistente);
+    expect(corpoSenhaErrada).toMatchObject({
+      success: false,
+      error: {
+        code: "CREDENCIAIS_INVALIDAS",
+        message: "E-mail ou senha inválidos.",
+      },
+    });
+  });
+
+  it("não ecoa senha nem hash na resposta de erro", async () => {
+    const senhaTentada = "Senha-que-nao-existe-xyz";
+    const resposta = await postarLogin({
+      email: admin.email,
+      senha: senhaTentada,
+    });
+
+    const texto = await resposta.text();
+    expect(texto).not.toContain(senhaTentada);
+    expect(texto).not.toContain("senhaHash");
+    expect(texto).not.toContain(HASH_DA_SENHA);
   });
 
   it("responde 401 para conta inativa", async () => {
@@ -221,6 +263,45 @@ describe("token emitido pelo login", () => {
       await expect(resposta.json()).resolves.toMatchObject({
         error: { code: "NAO_AUTENTICADO" },
       });
+    }
+  });
+
+  it("recusa alg none e algoritmos diferentes de HS256", async () => {
+    for (const alg of ["none", "HS512", "RS256"]) {
+      const resposta = await acessarProtegido(tokenComAlg(alg));
+
+      expect(resposta.status, alg).toBe(401);
+      await expect(resposta.json()).resolves.toMatchObject({
+        error: { code: "NAO_AUTENTICADO" },
+      });
+    }
+  });
+
+  it("não registra senha nem token em log", async () => {
+    const registros: unknown[][] = [];
+    const metodos = ["log", "info", "warn", "error", "debug"] as const;
+    const spies = metodos.map((metodo) =>
+      vi.spyOn(console, metodo).mockImplementation((...args: unknown[]) => {
+        registros.push(args);
+      }),
+    );
+
+    try {
+      const sucesso = await postarLogin({
+        email: admin.email,
+        senha: "Senha-forte-123",
+      });
+      const { token } = ((await sucesso.json()) as EnvelopeLogin).data!;
+
+      await postarLogin({ email: admin.email, senha: "outra-senha-secreta" });
+
+      const texto = JSON.stringify(registros);
+      expect(texto).not.toContain("Senha-forte-123");
+      expect(texto).not.toContain("outra-senha-secreta");
+      expect(texto).not.toContain("senhaHash");
+      expect(texto).not.toContain(token);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
     }
   });
 
