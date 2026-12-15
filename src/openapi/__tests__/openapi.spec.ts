@@ -78,7 +78,9 @@ describe("documento OpenAPI", () => {
     }
 
     expect(publicas).toBe(1);
-    expect(operacoes).toBe(27);
+    // 32 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
+    // 5 de Funcionários + Empresa/configurações/horários.
+    expect(operacoes).toBe(32);
   });
 
   it("documenta o login como rota pública com token de saída", () => {

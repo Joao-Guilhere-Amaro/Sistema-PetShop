@@ -29,7 +29,8 @@ const ESPERADO: Array<[Recurso, Acao, Papel[]]> = [
   ["usuarios", "editar", ["ADMIN", "GERENTE"]],
   ["usuarios", "desativar", ["ADMIN", "GERENTE"]],
 
-  ["funcionarios", "ler", TODOS],
+  ["funcionarios", "ler", ["ADMIN", "GERENTE", "ATENDENTE"]],
+  ["funcionarios", "ler-proprio", ["TOSADOR", "VETERINARIO"]],
   ["funcionarios", "criar", ["ADMIN", "GERENTE"]],
   ["funcionarios", "editar", ["ADMIN", "GERENTE"]],
   ["funcionarios", "desativar", ["ADMIN", "GERENTE"]],
@@ -94,12 +95,35 @@ describe("matriz de permissões", () => {
     expect(pode("ADMIN", "clientes", "desativar")).toBe(false);
   });
 
+  it("separa leitura do próprio registro de funcionário por papel", () => {
+    const esperado: Array<[Papel, boolean, boolean]> = [
+      ["ADMIN", true, false],
+      ["GERENTE", true, false],
+      ["ATENDENTE", true, false],
+      ["TOSADOR", false, true],
+      ["VETERINARIO", false, true],
+    ];
+
+    for (const [papel, leitura, leituraPropria] of esperado) {
+      expect(pode(papel, "funcionarios", "ler"), `${papel}:ler`).toBe(leitura);
+      expect(
+        pode(papel, "funcionarios", "ler-proprio"),
+        `${papel}:ler-proprio`,
+      ).toBe(leituraPropria);
+    }
+  });
+
   it("restringe TOSADOR e VETERINARIO ao próprio registro de funcionário", () => {
-    expect(escopoDeAcesso("TOSADOR", "funcionarios", "ler")).toBe("proprio");
-    expect(escopoDeAcesso("VETERINARIO", "funcionarios", "ler")).toBe(
+    expect(escopoDeAcesso("TOSADOR", "funcionarios", "ler")).toBeNull();
+    expect(escopoDeAcesso("VETERINARIO", "funcionarios", "ler")).toBeNull();
+    expect(escopoDeAcesso("TOSADOR", "funcionarios", "ler-proprio")).toBe(
+      "proprio",
+    );
+    expect(escopoDeAcesso("VETERINARIO", "funcionarios", "ler-proprio")).toBe(
       "proprio",
     );
     expect(escopoDeAcesso("ATENDENTE", "funcionarios", "ler")).toBe("todos");
+    expect(escopoDeAcesso("ATENDENTE", "funcionarios", "ler-proprio")).toBeNull();
     expect(escopoDeAcesso("ADMIN", "funcionarios", "editar")).toBe("todos");
   });
 
@@ -114,6 +138,8 @@ describe("matriz de permissões", () => {
     expect(papelMinimo("empresa", "editar")).toBe("ADMIN");
     expect(papelMinimo("servicos", "criar")).toBe("GERENTE");
     expect(papelMinimo("clientes", "criar")).toBe("ATENDENTE");
+    expect(papelMinimo("funcionarios", "ler")).toBe("ATENDENTE");
+    expect(papelMinimo("funcionarios", "ler-proprio")).toBe("VETERINARIO");
     expect(papelMinimo("servicos", "desativar")).toBeNull();
   });
 
@@ -126,6 +152,7 @@ describe("matriz de permissões", () => {
       "desativar",
       "editar",
       "ler",
+      "ler-proprio",
     ]);
   });
 });

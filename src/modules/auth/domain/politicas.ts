@@ -5,7 +5,7 @@ import {
   SemPermissaoError,
   UltimoAdminError,
 } from "./errors";
-import { PAPEIS, escopoDeAcesso, pode } from "./permissoes";
+import { PAPEIS, pode } from "./permissoes";
 import type { Papel } from "./permissoes";
 
 /**
@@ -132,35 +132,34 @@ export interface FuncionarioComVinculo {
 /**
  * O ator pode ler o cadastro deste funcionário?
  *
- * ADMIN/GERENTE/ATENDENTE leem qualquer um; TOSADOR/VETERINARIO apenas o
- * próprio cadastro (vinculado ao seu `usuarioId`).
+ * ADMIN/GERENTE/ATENDENTE leem qualquer um (`funcionarios.ler`).
+ * TOSADOR/VETERINARIO usam `funcionarios.ler-proprio` e só alcançam o cadastro
+ * vinculado ao seu `usuarioId`.
  */
 export function podeVerFuncionario(
   ator: Principal,
   funcionario: FuncionarioComVinculo,
 ): boolean {
-  const escopo = escopoDeAcesso(ator.papel, "funcionarios", "ler");
+  if (pode(ator.papel, "funcionarios", "ler")) return true;
 
-  if (escopo === "todos") return true;
-  if (escopo === "proprio") {
-    return (
-      funcionario.userId !== null && funcionario.userId === ator.usuarioId
-    );
+  if (pode(ator.papel, "funcionarios", "ler-proprio")) {
+    return funcionario.userId !== null && funcionario.userId === ator.usuarioId;
   }
 
   return false;
 }
 
 /**
- * Filtro a aplicar na listagem de funcionários: `"todos"` ou apenas o vínculo
- * do próprio usuário. Deve ser usado pelo repositório, nunca pelo controller.
+ * Filtro a aplicar na listagem de funcionários: `"todos"` para quem tem
+ * `funcionarios.ler`; para os demais, apenas o vínculo do próprio usuário.
+ * Deve ser usado pelo repositório, nunca pelo controller.
  */
 export function filtroDeFuncionarios(
   ator: Principal,
 ): "todos" | { readonly userId: number } {
-  return escopoDeAcesso(ator.papel, "funcionarios", "ler") === "proprio"
-    ? { userId: ator.usuarioId }
-    : "todos";
+  return pode(ator.papel, "funcionarios", "ler")
+    ? "todos"
+    : { userId: ator.usuarioId };
 }
 
 /**
