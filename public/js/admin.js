@@ -28,7 +28,7 @@ const CFG_FORMS = {
     f: [
       { k: "razaoSocial", l: "Razão social", req: 1, w: 4 },
       { k: "nomeFantasia", l: "Nome fantasia", w: 2 },
-      { k: "cnpj", l: "CNPJ", req: 1, w: 3 },
+      { k: "cnpj", l: "CNPJ", req: 1, w: 3, mask: "doc" },
       { k: "inscricaoEstadual", l: "Inscrição estadual", w: 3 },
       { k: "email", l: "E-mail", t: "email", w: 3 },
       { k: "telefone", l: "Telefone", t: "tel", w: 3 },
@@ -136,6 +136,11 @@ async function viewCfg(el, key, title) {
     e.preventDefault();
     try {
       const d = readFields(e.target, c.f);
+      c.f
+        .filter((x) => x.mask === "doc")
+        .forEach((x) => {
+          if (!validarDoc(d[x.k])) throw new Error(`${x.l} inválido.`);
+        });
       await api.put(c.url, d);
       if (key === "sistema") {
         CFG = d;
