@@ -2,8 +2,9 @@
  * Erros de autenticação/autorização.
  *
  * A borda traduz estes erros para os códigos estáveis do contrato:
- * `NAO_AUTENTICADO` (401), `SEM_PERMISSAO` (403), `ULTIMO_ADMIN` (409) e
- * `FUNCIONARIO_JA_VINCULADO` (409). Ver `mapearErroDeAutorizacao`.
+ * `NAO_AUTENTICADO` (401), `CREDENCIAIS_INVALIDAS` (401), `SEM_PERMISSAO`
+ * (403), `ULTIMO_ADMIN` (409) e `FUNCIONARIO_JA_VINCULADO` (409). Ver
+ * `mapearErroDeAutorizacao`.
  */
 
 /** Credencial ausente, inválida, expirada ou resolvida para usuário inativo. */
@@ -11,6 +12,18 @@ export class NaoAutenticadoError extends Error {
   constructor(message = "Credencial ausente ou inválida.") {
     super(message);
     this.name = "NaoAutenticadoError";
+  }
+}
+
+/**
+ * E-mail/senha não conferem ou a conta não pode autenticar (inativa, sem
+ * senha). A mensagem e o código são sempre os mesmos para não revelar se o
+ * e-mail existe.
+ */
+export class CredenciaisInvalidasError extends Error {
+  constructor() {
+    super("E-mail ou senha inválidos.");
+    this.name = "CredenciaisInvalidasError";
   }
 }
 
