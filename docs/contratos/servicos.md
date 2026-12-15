@@ -108,18 +108,28 @@ consecutivas não repitam nem pulem registros.
 
 ### 1.4 Autenticação e autorização
 
-- Todas as rotas exigem usuário autenticado: ausência/expiração de credencial →
-  **401** `NAO_AUTENTICADO`.
-- Usuário autenticado sem permissão para o módulo → **403** `SEM_PERMISSAO`.
+- Todas as rotas exigem usuário autenticado: credencial ausente, inválida ou
+  expirada → **401** `NAO_AUTENTICADO` (`Authorization: Bearer <token>`).
+- Usuário autenticado sem permissão para a operação → **403** `SEM_PERMISSAO`.
+- A matriz de permissões é única e vive em
+  `src/modules/auth/domain/permissoes.ts`; cada rota declara a célula
+  (recurso, ação) via `autorizar(...)`.
+- Papéis autorizados por endpoint:
+
+| Endpoint | Papéis permitidos |
+|---|---|
+| `GET /api/v1/servicos` | `ADMIN`, `GERENTE`, `ATENDENTE`, `TOSADOR`, `VETERINARIO` |
+| `GET /api/v1/servicos/:id` | `ADMIN`, `GERENTE`, `ATENDENTE`, `TOSADOR`, `VETERINARIO` |
+| `POST /api/v1/servicos` | `ADMIN`, `GERENTE` |
+| `PATCH /api/v1/servicos/:id` | `ADMIN`, `GERENTE` |
+| `PATCH /api/v1/servicos/:id/status` | `ADMIN`, `GERENTE` |
+
 - A instalação é **single-tenant**: `Empresa` guarda uma única linha e nenhuma
   tabela possui `empresaId` (`prisma/contract/10-empresa.prisma:19-20`). Não há
   escopo por empresa a validar; `empresaId` enviado pelo cliente é campo
   desconhecido e resulta em 400.
 - Não se revela existência de recurso sem permissão: recurso inexistente →
   **404**, nunca 403.
-- Todos os endpoints exigem apenas usuário autenticado. Permissões finas
-  (papéis) ficam no módulo de auth; quando ele negar, a resposta é 403
-  `SEM_PERMISSAO`.
 
 ### 1.5 400 vs 422
 

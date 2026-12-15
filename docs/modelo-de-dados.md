@@ -150,7 +150,23 @@ Relação **1:1 opcional** (`Funcionario.userId Int? @unique`):
   contrato falha com `PSL_NON_UNIQUE_BACKRELATION`).
 
 `papel` é um enum com CHECK gerado (`User_papel_check_…`). Permissões finas
-por recurso **não** foram modeladas — ver §6.
+por recurso **não** foram modeladas no banco: a matriz aprovada vive na
+aplicação (`src/modules/auth/domain/permissoes.ts`) e é aplicada pelos guards
+`autenticar`/`autorizar` da API. Ver §6.
+
+Regras de objeto aplicadas na camada de aplicação
+(`src/modules/auth/domain/politicas.ts`):
+
+- só `ADMIN` cria conta `ADMIN` ou promove alguém a `ADMIN`;
+- `GERENTE` só cria/edita `ATENDENTE`, `TOSADOR` e `VETERINARIO` e nunca toca
+  conta `ADMIN`;
+- desativar conta: `ADMIN` desativa qualquer conta; `GERENTE` apenas contas
+  não `ADMIN`; ninguém desativa a si mesmo;
+- ninguém altera o próprio papel nem desativa a si mesmo (403
+  `SEM_PERMISSAO`);
+- rebaixar ou desativar o último `ADMIN` ativo → **409** `ULTIMO_ADMIN`;
+- vincular um usuário a funcionário que já tem vínculo → **409**
+  `FUNCIONARIO_JA_VINCULADO` (`Funcionario.userId` é `@unique`).
 
 `senhaHash` é opcional porque o convite pode preceder o primeiro acesso. A
 aplicação deve impedir login com `senhaHash` nulo.
