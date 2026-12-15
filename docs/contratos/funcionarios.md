@@ -556,6 +556,13 @@ Não se aceita `motivo`: não existe coluna (`motivoDesligamento` é só do doma
 > `ativo = false`. Por isso a reativação só funciona depois de
 > `PATCH /:id { "desligamento": null }`. Os dois erros de invariante usam
 > `422 VALIDATION_ERROR` com `details` do campo, sem código novo.
+>
+> **Ordem obrigatória das chamadas (consequência de D2):**
+> desligar = `PATCH /:id/status { "ativo": false }` **depois**
+> `PATCH /:id { "desligamento": "AAAA-MM-DD" }`; reativar =
+> `PATCH /:id { "desligamento": null }` **depois**
+> `PATCH /:id/status { "ativo": true }`. Gravar a data com o funcionário ainda
+> ativo devolve 422.
 
 ---
 
