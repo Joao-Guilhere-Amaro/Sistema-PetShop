@@ -92,6 +92,8 @@ export const codigoErroSchema = z
     "SEM_PERMISSAO",
     "ULTIMO_ADMIN",
     "FUNCIONARIO_JA_VINCULADO",
+    "FORNECEDOR_NAO_ENCONTRADO",
+    "DOCUMENTO_DUPLICADO",
     "ERRO_INTERNO",
   ])
   .meta({

@@ -78,9 +78,10 @@ describe("documento OpenAPI", () => {
     }
 
     expect(publicas).toBe(1);
-    // 38 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
-    // 5 de Funcionários + 6 de Usuários + Empresa/configurações/horários.
-    expect(operacoes).toBe(38);
+    // 43 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
+    // 5 de Funcionários + 6 de Usuários + Empresa/configurações/horários +
+    // 5 de Fornecedores.
+    expect(operacoes).toBe(43);
   });
 
   it("documenta o login como rota pública com token de saída", () => {
@@ -263,6 +264,57 @@ describe("documento OpenAPI", () => {
 
     expect(exemplo200?.data?.preco).toBe("90.00");
     expect(exemplo404?.error?.code).toBe("SERVICO_NAO_ENCONTRADO");
+  });
+
+  it("registra as cinco rotas de Fornecedores", () => {
+    expect(caminhos[`${API_PREFIX}/fornecedores`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/fornecedores`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/fornecedores/{id}`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/fornecedores/{id}`]?.patch).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/fornecedores/{id}/status`]?.patch,
+    ).toBeDefined();
+  });
+
+  it("reutiliza os componentes de Fornecedores", () => {
+    for (const nome of [
+      "FornecedorSaida",
+      "AlterarStatusFornecedorSaida",
+      "RespostaFornecedor",
+      "RespostaListaFornecedores",
+      "RespostaStatusFornecedor",
+    ]) {
+      expect(schemas[nome], nome).toBeDefined();
+    }
+  });
+
+  it("inclui os códigos de erro de Fornecedores no enum compartilhado", () => {
+    const codigoErro = schemas.CodigoErro as { enum?: string[] };
+
+    expect(codigoErro.enum).toContain("FORNECEDOR_NAO_ENCONTRADO");
+    expect(codigoErro.enum).toContain("DOCUMENTO_DUPLICADO");
+  });
+
+  it("documenta 400, 404, 409 e 422 no PATCH de fornecedor", () => {
+    const respostas =
+      caminhos[`${API_PREFIX}/fornecedores/{id}`]?.patch?.responses ?? {};
+
+    expect(respostas["400"]).toBeDefined();
+    expect(respostas["404"]).toBeDefined();
+    expect(respostas["409"]).toBeDefined();
+    expect(respostas["422"]).toBeDefined();
+  });
+
+  it("inclui exemplos de sucesso e de erro em Fornecedores", () => {
+    const exemplo200 =
+      caminhos[`${API_PREFIX}/fornecedores/{id}`]?.get?.responses?.["200"]
+        ?.content?.["application/json"]?.example;
+    const exemplo404 =
+      caminhos[`${API_PREFIX}/fornecedores/{id}`]?.get?.responses?.["404"]
+        ?.content?.["application/json"]?.example;
+
+    expect(exemplo200?.data?.documento).toBe("11222333000181");
+    expect(exemplo404?.error?.code).toBe("FORNECEDOR_NAO_ENCONTRADO");
   });
 
 });

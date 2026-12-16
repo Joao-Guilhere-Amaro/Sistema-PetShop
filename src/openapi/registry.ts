@@ -5,6 +5,7 @@ import { registrarRotasDeAutenticacao } from "../modules/auth/http/auth.openapi"
 import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.openapi";
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
 import { registrarRotasDeFuncionarios } from "../modules/funcionarios/http/funcionario.openapi";
+import { registrarRotasDeFornecedores } from "../modules/produtos/fornecedores/http/fornecedor.openapi";
 import { registrarRotasDeServicos } from "../modules/servicos/http/servico.openapi";
 import { registrarRotasDeUsuarios } from "../modules/usuarios/http/usuario.openapi";
 
@@ -36,5 +37,6 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
   registrarRotasDeFuncionarios(registro);
   registrarRotasDeUsuarios(registro);
   registrarRotasDeEmpresaConfiguracoes(registro);
+  registrarRotasDeFornecedores(registro);
   return registro;
 }

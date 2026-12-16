@@ -153,6 +153,8 @@
           "SEM_PERMISSAO",
           "ULTIMO_ADMIN",
           "FUNCIONARIO_JA_VINCULADO",
+          "FORNECEDOR_NAO_ENCONTRADO",
+          "DOCUMENTO_DUPLICADO",
           "ERRO_INTERNO"
         ],
         "description": "Código estável do registro de erros do contrato."
@@ -1643,6 +1645,212 @@
           "updatedAt"
         ],
         "description": "Configuração de recibo no formato do contrato."
+      },
+      "RespostaListaFornecedores": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FornecedorSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de fornecedores."
+      },
+      "FornecedorSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "razaoSocial": {
+            "type": "string",
+            "example": "Distribuidora Pet Alimentos Ltda"
+          },
+          "nomeFantasia": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pet Alimentos"
+          },
+          "documento": {
+            "type": "string",
+            "nullable": true,
+            "example": "11222333000181"
+          },
+          "inscricaoEstadual": {
+            "type": "string",
+            "nullable": true,
+            "example": "123456789"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "comercial@petalimentos.com.br"
+          },
+          "telefone": {
+            "type": "string",
+            "nullable": true,
+            "example": "82999123401"
+          },
+          "logradouro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Rodovia BR-104"
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "2500"
+          },
+          "complemento": {
+            "type": "string",
+            "nullable": true,
+            "example": "Galpão 3"
+          },
+          "bairro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Tabuleiro do Martins"
+          },
+          "cidade": {
+            "type": "string",
+            "nullable": true,
+            "example": "Maceió"
+          },
+          "uf": {
+            "type": "string",
+            "nullable": true,
+            "example": "AL"
+          },
+          "cep": {
+            "type": "string",
+            "nullable": true,
+            "example": "57081-000"
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Entrega às terças."
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-15T13:57:18.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-15T13:57:18.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "razaoSocial",
+          "nomeFantasia",
+          "documento",
+          "inscricaoEstadual",
+          "email",
+          "telefone",
+          "logradouro",
+          "numero",
+          "complemento",
+          "bairro",
+          "cidade",
+          "uf",
+          "cep",
+          "observacoes",
+          "ativo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Fornecedor no formato do contrato."
+      },
+      "RespostaFornecedor": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/FornecedorSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Fornecedor encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um fornecedor."
+      },
+      "RespostaStatusFornecedor": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusFornecedorSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Fornecedor inativado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação."
+      },
+      "AlterarStatusFornecedorSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-15T14:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /fornecedores/:id/status."
       }
     },
     "parameters": {}
@@ -8221,6 +8429,1080 @@
                         "message": "CNPJ inválido."
                       }
                     ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fornecedores": {
+      "get": {
+        "tags": [
+          "Fornecedores"
+        ],
+        "summary": "Lista fornecedores",
+        "description": "Listagem paginada com busca (razão social, nome fantasia, e-mail, telefone e documento) e filtros.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "uf",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "cidade",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "criadoDe",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "criadoAte",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "razaoSocial",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de fornecedores.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 12,
+                      "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                      "nomeFantasia": "Pet Alimentos",
+                      "documento": "11222333000181",
+                      "inscricaoEstadual": "123456789",
+                      "email": "comercial@petalimentos.com.br",
+                      "telefone": "82999123401",
+                      "logradouro": "Rodovia BR-104",
+                      "numero": "2500",
+                      "complemento": "Galpão 3",
+                      "bairro": "Tabuleiro do Martins",
+                      "cidade": "Maceió",
+                      "uf": "AL",
+                      "cep": "57081-000",
+                      "observacoes": "Entrega às terças.",
+                      "ativo": true,
+                      "createdAt": "2026-12-15T13:57:18.000Z",
+                      "updatedAt": "2026-12-15T13:57:18.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaFornecedores"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período de criação invertido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Fornecedores"
+        ],
+        "summary": "Cria um fornecedor",
+        "description": "O fornecedor nasce ativo; o documento é opcional e único.",
+        "requestBody": {
+          "description": "Dados do fornecedor.",
+          "content": {
+            "application/json": {
+              "example": {
+                "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                "nomeFantasia": "Pet Alimentos",
+                "documento": "11222333000181",
+                "email": "comercial@petalimentos.com.br",
+                "telefone": "82999123401",
+                "uf": "AL",
+                "cep": "57081000"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "razaoSocial": {
+                    "type": "string"
+                  },
+                  "nomeFantasia": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "documento": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "inscricaoEstadual": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "telefone": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "logradouro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 255
+                  },
+                  "numero": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20
+                  },
+                  "complemento": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "bairro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "cidade": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "uf": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cep": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "razaoSocial"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fornecedor criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                    "nomeFantasia": "Pet Alimentos",
+                    "documento": "11222333000181",
+                    "inscricaoEstadual": "123456789",
+                    "email": "comercial@petalimentos.com.br",
+                    "telefone": "82999123401",
+                    "logradouro": "Rodovia BR-104",
+                    "numero": "2500",
+                    "complemento": "Galpão 3",
+                    "bairro": "Tabuleiro do Martins",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57081-000",
+                    "observacoes": "Entrega às terças.",
+                    "ativo": true,
+                    "createdAt": "2026-12-15T13:57:18.000Z",
+                    "updatedAt": "2026-12-15T13:57:18.000Z"
+                  },
+                  "message": "Fornecedor criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFornecedor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Documento já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "DOCUMENTO_DUPLICADO",
+                    "message": "Já existe um fornecedor com este documento."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Documento, e-mail, telefone, UF, CEP ou razão social inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{id}": {
+      "get": {
+        "tags": [
+          "Fornecedores"
+        ],
+        "summary": "Busca um fornecedor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fornecedor encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                    "nomeFantasia": "Pet Alimentos",
+                    "documento": "11222333000181",
+                    "inscricaoEstadual": "123456789",
+                    "email": "comercial@petalimentos.com.br",
+                    "telefone": "82999123401",
+                    "logradouro": "Rodovia BR-104",
+                    "numero": "2500",
+                    "complemento": "Galpão 3",
+                    "bairro": "Tabuleiro do Martins",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57081-000",
+                    "observacoes": "Entrega às terças.",
+                    "ativo": true,
+                    "createdAt": "2026-12-15T13:57:18.000Z",
+                    "updatedAt": "2026-12-15T13:57:18.000Z"
+                  },
+                  "message": "Fornecedor encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFornecedor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fornecedor não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FORNECEDOR_NAO_ENCONTRADO",
+                    "message": "Fornecedor não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Fornecedores"
+        ],
+        "summary": "Atualiza parcialmente um fornecedor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; omitir mantém o valor e `null` limpa o opcional.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nomeFantasia": "Pet Alimentos Brasil"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "razaoSocial": {
+                    "type": "string"
+                  },
+                  "nomeFantasia": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "documento": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "inscricaoEstadual": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "telefone": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "logradouro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 255
+                  },
+                  "numero": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20
+                  },
+                  "complemento": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "bairro": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "cidade": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120
+                  },
+                  "uf": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "cep": {
+                    "anyOf": [
+                      {
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      }
+                    ]
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fornecedor atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                    "nomeFantasia": "Pet Alimentos Brasil",
+                    "documento": "11222333000181",
+                    "inscricaoEstadual": "123456789",
+                    "email": "comercial@petalimentos.com.br",
+                    "telefone": "82999123401",
+                    "logradouro": "Rodovia BR-104",
+                    "numero": "2500",
+                    "complemento": "Galpão 3",
+                    "bairro": "Tabuleiro do Martins",
+                    "cidade": "Maceió",
+                    "uf": "AL",
+                    "cep": "57081-000",
+                    "observacoes": "Entrega às terças.",
+                    "ativo": true,
+                    "createdAt": "2026-12-15T13:57:18.000Z",
+                    "updatedAt": "2026-12-15T13:57:18.000Z"
+                  },
+                  "message": "Fornecedor atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFornecedor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio ou inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fornecedor não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FORNECEDOR_NAO_ENCONTRADO",
+                    "message": "Fornecedor não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Documento já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "DOCUMENTO_DUPLICADO",
+                    "message": "Já existe um fornecedor com este documento."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Documento, e-mail, telefone, UF, CEP ou razão social inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{id}/status": {
+      "patch": {
+        "tags": [
+          "Fornecedores"
+        ],
+        "summary": "Altera a situação do fornecedor",
+        "description": "Idempotente: repetir o valor atual devolve 200 sem regravar `updatedAt`. Não existe `motivo`: a desativação preserva o histórico.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação do fornecedor.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "ativo": false,
+                    "updatedAt": "2026-12-15T14:20:00.000Z"
+                  },
+                  "message": "Fornecedor inativado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusFornecedor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "documento",
+                        "message": "Documento inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fornecedor não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FORNECEDOR_NAO_ENCONTRADO",
+                    "message": "Fornecedor não encontrado."
                   }
                 },
                 "schema": {
