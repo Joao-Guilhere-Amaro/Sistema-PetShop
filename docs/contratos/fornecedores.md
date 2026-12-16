@@ -1,7 +1,9 @@
 # Contrato de API — Fornecedores
 
-> **Status:** contrato aprovado (Fase 1). Fase 2 em andamento: nenhuma rota,
-> DTO, validação de borda ou teste existe ainda.
+> **Status:** contrato aprovado (Fase 1). Fase 2 em andamento — passos 1 e 2
+> concluídos (porta, DTOs, casos de uso e testes em memória). Ainda não existem
+> Prisma, Zod, controller, rotas, mapeamento de erros, composition root nem
+> OpenAPI.
 >
 > **Escopo:** os endpoints 1 a 5 do módulo Fornecedores (listar, buscar, criar,
 > atualizar, alterar situação). O endpoint `GET /fornecedores/:id/compras` fica
