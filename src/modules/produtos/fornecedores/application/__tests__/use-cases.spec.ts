@@ -254,16 +254,14 @@ describe("Fornecedores — use cases", () => {
       ]);
     });
 
-    it("busca por razão social, documento e cidade", async () => {
+    it("busca por razão social e documento (coluna cnpj)", async () => {
       const porNome = await listar.executar({ busca: "alfa" });
       const porDocumento = await listar.executar({ busca: CNPJ_VALIDO });
-      const porCidade = await listar.executar({ busca: "arapiraca" });
 
       expect(porNome.itens).toHaveLength(1);
       expect(porDocumento.itens.map((item) => item.razaoSocial)).toEqual([
         "Beta Distribuidora",
       ]);
-      expect(porCidade.itens).toHaveLength(1);
     });
 
     it("filtra por período de criação", async () => {

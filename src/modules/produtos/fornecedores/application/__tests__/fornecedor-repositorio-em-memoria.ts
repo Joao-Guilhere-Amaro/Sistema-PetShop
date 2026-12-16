@@ -190,7 +190,6 @@ export class FornecedorRepositorioEmMemoria implements FornecedorRepository {
       fornecedor.nomeFantasia ?? "",
       fornecedor.email ?? "",
       fornecedor.telefone ?? "",
-      fornecedor.cidade ?? "",
       fornecedor.documento ?? "",
     ].map((valor) => valor.toLowerCase());
 
