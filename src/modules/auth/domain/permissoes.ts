@@ -42,6 +42,7 @@ export const RECURSOS = {
   ANIMAIS: "animais",
   SERVICOS: "servicos",
   FORNECEDORES: "fornecedores",
+  AGENDAMENTOS: "agendamentos",
 } as const;
 
 export type Recurso = (typeof RECURSOS)[keyof typeof RECURSOS];
@@ -129,6 +130,13 @@ export const MATRIZ_DE_PERMISSOES = {
     ler: { papeis: ["ADMIN", "GERENTE"] },
     criar: { papeis: ["ADMIN", "GERENTE"] },
     editar: { papeis: ["ADMIN", "GERENTE"] },
+  },
+  // Agendamentos (decisão D7): leitura para todos os papéis; escrita apenas
+  // para ADMIN/GERENTE/ATENDENTE. Bloqueios de agenda usam as mesmas células.
+  agendamentos: {
+    ler: { papeis: ["ADMIN", "GERENTE", "ATENDENTE", "TOSADOR", "VETERINARIO"] },
+    criar: { papeis: ["ADMIN", "GERENTE", "ATENDENTE"] },
+    editar: { papeis: ["ADMIN", "GERENTE", "ATENDENTE"] },
   },
 } as const satisfies Record<Recurso, Partial<Record<Acao, RegraDeAcesso>>>;
 
