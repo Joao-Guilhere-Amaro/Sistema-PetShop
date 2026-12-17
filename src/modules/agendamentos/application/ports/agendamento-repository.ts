@@ -1,8 +1,9 @@
 import type { StatusAgendamento } from "../../../../domain/agendamento/status-agendamento";
 import type { Agendamento } from "../../domain/agendamento.entity";
-
-export type AgendamentoOrdenacao = "inicio" | "createdAt";
-export type DirecaoOrdenacao = "asc" | "desc";
+import type {
+  AgendamentoOrdenacao,
+  DirecaoOrdenacao,
+} from "../dto/agendamento.dto";
 
 /** Filtros já normalizados da listagem. */
 export interface AgendamentoFiltros {

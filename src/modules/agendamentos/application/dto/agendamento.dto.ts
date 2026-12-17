@@ -126,6 +126,10 @@ export interface CriarBloqueioInput {
   motivo: string;
 }
 
+export interface RemoverBloqueioAgendaSaida {
+  id: number;
+}
+
 /** Converte um `Date` (ou string ISO) para ISO 8601 UTC. */
 export function paraDataIso(valor: Date | string): string {
   return (valor instanceof Date ? valor : new Date(valor)).toISOString();
