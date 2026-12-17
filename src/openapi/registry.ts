@@ -1,6 +1,7 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 
 import { registrarRotasDeAnimais } from "../modules/animais/http/animal.openapi";
+import { registrarRotasDeAgendamentos } from "../modules/agendamentos/http/agendamento.openapi";
 import { registrarRotasDeAutenticacao } from "../modules/auth/http/auth.openapi";
 import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.openapi";
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
@@ -38,5 +39,6 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
   registrarRotasDeUsuarios(registro);
   registrarRotasDeEmpresaConfiguracoes(registro);
   registrarRotasDeFornecedores(registro);
+  registrarRotasDeAgendamentos(registro);
   return registro;
 }

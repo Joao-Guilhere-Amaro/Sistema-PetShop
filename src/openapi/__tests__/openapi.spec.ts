@@ -78,10 +78,10 @@ describe("documento OpenAPI", () => {
     }
 
     expect(publicas).toBe(1);
-    // 43 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
+    // 56 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
     // 5 de Funcionários + 6 de Usuários + Empresa/configurações/horários +
-    // 5 de Fornecedores.
-    expect(operacoes).toBe(43);
+    // 5 de Fornecedores + 13 de Agendamentos/bloqueios.
+    expect(operacoes).toBe(56);
   });
 
   it("documenta o login como rota pública com token de saída", () => {
@@ -315,6 +315,69 @@ describe("documento OpenAPI", () => {
 
     expect(exemplo200?.data?.documento).toBe("11222333000181");
     expect(exemplo404?.error?.code).toBe("FORNECEDOR_NAO_ENCONTRADO");
+  });
+
+  it("registra as treze operações de Agendamentos e bloqueios", () => {
+    expect(caminhos[`${API_PREFIX}/agendamentos`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/agendamentos`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/agendamentos/disponibilidade`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/agendamentos/{id}`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/agendamentos/{id}`]?.patch).toBeDefined();
+    for (const sufixo of [
+      "confirmacoes",
+      "cancelamentos",
+      "inicio",
+      "conclusao",
+      "nao-comparecimento",
+    ]) {
+      expect(
+        caminhos[`${API_PREFIX}/agendamentos/{id}/${sufixo}`]?.post,
+        sufixo,
+      ).toBeDefined();
+    }
+    expect(caminhos[`${API_PREFIX}/bloqueios-agenda`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/bloqueios-agenda`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/bloqueios-agenda/{id}`]?.delete).toBeDefined();
+  });
+
+  it("inclui os componentes e códigos de Agendamentos", () => {
+    for (const nome of [
+      "AgendamentoSaida",
+      "AgendamentoItemSaida",
+      "HorarioDisponivelSaida",
+      "BloqueioAgendaSaida",
+      "RespostaAgendamento",
+      "RespostaListaAgendamentos",
+      "RespostaDisponibilidade",
+      "RespostaBloqueioAgenda",
+      "RespostaListaBloqueios",
+      "RespostaRemocaoBloqueio",
+    ]) {
+      expect(schemas[nome], nome).toBeDefined();
+    }
+    const codigoErro = schemas.CodigoErro as { enum?: string[] };
+    for (const codigo of [
+      "AGENDAMENTO_NAO_ENCONTRADO",
+      "AGENDAMENTO_CONFLITO_HORARIO",
+      "AGENDAMENTO_STATUS_INVALIDO",
+      "BLOQUEIO_NAO_ENCONTRADO",
+      "BLOQUEIO_CONFLITO_HORARIO",
+    ]) {
+      expect(codigoErro.enum, codigo).toContain(codigo);
+    }
+  });
+
+  it("documenta conflito/validação no PATCH de agendamento e exemplos", () => {
+    const patch =
+      caminhos[`${API_PREFIX}/agendamentos/{id}`]?.patch?.responses ?? {};
+    expect(patch["400"]).toBeDefined();
+    expect(patch["404"]).toBeDefined();
+    expect(patch["409"]).toBeDefined();
+    expect(patch["422"]).toBeDefined();
+    const exemplo200 =
+      caminhos[`${API_PREFIX}/agendamentos/{id}`]?.get?.responses?.["200"]
+        ?.content?.["application/json"]?.example;
+    expect(exemplo200?.data?.status).toBe("AGENDADO");
   });
 
 });

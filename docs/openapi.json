@@ -155,6 +155,13 @@
           "FUNCIONARIO_JA_VINCULADO",
           "FORNECEDOR_NAO_ENCONTRADO",
           "DOCUMENTO_DUPLICADO",
+          "AGENDAMENTO_NAO_ENCONTRADO",
+          "AGENDAMENTO_CONFLITO_HORARIO",
+          "AGENDAMENTO_STATUS_INVALIDO",
+          "FUNCIONARIO_NAO_ENCONTRADO",
+          "FUNCIONARIO_DESLIGADO",
+          "BLOQUEIO_NAO_ENCONTRADO",
+          "BLOQUEIO_CONFLITO_HORARIO",
           "ERRO_INTERNO"
         ],
         "description": "Código estável do registro de erros do contrato."
@@ -1851,6 +1858,341 @@
           "updatedAt"
         ],
         "description": "Resultado de PATCH /fornecedores/:id/status."
+      },
+      "RespostaListaAgendamentos": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgendamentoSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de agendamentos."
+      },
+      "AgendamentoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 15
+          },
+          "clienteId": {
+            "type": "integer",
+            "example": 42
+          },
+          "animalId": {
+            "type": "integer",
+            "example": 7
+          },
+          "funcionarioId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "inicio": {
+            "type": "string",
+            "example": "2026-12-18T13:00:00.000Z"
+          },
+          "fim": {
+            "type": "string",
+            "example": "2026-12-18T14:00:00.000Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AGENDADO",
+              "CONFIRMADO",
+              "EM_ANDAMENTO",
+              "CONCLUIDO",
+              "CANCELADO",
+              "NAO_COMPARECEU"
+            ],
+            "example": "AGENDADO"
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "canceladoEm": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "motivoCancelamento": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T12:00:00.000Z"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgendamentoItemSaida"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "clienteId",
+          "animalId",
+          "funcionarioId",
+          "inicio",
+          "fim",
+          "status",
+          "observacoes",
+          "canceladoEm",
+          "motivoCancelamento",
+          "createdAt",
+          "updatedAt",
+          "itens"
+        ],
+        "description": "Agendamento no formato do contrato."
+      },
+      "AgendamentoItemSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 21
+          },
+          "servicoId": {
+            "type": "integer",
+            "example": 2
+          },
+          "precoAplicado": {
+            "type": "string",
+            "example": "90.00"
+          },
+          "duracaoMinutos": {
+            "type": "integer",
+            "example": 60
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "servicoId",
+          "precoAplicado",
+          "duracaoMinutos",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Item congelado de serviço no agendamento."
+      },
+      "RespostaDisponibilidade": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HorarioDisponivelSaida"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de horários disponíveis."
+      },
+      "HorarioDisponivelSaida": {
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "example": "2026-12-18T13:00:00.000Z"
+          },
+          "fim": {
+            "type": "string",
+            "example": "2026-12-18T14:00:00.000Z"
+          }
+        },
+        "required": [
+          "inicio",
+          "fim"
+        ],
+        "description": "Intervalo disponível da agenda."
+      },
+      "RespostaAgendamento": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AgendamentoSaida"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um agendamento."
+      },
+      "RespostaListaBloqueios": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BloqueioAgendaSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de bloqueios."
+      },
+      "BloqueioAgendaSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 4
+          },
+          "funcionarioId": {
+            "type": "integer",
+            "example": 3
+          },
+          "inicio": {
+            "type": "string",
+            "example": "2026-12-20T13:00:00.000Z"
+          },
+          "fim": {
+            "type": "string",
+            "example": "2026-12-20T14:00:00.000Z"
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Almoço"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "funcionarioId",
+          "inicio",
+          "fim",
+          "motivo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Bloqueio de agenda no formato do contrato."
+      },
+      "RespostaBloqueioAgenda": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/BloqueioAgendaSaida"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um bloqueio de agenda."
+      },
+      "RespostaRemocaoBloqueio": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "example": 4
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da exclusão de bloqueio."
       }
     },
     "parameters": {}
@@ -9503,6 +9845,2252 @@
                   "error": {
                     "code": "FORNECEDOR_NAO_ENCONTRADO",
                     "message": "Fornecedor não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Lista agendamentos",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "de",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "ate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "funcionarioId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AGENDADO",
+                "CONFIRMADO",
+                "EM_ANDAMENTO",
+                "CONCLUIDO",
+                "CANCELADO",
+                "NAO_COMPARECEU"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inicio",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de agendamentos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 15,
+                      "clienteId": 42,
+                      "animalId": 7,
+                      "funcionarioId": 3,
+                      "inicio": "2026-12-18T13:00:00.000Z",
+                      "fim": "2026-12-18T14:00:00.000Z",
+                      "status": "AGENDADO",
+                      "observacoes": null,
+                      "canceladoEm": null,
+                      "motivoCancelamento": null,
+                      "createdAt": "2026-12-17T12:00:00.000Z",
+                      "updatedAt": "2026-12-17T12:00:00.000Z",
+                      "itens": [
+                        {
+                          "id": 21,
+                          "servicoId": 2,
+                          "precoAplicado": "90.00",
+                          "duracaoMinutos": 60,
+                          "createdAt": "2026-12-17T12:00:00.000Z",
+                          "updatedAt": "2026-12-17T12:00:00.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaAgendamentos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período invertido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Cria um agendamento",
+        "requestBody": {
+          "description": "Dados do agendamento.",
+          "content": {
+            "application/json": {
+              "example": {
+                "clienteId": 42,
+                "animalId": 7,
+                "funcionarioId": 3,
+                "inicio": "2026-12-18T13:00:00.000Z",
+                "servicoIds": [
+                  2
+                ]
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clienteId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "animalId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "funcionarioId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  },
+                  "inicio": {
+                    "type": "string"
+                  },
+                  "servicoIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "clienteId",
+                  "animalId",
+                  "inicio",
+                  "servicoIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Agendamento criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "AGENDADO",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Agendamento criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de horário.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_CONFLITO_HORARIO",
+                    "message": "O funcionário já possui um agendamento neste horário."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Referência ou regra de negócio inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/disponibilidade": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Lista horários disponíveis",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": true,
+            "name": "data",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440
+            },
+            "required": false,
+            "name": "duracaoMinutos",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "funcionarioId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "servicoId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Horários disponíveis.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "inicio": "2026-12-18T13:00:00.000Z",
+                      "fim": "2026-12-18T14:00:00.000Z"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDisponibilidade"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/{id}": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Busca um agendamento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agendamento encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "AGENDADO",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Agendamento encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Atualiza parcialmente um agendamento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar.",
+          "content": {
+            "application/json": {
+              "example": {
+                "observacoes": "Cliente prefere WhatsApp."
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clienteId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "animalId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "funcionarioId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  },
+                  "inicio": {
+                    "type": "string"
+                  },
+                  "servicoIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Agendamento atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "AGENDADO",
+                    "observacoes": "Cliente prefere WhatsApp.",
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Agendamento atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio ou inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de horário ou status não editável.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_CONFLITO_HORARIO",
+                    "message": "O funcionário já possui um agendamento neste horário."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Regra de negócio inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/{id}/confirmacoes": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Confirma um agendamento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Corpo opcional da ação.",
+          "content": {
+            "application/json": {
+              "example": {},
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirma um agendamento",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "CONFIRMADO",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Agendamento confirmado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ação incompatível com o status atual.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_STATUS_INVALIDO",
+                    "message": "Transição de status do agendamento inválida."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/{id}/cancelamentos": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Cancela um agendamento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Motivo do cancelamento.",
+          "content": {
+            "application/json": {
+              "example": {
+                "motivo": "Cliente desmarcou."
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Agendamento cancelado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "CANCELADO",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Agendamento cancelado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Status não permite cancelar.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_STATUS_INVALIDO",
+                    "message": "Transição de status do agendamento inválida."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Motivo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/{id}/inicio": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Inicia o atendimento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Corpo opcional da ação.",
+          "content": {
+            "application/json": {
+              "example": {},
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inicia o atendimento",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "EM_ANDAMENTO",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Atendimento iniciado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ação incompatível com o status atual.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_STATUS_INVALIDO",
+                    "message": "Transição de status do agendamento inválida."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/{id}/conclusao": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Conclui o atendimento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Corpo opcional da ação.",
+          "content": {
+            "application/json": {
+              "example": {},
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conclui o atendimento",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "CONCLUIDO",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Atendimento concluído com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ação incompatível com o status atual.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_STATUS_INVALIDO",
+                    "message": "Transição de status do agendamento inválida."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agendamentos/{id}/nao-comparecimento": {
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Registra não comparecimento",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Corpo opcional da ação.",
+          "content": {
+            "application/json": {
+              "example": {},
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registra não comparecimento",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "clienteId": 42,
+                    "animalId": 7,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-18T13:00:00.000Z",
+                    "fim": "2026-12-18T14:00:00.000Z",
+                    "status": "NAO_COMPARECEU",
+                    "observacoes": null,
+                    "canceladoEm": null,
+                    "motivoCancelamento": null,
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "servicoId": 2,
+                        "precoAplicado": "90.00",
+                        "duracaoMinutos": 60,
+                        "createdAt": "2026-12-17T12:00:00.000Z",
+                        "updatedAt": "2026-12-17T12:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Não comparecimento registrado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAgendamento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agendamento não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_NAO_ENCONTRADO",
+                    "message": "Agendamento não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ação incompatível com o status atual.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "AGENDAMENTO_STATUS_INVALIDO",
+                    "message": "Transição de status do agendamento inválida."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bloqueios-agenda": {
+      "get": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Lista bloqueios de agenda",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "de",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "ate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "funcionarioId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de bloqueios.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 4,
+                      "funcionarioId": 3,
+                      "inicio": "2026-12-20T13:00:00.000Z",
+                      "fim": "2026-12-20T14:00:00.000Z",
+                      "motivo": "Almoço",
+                      "createdAt": "2026-12-17T12:00:00.000Z",
+                      "updatedAt": "2026-12-17T12:00:00.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaBloqueios"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Cria um bloqueio de agenda",
+        "requestBody": {
+          "description": "Dados do bloqueio.",
+          "content": {
+            "application/json": {
+              "example": {
+                "funcionarioId": 3,
+                "inicio": "2026-12-20T13:00:00.000Z",
+                "fim": "2026-12-20T14:00:00.000Z",
+                "motivo": "Almoço"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "funcionarioId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "inicio": {
+                    "type": "string"
+                  },
+                  "fim": {
+                    "type": "string"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "funcionarioId",
+                  "inicio",
+                  "fim",
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bloqueio criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 4,
+                    "funcionarioId": 3,
+                    "inicio": "2026-12-20T13:00:00.000Z",
+                    "fim": "2026-12-20T14:00:00.000Z",
+                    "motivo": "Almoço",
+                    "createdAt": "2026-12-17T12:00:00.000Z",
+                    "updatedAt": "2026-12-17T12:00:00.000Z"
+                  },
+                  "message": "Bloqueio criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaBloqueioAgenda"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com agendamento ou bloqueio.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "BLOQUEIO_CONFLITO_HORARIO",
+                    "message": "Já existe um agendamento ou bloqueio neste horário."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Referência ou regra de negócio inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bloqueios-agenda/{id}": {
+      "delete": {
+        "tags": [
+          "Agendamentos"
+        ],
+        "summary": "Remove um bloqueio de agenda",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bloqueio removido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 4
+                  },
+                  "message": "Bloqueio excluído com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaRemocaoBloqueio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "servicoIds",
+                        "message": "Informe pelo menos um serviço."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bloqueio não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "BLOQUEIO_NAO_ENCONTRADO",
+                    "message": "Bloqueio de agenda não encontrado."
                   }
                 },
                 "schema": {
