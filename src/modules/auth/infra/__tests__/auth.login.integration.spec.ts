@@ -1,13 +1,11 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import postgres from "@prisma/orm-postgres/runtime";
-import { config as loadEnv } from "dotenv";
 import express from "express";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { contract } from "../../../../../prisma/db";
 import { API_PREFIX } from "../../../../config/api";
+import { criarClienteDeTeste } from "../../../../infra/prisma/test-database";
 import {
   ACOES,
   RECURSOS,
@@ -21,39 +19,7 @@ import type { AutenticacaoDatabase } from "../database";
 import { ScryptHasher } from "../hasher-scrypt";
 import { PrismaUsuarioDeAutenticacaoRepository } from "../prisma-usuario-de-autenticacao-repository";
 
-loadEnv({ override: true, quiet: true });
-
-/**
- * Trava de segurança: só roda em banco separado, com nome terminando em
- * `_test` e diferente do banco de desenvolvimento.
- */
-function validarBancoDeTeste(): string {
-  const url = process.env.TEST_DATABASE_URL;
-  const dev = process.env.DATABASE_URL;
-
-  if (!url) {
-    throw new Error("TEST_DATABASE_URL ausente; abortando a integração.");
-  }
-  if (url === dev) {
-    throw new Error(
-      "TEST_DATABASE_URL não pode ser igual a DATABASE_URL; abortando a integração.",
-    );
-  }
-
-  const nome = new URL(url).pathname.replace(/^\//, "");
-  if (!nome.endsWith("_test")) {
-    throw new Error(
-      `Banco de teste inválido (${nome}); o nome precisa terminar em _test.`,
-    );
-  }
-
-  return url;
-}
-
-const testDb = postgres({
-  contract,
-  url: validarBancoDeTeste(),
-}) as AutenticacaoDatabase;
+const testDb = criarClienteDeTeste() as AutenticacaoDatabase;
 
 const hasher = new ScryptHasher();
 const senha = "Senha-forte-123";

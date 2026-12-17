@@ -1,13 +1,11 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import postgres from "@prisma/orm-postgres/runtime";
-import { config as loadEnv } from "dotenv";
 import express from "express";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { contract } from "../../../../../prisma/db";
 import { API_PREFIX } from "../../../../config/api";
+import { criarClienteDeTeste } from "../../../../infra/prisma/test-database";
 import type { Papel } from "../../../../domain/usuario/papel";
 import {
   autenticar,
@@ -22,31 +20,7 @@ import type { UsuarioDatabase } from "../../infra/database";
 import { PrismaUsuarioRepository } from "../../infra/prisma-usuario-repository";
 import { tratarErrosDeUsuario } from "../usuario-error-handler";
 
-loadEnv({ override: true, quiet: true });
-
-/** Trava de segurança: só roda em banco separado, terminando em `_test`. */
-function validarBancoDeTeste(): string {
-  const url = process.env.TEST_DATABASE_URL;
-  const dev = process.env.DATABASE_URL;
-
-  if (!url) throw new Error("TEST_DATABASE_URL ausente; abortando a integração.");
-  if (url === dev) {
-    throw new Error(
-      "TEST_DATABASE_URL não pode ser igual a DATABASE_URL; abortando a integração.",
-    );
-  }
-
-  const nome = new URL(url).pathname.replace(/^\//, "");
-  if (!nome.endsWith("_test")) {
-    throw new Error(
-      `Banco de teste inválido (${nome}); o nome precisa terminar em _test.`,
-    );
-  }
-
-  return url;
-}
-
-const testDb = postgres({ contract, url: validarBancoDeTeste() }) as UsuarioDatabase;
+const testDb = criarClienteDeTeste() as UsuarioDatabase;
 const hasher = new ScryptHasher();
 const repositorio = new PrismaUsuarioRepository(testDb);
 

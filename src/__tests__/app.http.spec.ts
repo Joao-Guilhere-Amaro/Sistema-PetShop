@@ -11,30 +11,16 @@ import type { ResolvedorDePrincipal } from "../modules/auth";
  * Teste da aplicação completa: sobe o `app` de `src/index.ts` com os três
  * módulos montados e exercita um erro de cada código em cada módulo.
  *
- * O client Prisma é substituído por um apontando para `TEST_DATABASE_URL`
- * (trava `_test`), para não tocar o banco de desenvolvimento.
+ * O client Prisma é substituído pelo cliente do setup compartilhado, que
+ * aponta para `TEST_DATABASE_URL` (trava `_test`), para não tocar o banco de
+ * desenvolvimento.
  */
-vi.mock("../../prisma/db", async (importOriginal) => {
-  const { config } = await import("dotenv");
-  config({ override: true, quiet: true });
+vi.mock("../../prisma/db", async () => {
+  const { contract, criarClienteDeTeste } = await import(
+    "../infra/prisma/test-database"
+  );
 
-  const original = await importOriginal<typeof import("../../prisma/db")>();
-  const postgres = (await import("@prisma/orm-postgres/runtime")).default;
-
-  const url = process.env.TEST_DATABASE_URL;
-  const dev = process.env.DATABASE_URL;
-  const nome = url ? new URL(url).pathname.replace(/^\//, "") : "";
-
-  if (!url || url === dev || !nome.endsWith("_test")) {
-    throw new Error(
-      "TEST_DATABASE_URL ausente, igual a DATABASE_URL ou sem sufixo _test; abortando a integração.",
-    );
-  }
-
-  return {
-    ...original,
-    db: postgres({ contract: original.contract, url }),
-  };
+  return { contract, db: criarClienteDeTeste() };
 });
 
 interface EnvelopeErro {

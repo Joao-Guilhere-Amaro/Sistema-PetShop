@@ -1,8 +1,6 @@
-import { config as loadEnv } from "dotenv";
-import postgres from "@prisma/orm-postgres/runtime";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { contract } from "../../../../../prisma/db";
+import { criarClienteDeTeste } from "../../../../infra/prisma/test-database";
 import type { AnimalFiltros } from "../../application/ports/animal-repository";
 import { Animal } from "../../domain/animal.entity";
 import type { AnimalDadosCriacao } from "../../domain/animal.types";
@@ -10,37 +8,7 @@ import type { AnimalDatabase } from "../database";
 import { PrismaAnimalRepository } from "../prisma-animal-repository";
 import { PrismaClienteDoAnimalRepository } from "../prisma-cliente-do-animal-repository";
 
-loadEnv({ override: true, quiet: true });
-
-/**
- * Trava de segurança da integração: só roda em banco separado, com nome
- * terminando em `_test` e diferente do banco de desenvolvimento.
- */
-function validarBancoDeTeste(): string {
-  const url = process.env.TEST_DATABASE_URL;
-  const dev = process.env.DATABASE_URL;
-
-  if (!url) {
-    throw new Error("TEST_DATABASE_URL ausente; abortando a integração.");
-  }
-  if (url === dev) {
-    throw new Error(
-      "TEST_DATABASE_URL não pode ser igual a DATABASE_URL; abortando a integração.",
-    );
-  }
-
-  const nome = new URL(url).pathname.replace(/^\//, "");
-  if (!nome.endsWith("_test")) {
-    throw new Error(
-      `Banco de teste inválido (${nome}); o nome precisa terminar em _test.`,
-    );
-  }
-
-  return url;
-}
-
-const testUrl = validarBancoDeTeste();
-const testDb = postgres({ contract, url: testUrl }) as AnimalDatabase;
+const testDb = criarClienteDeTeste() as AnimalDatabase;
 const animais = new PrismaAnimalRepository(testDb);
 const clientes = new PrismaClienteDoAnimalRepository(testDb);
 

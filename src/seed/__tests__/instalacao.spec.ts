@@ -1,41 +1,11 @@
-import { config as loadEnv } from "dotenv";
-import postgres from "@prisma/orm-postgres/runtime";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { contract } from "../../../prisma/db";
+import { criarClienteDeTeste } from "../../infra/prisma/test-database";
 import { CnpjInvalidoError, EmailInvalidoError } from "../../domain/shared/errors";
 import type { EmpresaConfiguracoesDatabase } from "../../modules/empresa-configuracoes/infra/database";
 import { semearInstalacao, type InstalacaoDatabase } from "../instalacao";
 
-loadEnv({ override: true, quiet: true });
-
-function validarBancoDeTeste(): string {
-  const url = process.env.TEST_DATABASE_URL;
-  const dev = process.env.DATABASE_URL;
-
-  if (!url) {
-    throw new Error("TEST_DATABASE_URL ausente; abortando a integração.");
-  }
-  if (url === dev) {
-    throw new Error(
-      "TEST_DATABASE_URL não pode ser igual a DATABASE_URL; abortando a integração.",
-    );
-  }
-
-  const nome = new URL(url).pathname.replace(/^\//, "");
-  if (!nome.endsWith("_test")) {
-    throw new Error(
-      `Banco de teste inválido (${nome}); o nome precisa terminar em _test.`,
-    );
-  }
-
-  return url;
-}
-
-const testDb = postgres({
-  contract,
-  url: validarBancoDeTeste(),
-}) as EmpresaConfiguracoesDatabase;
+const testDb = criarClienteDeTeste() as EmpresaConfiguracoesDatabase;
 
 async function limparTudo(): Promise<void> {
   await testDb.orm.public.User.where((usuario) => usuario.id.gt(0)).deleteAll();

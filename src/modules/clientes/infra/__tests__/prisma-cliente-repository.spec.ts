@@ -1,5 +1,5 @@
 import { cpf } from "cpf-cnpj-validator";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "../../../../../prisma/db";
 import type {
@@ -9,6 +9,16 @@ import type {
 import type { ClienteData } from "../../domain/cliente.entity";
 import { CpfCnpjDuplicadoError } from "../../domain/errors";
 import { PrismaClienteRepository } from "../prisma-cliente-repository";
+
+// O repositório de Clientes usa o `db` padrão; no teste ele é trocado pelo
+// cliente do setup compartilhado, apontando para `TEST_DATABASE_URL`.
+vi.mock("../../../../../prisma/db", async () => {
+  const { contract, criarClienteDeTeste } = await import(
+    "../../../../infra/prisma/test-database"
+  );
+
+  return { contract, db: criarClienteDeTeste() };
+});
 
 /**
  * Teste de integração real contra o PostgreSQL do `compose.yaml`.
