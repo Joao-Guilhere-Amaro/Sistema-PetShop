@@ -1,10 +1,10 @@
 # Contrato de API — Produtos e Categorias
 
-> **Status:** contrato aprovado (Fase 1 concluída). Fase 2 em implementação:
-> os 10 endpoints de categorias e produtos foram aprovados com as decisões
+> **Status:** contrato aprovado e implementado (Fases 1 e 2 concluídas):
+> os 10 endpoints de categorias e produtos foram implementados com as decisões
 > D2–D8 na forma proposta; **D1 decidida como opção C** — os dois endpoints de
 > fornecedores do produto ficam adiados para tarefa posterior. Este arquivo é a
-> fonte de verdade para a implementação.
+> fonte de verdade do módulo.
 >
 > **Escopo:** os 12 endpoints do documento de endpoints desta tarefa —
 > 4 de Categorias (`/categorias-produtos`) e 8 de Produtos (`/produtos`).
