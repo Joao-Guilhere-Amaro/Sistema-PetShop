@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { criarClienteDeTeste } from "../../../../infra/prisma/test-database";
 import {
   AgendamentoConflitoHorarioError,
+  AgendamentoNaoEditavelError,
+  AgendamentoStatusInvalidoError,
   BloqueioAgendaConflitoHorarioError,
 } from "../../domain/errors";
 import type { AgendamentoCriacao } from "../../application/ports/agendamento-repository";
@@ -184,7 +186,11 @@ describe("PrismaAgendamentoRepository (integração)", () => {
       inicio: new Date("2030-01-15T15:00:00.000Z"),
       fim: new Date("2030-01-15T16:00:00.000Z"),
     });
-    await agendamentos.alterarStatus(segundo.id, { status: "CONFIRMADO" });
+    await agendamentos.alterarStatus(
+      segundo.id,
+      { status: "CONFIRMADO" },
+      "AGENDADO",
+    );
 
     const filtrados = await agendamentos.listar({
       funcionarioId,
@@ -250,11 +256,15 @@ describe("PrismaAgendamentoRepository (integração)", () => {
 
   it("altera status gravando cancelamento e devolve itens", async () => {
     const criado = await criar();
-    const cancelado = await agendamentos.alterarStatus(criado.id, {
-      status: "CANCELADO",
-      canceladoEm: new Date("2030-01-15T14:05:00.000Z"),
-      motivoCancelamento: "Cliente desmarcou.",
-    });
+    const cancelado = await agendamentos.alterarStatus(
+      criado.id,
+      {
+        status: "CANCELADO",
+        canceladoEm: new Date("2030-01-15T14:05:00.000Z"),
+        motivoCancelamento: "Cliente desmarcou.",
+      },
+      "AGENDADO",
+    );
 
     expect(cancelado?.status).toBe("CANCELADO");
     expect(cancelado?.motivoCancelamento).toBe("Cliente desmarcou.");
@@ -262,8 +272,13 @@ describe("PrismaAgendamentoRepository (integração)", () => {
       "2030-01-15T14:05:00.000Z",
     );
     expect(cancelado?.itens).toHaveLength(1);
-    expect(await agendamentos.alterarStatus(9_999_999, { status: "CONFIRMADO" }))
-      .toBeNull();
+    expect(
+      await agendamentos.alterarStatus(
+        9_999_999,
+        { status: "CONFIRMADO" },
+        "AGENDADO",
+      ),
+    ).toBeNull();
   });
 
   it("lista ocupados no intervalo e rejeita criação concorrente conflitante", async () => {
@@ -302,6 +317,81 @@ describe("PrismaAgendamentoRepository (integração)", () => {
     );
     expect(recusado && recusado.status === "rejected" ? recusado.reason : null)
       .toBeInstanceOf(AgendamentoConflitoHorarioError);
+  });
+
+  it("transições de status concorrentes: uma vence e a outra recebe status inválido", async () => {
+    const criado = await criar();
+    const resultados = await Promise.allSettled([
+      agendamentos.alterarStatus(
+        criado.id,
+        { status: "CONFIRMADO" },
+        "AGENDADO",
+      ),
+      agendamentos.alterarStatus(
+        criado.id,
+        {
+          status: "CANCELADO",
+          canceladoEm: new Date("2030-01-15T14:05:00.000Z"),
+          motivoCancelamento: "Cancelamento concorrente.",
+        },
+        "AGENDADO",
+      ),
+    ]);
+
+    expect(
+      resultados.filter((resultado) => resultado.status === "fulfilled"),
+    ).toHaveLength(1);
+    const recusado = resultados.find(
+      (resultado) => resultado.status === "rejected",
+    );
+    expect(recusado && recusado.status === "rejected" ? recusado.reason : null)
+      .toBeInstanceOf(AgendamentoStatusInvalidoError);
+    const final = await agendamentos.buscarPorId(criado.id);
+    expect(["CONFIRMADO", "CANCELADO"]).toContain(final?.status);
+  });
+
+  it("reagendamento e criação concorrentes no mesmo horário: um vence e o outro recebe conflito", async () => {
+    const existente = await criar();
+    const inicio = new Date("2030-01-15T17:00:00.000Z");
+    const fim = new Date("2030-01-15T18:00:00.000Z");
+    const resultados = await Promise.allSettled([
+      agendamentos.atualizar(existente.id, { inicio, fim }),
+      agendamentos.criar(dados({ inicio, fim })),
+    ]);
+
+    for (const resultado of resultados) {
+      if (resultado.status === "fulfilled") {
+        const criado = resultado.value as { id: number };
+        if (!criadosAgendamentos.includes(criado.id)) {
+          criadosAgendamentos.push(criado.id);
+        }
+      }
+    }
+    expect(
+      resultados.filter((resultado) => resultado.status === "fulfilled"),
+    ).toHaveLength(1);
+    const recusado = resultados.find(
+      (resultado) => resultado.status === "rejected",
+    );
+    expect(recusado && recusado.status === "rejected" ? recusado.reason : null)
+      .toBeInstanceOf(AgendamentoConflitoHorarioError);
+  });
+
+  it("rejeita edição concorrente quando o status virou final", async () => {
+    const criado = await criar();
+    await agendamentos.alterarStatus(
+      criado.id,
+      {
+        status: "CANCELADO",
+        canceladoEm: new Date("2030-01-15T14:05:00.000Z"),
+        motivoCancelamento: "Cancelado antes da edição.",
+      },
+      "AGENDADO",
+    );
+
+    await expect(
+      agendamentos.atualizar(criado.id, { observacoes: "Tarde demais." }),
+    ).rejects.toBeInstanceOf(AgendamentoNaoEditavelError);
   });
 });
 
@@ -372,6 +462,65 @@ describe("PrismaBloqueioAgendaRepository (integração)", () => {
         motivo: "Segundo",
       }),
     ).rejects.toBeInstanceOf(BloqueioAgendaConflitoHorarioError);
+  });
+
+  it("criações concorrentes de bloqueio sobreposto: uma vence e a outra recebe conflito", async () => {
+    const resultados = await Promise.allSettled([
+      bloqueios.criar({
+        funcionarioId,
+        inicio: new Date("2030-01-18T13:00:00.000Z"),
+        fim: new Date("2030-01-18T14:00:00.000Z"),
+        motivo: "Concorrente A",
+      }),
+      bloqueios.criar({
+        funcionarioId,
+        inicio: new Date("2030-01-18T13:30:00.000Z"),
+        fim: new Date("2030-01-18T14:30:00.000Z"),
+        motivo: "Concorrente B",
+      }),
+    ]);
+    for (const resultado of resultados) {
+      if (resultado.status === "fulfilled") {
+        criadosBloqueios.push(resultado.value.id);
+      }
+    }
+
+    expect(
+      resultados.filter((resultado) => resultado.status === "fulfilled"),
+    ).toHaveLength(1);
+    const recusado = resultados.find(
+      (resultado) => resultado.status === "rejected",
+    );
+    expect(recusado && recusado.status === "rejected" ? recusado.reason : null)
+      .toBeInstanceOf(BloqueioAgendaConflitoHorarioError);
+  });
+
+  it("agendamento e bloqueio concorrentes no mesmo horário: exatamente um vence", async () => {
+    const inicio = new Date("2030-01-19T13:00:00.000Z");
+    const fim = new Date("2030-01-19T14:00:00.000Z");
+    const resultados = await Promise.allSettled([
+      agendamentos.criar(dados({ inicio, fim })),
+      bloqueios.criar({ funcionarioId, inicio, fim, motivo: "Bloqueio" }),
+    ]);
+    if (resultados[0].status === "fulfilled") {
+      criadosAgendamentos.push(resultados[0].value.id);
+    }
+    if (resultados[1].status === "fulfilled") {
+      criadosBloqueios.push(resultados[1].value.id);
+    }
+
+    expect(
+      resultados.filter((resultado) => resultado.status === "fulfilled"),
+    ).toHaveLength(1);
+    const recusado = resultados.find(
+      (resultado) => resultado.status === "rejected",
+    );
+    const motivo =
+      recusado && recusado.status === "rejected" ? recusado.reason : null;
+    expect(
+      motivo instanceof AgendamentoConflitoHorarioError ||
+        motivo instanceof BloqueioAgendaConflitoHorarioError,
+    ).toBe(true);
   });
 });
 

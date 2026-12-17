@@ -19,9 +19,11 @@ export class IniciarAgendamento {
       atual.status as StatusAgendamento,
       "EM_ANDAMENTO",
     );
-    const atualizado = await this.agendamentos.alterarStatus(id, {
-      status: "EM_ANDAMENTO",
-    });
+    const atualizado = await this.agendamentos.alterarStatus(
+      id,
+      { status: "EM_ANDAMENTO" },
+      atual.status as StatusAgendamento,
+    );
     if (!atualizado) throw new AgendamentoNaoEncontradoError(String(id));
     return paraAgendamentoSaida(atualizado);
   }

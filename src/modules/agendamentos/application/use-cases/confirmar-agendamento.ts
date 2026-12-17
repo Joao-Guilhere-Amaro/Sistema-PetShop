@@ -34,7 +34,11 @@ export class ConfirmarAgendamento {
       dados.observacoes = textoOpcional(input.observacoes, "observacoes");
     }
 
-    const atualizado = await this.agendamentos.alterarStatus(id, dados);
+    const atualizado = await this.agendamentos.alterarStatus(
+      id,
+      dados,
+      atual.status as StatusAgendamento,
+    );
     if (!atualizado) throw new AgendamentoNaoEncontradoError(String(id));
     return paraAgendamentoSaida(atualizado);
   }

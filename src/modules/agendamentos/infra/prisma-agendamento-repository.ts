@@ -6,7 +6,11 @@ import {
   STATUS_QUE_OCUPAM_AGENDA,
   statusOcupaAgenda,
 } from "../domain/agendamento.validacao";
-import { AgendamentoConflitoHorarioError } from "../domain/errors";
+import {
+  AgendamentoConflitoHorarioError,
+  AgendamentoNaoEditavelError,
+  AgendamentoStatusInvalidoError,
+} from "../domain/errors";
 import type { Agendamento } from "../domain/agendamento.entity";
 import type {
   AgendamentoAtualizacao,
@@ -139,6 +143,9 @@ export class PrismaAgendamentoRepository implements AgendamentoRepository {
         .forUpdate()
         .first();
       if (!atual) return null;
+      if (atual.status !== "AGENDADO" && atual.status !== "CONFIRMADO") {
+        throw new AgendamentoNaoEditavelError(atual.status);
+      }
 
       const funcionarioId =
         dados.funcionarioId !== undefined
@@ -206,9 +213,13 @@ export class PrismaAgendamentoRepository implements AgendamentoRepository {
   async alterarStatus(
     id: number,
     dados: AgendamentoStatusAtualizacao,
+    statusEsperado: StatusAgendamento,
   ): Promise<Agendamento | null> {
     const linha = await this.db.orm.public.Agendamento.where((agendamento) =>
-      agendamento.id.eq(id),
+      and(
+        agendamento.id.eq(id),
+        agendamento.status.eq(statusEsperado as Agendamento["status"]),
+      ),
     ).update({
       status: dados.status as Agendamento["status"],
       ...(dados.canceladoEm !== undefined
@@ -221,7 +232,16 @@ export class PrismaAgendamentoRepository implements AgendamentoRepository {
         ? { observacoes: dados.observacoes }
         : {}),
     });
-    if (!linha) return null;
+    if (!linha) {
+      const atual = await this.db.orm.public.Agendamento.where((agendamento) =>
+        agendamento.id.eq(id),
+      ).first();
+      if (!atual) return null;
+      throw new AgendamentoStatusInvalidoError(
+        atual.status as StatusAgendamento,
+        dados.status,
+      );
+    }
     const itens = await this.db.orm.public.AgendamentoServico.where((item) =>
       item.agendamentoId.eq(id),
     )

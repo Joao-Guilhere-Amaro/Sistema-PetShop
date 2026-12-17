@@ -84,6 +84,7 @@ export interface AgendamentoRepository {
   alterarStatus(
     id: number,
     dados: AgendamentoStatusAtualizacao,
+    statusEsperado: StatusAgendamento,
   ): Promise<Agendamento | null>;
   listarNoIntervalo(
     inicio: Date,

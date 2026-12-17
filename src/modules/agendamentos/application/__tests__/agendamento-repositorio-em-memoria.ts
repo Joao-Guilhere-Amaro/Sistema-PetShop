@@ -1,6 +1,10 @@
 import type { StatusAgendamento } from "../../../../domain/agendamento/status-agendamento";
 import type { Clock } from "../../../../domain/shared/clock";
 import type { Agendamento, AgendamentoItem } from "../../domain/agendamento.entity";
+import {
+  AgendamentoNaoEditavelError,
+  AgendamentoStatusInvalidoError,
+} from "../../domain/errors";
 import type {
   AgendamentoAtualizacao,
   AgendamentoCriacao,
@@ -91,6 +95,9 @@ export class AgendamentoRepositorioEmMemoria
     if (indice === -1) return null;
 
     const atual = this.agendamentos[indice];
+    if (atual.status !== "AGENDADO" && atual.status !== "CONFIRMADO") {
+      throw new AgendamentoNaoEditavelError(atual.status);
+    }
     const alterado = Object.entries(dados).some(([chave, valor]) =>
       chave === "itens"
         ? true
@@ -126,6 +133,7 @@ export class AgendamentoRepositorioEmMemoria
   async alterarStatus(
     id: number,
     dados: AgendamentoStatusAtualizacao,
+    statusEsperado: StatusAgendamento,
   ): Promise<Agendamento | null> {
     const indice = this.agendamentos.findIndex(
       (agendamento) => agendamento.id === id,
@@ -133,6 +141,12 @@ export class AgendamentoRepositorioEmMemoria
     if (indice === -1) return null;
 
     const atual = this.agendamentos[indice];
+    if (atual.status !== statusEsperado) {
+      throw new AgendamentoStatusInvalidoError(
+        atual.status,
+        dados.status,
+      );
+    }
     const atualizado: Agendamento = {
       ...atual,
       status: dados.status as Agendamento["status"],

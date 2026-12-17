@@ -28,18 +28,20 @@ export class CancelarAgendamento {
     const atual = await this.agendamentos.buscarPorId(id);
     if (!atual) throw new AgendamentoNaoEncontradoError(String(id));
 
-    validarTransicaoAgendamento(
-      atual.status as StatusAgendamento,
-      "CANCELADO",
-    );
+    const statusAtual = atual.status as StatusAgendamento;
+    validarTransicaoAgendamento(statusAtual, "CANCELADO");
     const motivo = validarMotivoCancelamento(input?.motivo);
     const canceladoEm = this.clock.agora();
 
-    const atualizado = await this.agendamentos.alterarStatus(id, {
-      status: "CANCELADO",
-      canceladoEm,
-      motivoCancelamento: motivo,
-    });
+    const atualizado = await this.agendamentos.alterarStatus(
+      id,
+      {
+        status: "CANCELADO",
+        canceladoEm,
+        motivoCancelamento: motivo,
+      },
+      statusAtual,
+    );
     if (!atualizado) throw new AgendamentoNaoEncontradoError(String(id));
     return paraAgendamentoSaida(atualizado);
   }
