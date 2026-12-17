@@ -195,7 +195,14 @@ Não existe `DELETE /agendamentos/:id`: cancelar não apaga o registro e muda o
 `cancelamentos` exige `motivo` (mínimo 3 caracteres no domain,
 `src/domain/shared/validacao.ts:54-59`), grava `canceladoEm` com o relógio do
 servidor e `motivoCancelamento`. As demais ações não têm coluna própria de
-observação; a proposta de usar `observacoes` para elas está na seção 6.
+observação; usam `Agendamento.observacoes` (D2).
+
+As transições são atômicas no repositório: o `UPDATE` é condicionado ao
+status esperado lido pelo caso de uso. Se outro pedido alterar o status antes
+da gravação, a linha deixa de casar e a resposta é **409**
+`AGENDAMENTO_STATUS_INVALIDO`, sem sobrescrever a transição vencedora.
+`PATCH` também relê o status sob lock do agendamento e recusa edição se ele
+tiver virado final (409).
 
 ### 1.7 Conflito de horário e concorrência
 
@@ -213,10 +220,9 @@ observação; a proposta de usar `observacoes` para elas está na seção 6.
   atribuído).
 - `PATCH` verifica conflito ignorando o próprio agendamento.
 - **Concorrência:** dois `POST`/`PATCH` simultâneos não podem gravar horários
-  sobrepostos. Como não há constraint no banco, a Fase 2 precisa de uma
-  estratégia transacional (ex.: transação com bloqueio por funcionário/data e
-  nova conferência antes do commit) ou de uma migration com EXCLUDE. A
-  estratégia precisa da sua decisão (D5). Não basta consultar antes de gravar.
+  sobrepostos. Como não há constraint no banco, a implementação usa transação
+  com `FOR UPDATE` na linha do `Funcionario` e nova conferência de conflito
+  antes do commit; bloqueios concorrentes usam a mesma serialização.
 
 ### 1.8 Configuração usada pela disponibilidade
 
@@ -1175,7 +1181,7 @@ precisam ser definidos/criados na Fase 2 depois das decisões abaixo.
   fora do fluxo e para repetir a mesma ação (não idempotente).
 - **D5 — conflito/concorrência:** sobreposição apenas para o mesmo
   funcionário, intervalo `[inicio, fim)`, com os status ocupantes definidos na
-  seção 1.7; estratégia transacional com bloqueio por funcionário/data e
+  seção 1.7; estratégia transacional com bloqueio da linha do funcionário e
   reconferência antes do commit.
 - **D6 — disponibilidade:** parâmetros `data`, `duracaoMinutos`,
   `funcionarioId`, `servicoId`; resposta como lista de `{inicio, fim}`; grade
