@@ -14,6 +14,10 @@ import {
   type ModuloDeAutenticacao,
 } from './modules/auth';
 import { criarModuloAnimais, tratarErrosDeAnimais } from './modules/animais';
+import {
+  criarModuloAgendamentos,
+  tratarErrosDeAgendamento,
+} from './modules/agendamentos';
 import { criarModuloClientes, tratarErrosDeCliente } from './modules/clientes';
 import {
   criarModuloFuncionarios,
@@ -84,6 +88,7 @@ export function criarApp({
   const servicos = criarModuloServicos();
   const empresaConfiguracoes = criarModuloEmpresaConfiguracoes();
   const fornecedores = criarModuloFornecedores();
+  const agendamentos = criarModuloAgendamentos();
 
   // A rota aninhada de animais do cliente vem antes do router de Clientes.
   app.use(`${API_PREFIX}/animais`, animais.router, tratarErrosDeAnimais);
@@ -127,6 +132,17 @@ export function criarApp({
     `${API_PREFIX}/fornecedores`,
     fornecedores.router,
     tratarErrosDeFornecedor,
+  );
+
+  app.use(
+    `${API_PREFIX}/agendamentos`,
+    agendamentos.router,
+    tratarErrosDeAgendamento,
+  );
+  app.use(
+    `${API_PREFIX}/bloqueios-agenda`,
+    agendamentos.routerBloqueios,
+    tratarErrosDeAgendamento,
   );
 
   return app;
