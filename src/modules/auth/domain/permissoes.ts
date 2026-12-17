@@ -42,6 +42,8 @@ export const RECURSOS = {
   ANIMAIS: "animais",
   SERVICOS: "servicos",
   FORNECEDORES: "fornecedores",
+  PRODUTOS: "produtos",
+  CATEGORIAS_PRODUTOS: "categorias-produtos",
   AGENDAMENTOS: "agendamentos",
 } as const;
 
@@ -128,6 +130,18 @@ export const MATRIZ_DE_PERMISSOES = {
   // TOSADOR e VETERINARIO recebem 403 em todas as rotas do módulo.
   fornecedores: {
     ler: { papeis: ["ADMIN", "GERENTE"] },
+    criar: { papeis: ["ADMIN", "GERENTE"] },
+    editar: { papeis: ["ADMIN", "GERENTE"] },
+  },
+  // Produtos e Categorias (decisão D6 do contrato de Produtos): leitura para
+  // todos os papéis; escrita apenas ADMIN/GERENTE.
+  produtos: {
+    ler: { papeis: ["ADMIN", "GERENTE", "ATENDENTE", "TOSADOR", "VETERINARIO"] },
+    criar: { papeis: ["ADMIN", "GERENTE"] },
+    editar: { papeis: ["ADMIN", "GERENTE"] },
+  },
+  "categorias-produtos": {
+    ler: { papeis: ["ADMIN", "GERENTE", "ATENDENTE", "TOSADOR", "VETERINARIO"] },
     criar: { papeis: ["ADMIN", "GERENTE"] },
     editar: { papeis: ["ADMIN", "GERENTE"] },
   },
