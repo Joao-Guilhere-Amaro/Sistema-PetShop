@@ -33,6 +33,12 @@ import {
   criarModuloFornecedores,
   tratarErrosDeFornecedor,
 } from './modules/produtos/fornecedores';
+import {
+  criarModuloCategoriasProdutos,
+  criarModuloProdutos,
+  tratarErrosDeCategoriaProduto,
+  tratarErrosDeProduto,
+} from './modules/produtos';
 
 /** Dependências externas da aplicação; os testes injetam um módulo falso. */
 export interface OpcoesDaAplicacao {
@@ -88,6 +94,8 @@ export function criarApp({
   const servicos = criarModuloServicos();
   const empresaConfiguracoes = criarModuloEmpresaConfiguracoes();
   const fornecedores = criarModuloFornecedores();
+  const categoriasProdutos = criarModuloCategoriasProdutos();
+  const produtos = criarModuloProdutos();
   const agendamentos = criarModuloAgendamentos();
 
   // A rota aninhada de animais do cliente vem antes do router de Clientes.
@@ -132,6 +140,18 @@ export function criarApp({
     `${API_PREFIX}/fornecedores`,
     fornecedores.router,
     tratarErrosDeFornecedor,
+  );
+
+  app.use(
+    `${API_PREFIX}/categorias-produtos`,
+    categoriasProdutos.router,
+    tratarErrosDeCategoriaProduto,
+  );
+
+  app.use(
+    `${API_PREFIX}/produtos`,
+    produtos.router,
+    tratarErrosDeProduto,
   );
 
   app.use(

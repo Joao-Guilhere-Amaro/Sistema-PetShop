@@ -15,6 +15,12 @@ const decimal = z
 
 const unidade = z.enum(UNIDADES_MEDIDA);
 
+const dataIso = z
+  .string()
+  .refine((valor) => !Number.isNaN(new Date(valor).getTime()), {
+    message: "Use uma data ISO 8601 válida.",
+  });
+
 export const idParamSchema = z
   .object({
     id: z.coerce.number().int().min(1, "id deve ser maior que zero."),
@@ -81,8 +87,8 @@ export const statusProdutoSchema = z
 
 export const listarMovimentacoesProdutoQuerySchema = z
   .object({
-    de: z.string().optional(),
-    ate: z.string().optional(),
+    de: dataIso.optional(),
+    ate: dataIso.optional(),
     tipo: z.enum(["ENTRADA", "SAIDA", "AJUSTE_ENTRADA", "AJUSTE_SAIDA"]).optional(),
     page: z.coerce.number().int().min(1).optional(),
     limit: z.coerce.number().int().min(1).max(100).optional(),
