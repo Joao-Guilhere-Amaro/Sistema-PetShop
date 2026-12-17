@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'aa3bacc13648f28999e5ae55ffa1b225f13ec18edd55a6ca9c606b12eaa3c8ea'>;
+  StorageHashBase<'6ae5e04355484ea72c89576efa208c23883063bc7351042394daca007dc8b15e'>;
 export type ExecutionHash =
-  ExecutionHashBase<'63858da9ce5fdc321a3dab93f8d4b67b04d236c6e5cfa68438a1e291f9eaaf63'>;
+  ExecutionHashBase<'26ed9fac761fb7e6cecbf0fd8e16754c173b86cb0e5b1d4d4bded6919e99d810'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -756,6 +756,17 @@ export namespace Models {
     cliente: public_Cliente;
     readonly [RelationKeys]?: 'agendamentos' | 'anexos' | 'cliente';
   };
+  export type public_BloqueioAgenda = {
+    createdAt: FieldOutputTypes['public']['BloqueioAgenda']['createdAt'];
+    fim: FieldOutputTypes['public']['BloqueioAgenda']['fim'];
+    funcionarioId: FieldOutputTypes['public']['BloqueioAgenda']['funcionarioId'];
+    id: FieldOutputTypes['public']['BloqueioAgenda']['id'];
+    inicio: FieldOutputTypes['public']['BloqueioAgenda']['inicio'];
+    motivo: FieldOutputTypes['public']['BloqueioAgenda']['motivo'];
+    updatedAt: FieldOutputTypes['public']['BloqueioAgenda']['updatedAt'];
+    funcionario: public_Funcionario;
+    readonly [RelationKeys]?: 'funcionario';
+  };
   export type public_Caixa = {
     createdAt: FieldOutputTypes['public']['Caixa']['createdAt'];
     dataAbertura: FieldOutputTypes['public']['Caixa']['dataAbertura'];
@@ -950,9 +961,10 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Funcionario']['updatedAt'];
     userId: FieldOutputTypes['public']['Funcionario']['userId'];
     agendamentos: public_Agendamento[];
+    bloqueiosAgenda: public_BloqueioAgenda[];
     user: public_User | null;
     vendas: public_Venda[];
-    readonly [RelationKeys]?: 'agendamentos' | 'user' | 'vendas';
+    readonly [RelationKeys]?: 'agendamentos' | 'bloqueiosAgenda' | 'user' | 'vendas';
   };
   export type public_HorarioFuncionamento = {
     aberto: FieldOutputTypes['public']['HorarioFuncionamento']['aberto'];
@@ -1147,6 +1159,7 @@ export declare const models: {
     AgendamentoServico: Models.public_AgendamentoServico;
     AnexoAnimal: Models.public_AnexoAnimal;
     Animal: Models.public_Animal;
+    BloqueioAgenda: Models.public_BloqueioAgenda;
     Caixa: Models.public_Caixa;
     CategoriaProduto: Models.public_CategoriaProduto;
     Cliente: Models.public_Cliente;
@@ -1687,6 +1700,91 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Cliente';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly BloqueioAgenda: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fim: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly funcionarioId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly inicio: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly motivo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BloqueioAgenda_funcionarioId_idx_c2f05cc3';
+                  readonly prefix: 'BloqueioAgenda_funcionarioId_idx';
+                  readonly columns: readonly ['funcionarioId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BloqueioAgenda_inicio_idx_01dc9c11';
+                  readonly prefix: 'BloqueioAgenda_inicio_idx';
+                  readonly columns: readonly ['inicio'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BloqueioAgenda';
+                    readonly columns: readonly ['funcionarioId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Funcionario';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -4670,6 +4768,10 @@ type ContractBase = Omit<
       readonly model: 'AnexoAnimal';
     };
     readonly Animal: { readonly namespace: 'public' & NamespaceId; readonly model: 'Animal' };
+    readonly BloqueioAgenda: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BloqueioAgenda';
+    };
     readonly Caixa: { readonly namespace: 'public' & NamespaceId; readonly model: 'Caixa' };
     readonly CategoriaProduto: {
       readonly namespace: 'public' & NamespaceId;
@@ -5172,6 +5274,81 @@ type ContractBase = Omit<
                 readonly pesoKg: { readonly column: 'pesoKg' };
                 readonly raca: { readonly column: 'raca' };
                 readonly sexo: { readonly column: 'sexo' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly BloqueioAgenda: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fim: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly funcionarioId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly inicio: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly motivo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly funcionario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Funcionario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['funcionarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BloqueioAgenda';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fim: { readonly column: 'fim' };
+                readonly funcionarioId: { readonly column: 'funcionarioId' };
+                readonly id: { readonly column: 'id' };
+                readonly inicio: { readonly column: 'inicio' };
+                readonly motivo: { readonly column: 'motivo' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -6378,6 +6555,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Agendamento';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['funcionarioId'];
+                };
+              };
+              readonly bloqueiosAgenda: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BloqueioAgenda';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -8145,6 +8333,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Animal';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'BloqueioAgenda';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'BloqueioAgenda';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

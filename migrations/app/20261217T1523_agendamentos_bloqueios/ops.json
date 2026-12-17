@@ -1,0 +1,199 @@
+[
+  {
+    "id": "table.BloqueioAgenda",
+    "label": "Create table \"BloqueioAgenda\"",
+    "summary": "Creates table \"BloqueioAgenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BloqueioAgenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BloqueioAgenda\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BloqueioAgenda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BloqueioAgenda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BloqueioAgenda\"",
+        "sql": "CREATE TABLE \"public\".\"BloqueioAgenda\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fim\" timestamptz(3) NOT NULL,\n  \"funcionarioId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"inicio\" timestamptz(3) NOT NULL,\n  \"motivo\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"bloqueio_agenda_intervalo_valido_257763ec\" CHECK (fim > inicio)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BloqueioAgenda\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BloqueioAgenda\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BloqueioAgenda\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.BloqueioAgenda.BloqueioAgenda_funcionarioId_idx_c2f05cc3",
+    "label": "Create index \"BloqueioAgenda_funcionarioId_idx_c2f05cc3\" on \"BloqueioAgenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BloqueioAgenda_funcionarioId_idx_c2f05cc3",
+        "table": "BloqueioAgenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BloqueioAgenda_funcionarioId_idx_c2f05cc3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BloqueioAgenda_funcionarioId_idx_c2f05cc3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BloqueioAgenda_funcionarioId_idx_c2f05cc3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BloqueioAgenda_funcionarioId_idx_c2f05cc3\"",
+        "sql": "CREATE INDEX \"BloqueioAgenda_funcionarioId_idx_c2f05cc3\" ON \"public\".\"BloqueioAgenda\" (\"funcionarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BloqueioAgenda_funcionarioId_idx_c2f05cc3\" exists on \"BloqueioAgenda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BloqueioAgenda_funcionarioId_idx_c2f05cc3\"",
+          "i",
+          "I",
+          "\"public\".\"BloqueioAgenda\"",
+          "btree",
+          "[\"funcionarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BloqueioAgenda.BloqueioAgenda_inicio_idx_01dc9c11",
+    "label": "Create index \"BloqueioAgenda_inicio_idx_01dc9c11\" on \"BloqueioAgenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BloqueioAgenda_inicio_idx_01dc9c11",
+        "table": "BloqueioAgenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BloqueioAgenda_inicio_idx_01dc9c11\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BloqueioAgenda_inicio_idx_01dc9c11\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BloqueioAgenda_inicio_idx_01dc9c11\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BloqueioAgenda_inicio_idx_01dc9c11\"",
+        "sql": "CREATE INDEX \"BloqueioAgenda_inicio_idx_01dc9c11\" ON \"public\".\"BloqueioAgenda\" (\"inicio\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BloqueioAgenda_inicio_idx_01dc9c11\" exists on \"BloqueioAgenda\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BloqueioAgenda_inicio_idx_01dc9c11\"",
+          "i",
+          "I",
+          "\"public\".\"BloqueioAgenda\"",
+          "btree",
+          "[\"inicio\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BloqueioAgenda.BloqueioAgenda_funcionarioId_fkey",
+    "label": "Add foreign key \"BloqueioAgenda_funcionarioId_fkey\" on \"BloqueioAgenda\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BloqueioAgenda_funcionarioId_fkey",
+        "table": "BloqueioAgenda"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BloqueioAgenda_funcionarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BloqueioAgenda_funcionarioId_fkey",
+          "public",
+          "\"public\".\"BloqueioAgenda\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BloqueioAgenda_funcionarioId_fkey\" on \"BloqueioAgenda\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BloqueioAgenda_funcionarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BloqueioAgenda\"\nADD CONSTRAINT \"BloqueioAgenda_funcionarioId_fkey\"\nFOREIGN KEY (\"funcionarioId\")\nREFERENCES \"public\".\"Funcionario\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BloqueioAgenda_funcionarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BloqueioAgenda_funcionarioId_fkey",
+          "public",
+          "\"public\".\"BloqueioAgenda\"",
+          "f",
+          "[\"funcionarioId\"]",
+          "\"public\".\"Funcionario\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

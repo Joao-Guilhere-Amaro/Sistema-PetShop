@@ -118,3 +118,23 @@ model AgendamentoServico {
   @@check(expression: sql`"precoAplicado" >= 0`, name: "agendamento_servico_preco_nao_negativo")
   @@check(expression: sql`"duracaoMinutos" > 0`, name: "agendamento_servico_duracao_positiva")
 }
+
+/// Bloqueio de agenda de um funcionário (decisão D1 do módulo Agendamentos).
+///
+/// Um bloqueio impede novos agendamentos do funcionário no intervalo
+/// `[inicio, fim)`, sem apagar seu histórico. A sobreposição com agendamentos
+/// e com outros bloqueios é validada na aplicação; o banco garante apenas o
+/// intervalo positivo.
+model BloqueioAgenda {
+  id            Int         @id @default(autoincrement())
+  funcionarioId Int
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  inicio        DateTime
+  fim           DateTime
+  motivo        String
+  +Timestamps
+
+  @@index([funcionarioId])
+  @@index([inicio])
+  @@check(expression: sql`fim > inicio`, name: "bloqueio_agenda_intervalo_valido")
+}
