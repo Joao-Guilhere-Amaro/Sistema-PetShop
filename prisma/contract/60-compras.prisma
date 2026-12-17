@@ -29,16 +29,27 @@ model Compra {
   dataRecebimento DateTime?
   status          StatusCompra                     @default(PENDENTE)
   valorTotal      Decimal(precision: 12, scale: 2) @default(0)
+  /// Snapshot dos valores financeiros informados na compra (D1).
+  discountAmount  Decimal(precision: 12, scale: 2) @default(0)
+  additionAmount  Decimal(precision: 12, scale: 2) @default(0)
   observacoes     String?
   usuarioId       Int?
-  usuario         User?                            @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  usuario         User?                            @relation("CompraCriadaPor", fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  cancellationReason String?
+  cancelledAt        DateTime?
+  cancelledById      Int?
+  cancelledBy        User?                         @relation("CompraCanceladaPor", fields: [cancelledById], references: [id], onDelete: SetNull, onUpdate: Cascade)
   itens           ItemCompra[]
+  recebimentos    PurchaseReceipt[]
   movimentacoes   MovimentacaoEstoque[]
   +Timestamps
 
   @@index([dataCompra])
+  @@index([fornecedorId])
   @@index([status])
   @@check(expression: sql`"valorTotal" >= 0`, name: "compra_valor_total_nao_negativo")
+  @@check(expression: sql`"discountAmount" >= 0`, name: "compra_desconto_nao_negativo")
+  @@check(expression: sql`"additionAmount" >= 0`, name: "compra_acrescimo_nao_negativo")
   @@check(expression: sql`"dataRecebimento" IS NULL OR "dataRecebimento" >= "dataCompra"`, name: "compra_recebimento_apos_compra")
 }
 
@@ -54,8 +65,62 @@ model ItemCompra {
   produto       Produto                          @relation(fields: [produtoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   quantidade    Decimal(precision: 12, scale: 3)
   custoUnitario Decimal(precision: 10, scale: 2)
+  /// Unidade congelada no momento da compra (D8); não acompanha mudanças do produto.
+  unidade       UnidadeMedida                    @default(UNIDADE)
+  /// Acumulado de recebimentos; o histórico detalhado vive em PurchaseReceiptItem.
+  quantidadeRecebida Decimal(precision: 12, scale: 3) @default(0)
+  recebimentos  PurchaseReceiptItem[]
   +Timestamps
 
+  @@index([compraId])
+  @@index([produtoId])
   @@check(expression: sql`quantidade > 0`, name: "item_compra_quantidade_positiva")
   @@check(expression: sql`"custoUnitario" >= 0`, name: "item_compra_custo_nao_negativo")
+  @@check(expression: sql`"quantidadeRecebida" >= 0 AND "quantidadeRecebida" <= "quantidade"`, name: "item_compra_quantidade_recebida_valida")
+}
+
+/// Registro de uma operação de recebimento (total ou parcial) da compra.
+model PurchaseReceipt {
+  id              Int                              @id @default(autoincrement())
+  compraId        Int
+  compra          Compra                           @relation(fields: [compraId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  dataRecebimento DateTime                         @default(now())
+  usuarioId       Int?
+  usuario         User?                            @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  itens           PurchaseReceiptItem[]
+  movimentacoes   MovimentacaoEstoque[]
+  +Timestamps
+
+  @@index([compraId])
+  @@index([dataRecebimento])
+}
+
+/// Item recebido em uma operação de recebimento.
+model PurchaseReceiptItem {
+  id            Int                              @id @default(autoincrement())
+  recebimentoId Int
+  recebimento   PurchaseReceipt                  @relation(fields: [recebimentoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  itemCompraId  Int
+  itemCompra    ItemCompra                       @relation(fields: [itemCompraId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  quantidade    Decimal(precision: 12, scale: 3)
+  movimentacao  MovimentacaoEstoque?
+  +Timestamps
+
+  @@unique([recebimentoId, itemCompraId])
+  @@index([itemCompraId])
+  @@check(expression: sql`quantidade > 0`, name: "purchase_receipt_item_quantidade_positiva")
+}
+
+/// Chave de idempotência persistida para operações críticas de Compras (D5).
+model ChaveIdempotencia {
+  id              Int      @id @default(autoincrement())
+  chave           String   @unique
+  operacao        String
+  escopo          String?
+  hashRequisicao  String
+  statusCode      Int
+  resposta        Json(storage: jsonb)
+  +Timestamps
+
+  @@index([operacao])
 }

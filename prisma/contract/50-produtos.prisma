@@ -135,12 +135,18 @@ model MovimentacaoEstoque {
   usuario       User?                             @relation(fields: [usuarioId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   compraId      Int?
   compra        Compra?                           @relation(fields: [compraId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  /// Vínculo direto com o recebimento e com o item recebido que originou a ENTRADA.
+  recebimentoId Int?
+  recebimento   PurchaseReceipt?                  @relation(fields: [recebimentoId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  itemRecebimentoId Int?                          @unique
+  itemRecebimento   PurchaseReceiptItem?          @relation(fields: [itemRecebimentoId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   vendaId       Int?
   venda         Venda?                            @relation(fields: [vendaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   +Timestamps
 
   @@index([tipo])
   @@index([dataHora])
+  @@index([recebimentoId])
   @@check(expression: sql`quantidade > 0`, name: "movimentacao_estoque_quantidade_positiva")
   @@check(expression: sql`"custoUnitario" IS NULL OR "custoUnitario" >= 0`, name: "movimentacao_estoque_custo_nao_negativo")
   @@check(expression: sql`NOT ("compraId" IS NOT NULL AND "vendaId" IS NOT NULL)`, name: "movimentacao_estoque_origem_unica")

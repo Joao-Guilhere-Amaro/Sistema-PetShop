@@ -36,7 +36,9 @@ model User {
   ultimoLogin          DateTime?
   funcionario          Funcionario?
   movimentacoesEstoque MovimentacaoEstoque[]
-  compras              Compra[]
+  compras              Compra[]                @relation("CompraCriadaPor")
+  comprasCanceladas    Compra[]                @relation("CompraCanceladaPor")
+  recebimentosCompra   PurchaseReceipt[]
   caixas               Caixa[]
   estornos             Estorno[]
   logsAuditoria        LogAuditoria[]

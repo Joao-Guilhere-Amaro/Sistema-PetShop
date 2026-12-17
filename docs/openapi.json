@@ -170,6 +170,12 @@
           "FUNCIONARIO_DESLIGADO",
           "BLOQUEIO_NAO_ENCONTRADO",
           "BLOQUEIO_CONFLITO_HORARIO",
+          "COMPRA_NAO_ENCONTRADO",
+          "COMPRA_NUMERO_DUPLICADO",
+          "COMPRA_STATUS_CONFLITO",
+          "ITEM_COMPRA_NAO_ENCONTRADO",
+          "QUANTIDADE_RECEBIDA_EXCEDE_ITEM",
+          "IDEMPOTENCIA_CONFLITO",
           "ERRO_INTERNO"
         ],
         "description": "Código estável do registro de erros do contrato."
@@ -2656,6 +2662,535 @@
           "data"
         ],
         "description": "Envelope de sucesso da exclusão de bloqueio."
+      },
+      "RespostaListaCompras": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompraResumoSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de compras."
+      },
+      "CompraResumoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "NF-1234"
+          },
+          "fornecedorId": {
+            "type": "integer",
+            "example": 3
+          },
+          "dataCompra": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          },
+          "dataRecebimento": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "RECEBIDA",
+              "CANCELADA"
+            ],
+            "example": "PENDENTE"
+          },
+          "valorTotal": {
+            "type": "string",
+            "example": "250.00"
+          },
+          "desconto": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "acrescimo": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "usuarioId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "motivoCancelamento": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "canceladaEm": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "canceladoPorId": {
+            "type": "integer",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "fornecedorId",
+          "dataCompra",
+          "dataRecebimento",
+          "status",
+          "valorTotal",
+          "desconto",
+          "acrescimo",
+          "observacoes",
+          "usuarioId",
+          "motivoCancelamento",
+          "canceladaEm",
+          "canceladoPorId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Compra resumida no formato do contrato."
+      },
+      "RespostaCompra": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CompraSaida"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com uma compra completa."
+      },
+      "CompraSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "NF-1234"
+          },
+          "fornecedorId": {
+            "type": "integer",
+            "example": 3
+          },
+          "dataCompra": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          },
+          "dataRecebimento": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "RECEBIDA",
+              "CANCELADA"
+            ],
+            "example": "PENDENTE"
+          },
+          "valorTotal": {
+            "type": "string",
+            "example": "250.00"
+          },
+          "desconto": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "acrescimo": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "usuarioId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "motivoCancelamento": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "canceladaEm": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "canceladoPorId": {
+            "type": "integer",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          },
+          "fornecedor": {
+            "$ref": "#/components/schemas/FornecedorResumoCompra"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompraItemSaida"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "fornecedorId",
+          "dataCompra",
+          "dataRecebimento",
+          "status",
+          "valorTotal",
+          "desconto",
+          "acrescimo",
+          "observacoes",
+          "usuarioId",
+          "motivoCancelamento",
+          "canceladaEm",
+          "canceladoPorId",
+          "createdAt",
+          "updatedAt",
+          "fornecedor",
+          "itens"
+        ],
+        "description": "Compra completa no formato do contrato."
+      },
+      "FornecedorResumoCompra": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "razaoSocial": {
+            "type": "string",
+            "example": "Distribuidora Pet Ltda"
+          },
+          "nomeFantasia": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pet Distribuidora"
+          },
+          "cnpj": {
+            "type": "string",
+            "nullable": true,
+            "example": "11222333000181"
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "razaoSocial",
+          "nomeFantasia",
+          "cnpj",
+          "ativo"
+        ],
+        "description": "Fornecedor da compra."
+      },
+      "CompraItemSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 11
+          },
+          "produtoId": {
+            "type": "integer",
+            "example": 8
+          },
+          "produto": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "example": 8
+              },
+              "nome": {
+                "type": "string",
+                "example": "Ração premium 15 kg"
+              },
+              "unidade": {
+                "type": "string",
+                "enum": [
+                  "UNIDADE",
+                  "CAIXA",
+                  "PACOTE",
+                  "FRASCO",
+                  "QUILOGRAMA",
+                  "GRAMA",
+                  "LITRO",
+                  "MILILITRO",
+                  "OUTRO"
+                ],
+                "example": "QUILOGRAMA"
+              }
+            },
+            "required": [
+              "id",
+              "nome",
+              "unidade"
+            ]
+          },
+          "quantidade": {
+            "type": "string",
+            "example": "10.000"
+          },
+          "custoUnitario": {
+            "type": "string",
+            "example": "25.00"
+          },
+          "subtotal": {
+            "type": "string",
+            "example": "250.00"
+          },
+          "unidade": {
+            "type": "string",
+            "enum": [
+              "UNIDADE",
+              "CAIXA",
+              "PACOTE",
+              "FRASCO",
+              "QUILOGRAMA",
+              "GRAMA",
+              "LITRO",
+              "MILILITRO",
+              "OUTRO"
+            ],
+            "example": "QUILOGRAMA"
+          },
+          "quantidadeRecebida": {
+            "type": "string",
+            "example": "0.000"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T14:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "produtoId",
+          "produto",
+          "quantidade",
+          "custoUnitario",
+          "subtotal",
+          "unidade",
+          "quantidadeRecebida",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Item da compra."
+      },
+      "RespostaRecebimento": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecebimentoSaida"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um recebimento."
+      },
+      "RecebimentoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 15
+          },
+          "compraId": {
+            "type": "integer",
+            "example": 7
+          },
+          "dataRecebimento": {
+            "type": "string",
+            "example": "2026-12-17T15:00:00.000Z"
+          },
+          "usuarioId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T15:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T15:00:00.000Z"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecebimentoItemSaida"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "compraId",
+          "dataRecebimento",
+          "usuarioId",
+          "createdAt",
+          "updatedAt",
+          "itens"
+        ],
+        "description": "Operação de recebimento da compra."
+      },
+      "RecebimentoItemSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 21
+          },
+          "itemCompraId": {
+            "type": "integer",
+            "example": 11
+          },
+          "produtoId": {
+            "type": "integer",
+            "example": 8
+          },
+          "quantidade": {
+            "type": "string",
+            "example": "4.000"
+          },
+          "custoUnitario": {
+            "type": "string",
+            "example": "25.00"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T15:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T15:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "itemCompraId",
+          "produtoId",
+          "quantidade",
+          "custoUnitario",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Item recebido em uma operação de recebimento."
+      },
+      "RespostaListaRecebimentos": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecebimentoSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de recebimentos."
       }
     },
     "parameters": {}
@@ -14376,6 +14911,1489 @@
                   "error": {
                     "code": "BLOQUEIO_NAO_ENCONTRADO",
                     "message": "Bloqueio de agenda não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compras": {
+      "get": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Lista compras",
+        "description": "Listagem paginada com filtros de período de compra, fornecedor e status.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "de",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "ate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "fornecedorId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDENTE",
+                "RECEBIDA",
+                "CANCELADA"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de compras.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 7,
+                      "numero": "NF-1234",
+                      "fornecedorId": 3,
+                      "dataCompra": "2026-12-17T14:30:00.000Z",
+                      "dataRecebimento": null,
+                      "status": "PENDENTE",
+                      "valorTotal": "250.00",
+                      "desconto": "0.00",
+                      "acrescimo": "0.00",
+                      "observacoes": null,
+                      "usuarioId": 2,
+                      "motivoCancelamento": null,
+                      "canceladaEm": null,
+                      "canceladoPorId": null,
+                      "createdAt": "2026-12-17T14:30:00.000Z",
+                      "updatedAt": "2026-12-17T14:30:00.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaCompras"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período invertido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Cria uma compra",
+        "description": "A compra nasce PENDENTE; totais e subtotais são calculados pelo servidor.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Chave opcional de idempotência da operação."
+            },
+            "required": false,
+            "description": "Chave opcional de idempotência da operação.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "description": "Dados da compra.",
+          "content": {
+            "application/json": {
+              "example": {
+                "fornecedorId": 3,
+                "numero": "NF-1234",
+                "itens": [
+                  {
+                    "produtoId": 8,
+                    "quantidade": "10.000",
+                    "custoUnitario": "25.00"
+                  }
+                ],
+                "desconto": "0.00",
+                "acrescimo": "0.00",
+                "observacoes": "Reposição semanal."
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fornecedorId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "numero": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 60
+                  },
+                  "itens": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "produtoId": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "quantidade": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$"
+                        },
+                        "custoUnitario": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$"
+                        }
+                      },
+                      "required": [
+                        "produtoId",
+                        "quantidade",
+                        "custoUnitario"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "desconto": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "acrescimo": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "fornecedorId",
+                  "itens"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Compra criada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "numero": "NF-1234",
+                    "fornecedorId": 3,
+                    "dataCompra": "2026-12-17T14:30:00.000Z",
+                    "dataRecebimento": null,
+                    "status": "PENDENTE",
+                    "valorTotal": "250.00",
+                    "desconto": "0.00",
+                    "acrescimo": "0.00",
+                    "observacoes": null,
+                    "usuarioId": 2,
+                    "motivoCancelamento": null,
+                    "canceladaEm": null,
+                    "canceladoPorId": null,
+                    "createdAt": "2026-12-17T14:30:00.000Z",
+                    "updatedAt": "2026-12-17T14:30:00.000Z",
+                    "fornecedor": {
+                      "id": 3,
+                      "razaoSocial": "Distribuidora Pet Ltda",
+                      "nomeFantasia": "Pet Distribuidora",
+                      "cnpj": "11222333000181",
+                      "ativo": true
+                    },
+                    "itens": [
+                      {
+                        "id": 11,
+                        "produtoId": 8,
+                        "produto": {
+                          "id": 8,
+                          "nome": "Ração premium 15 kg",
+                          "unidade": "QUILOGRAMA"
+                        },
+                        "quantidade": "10.000",
+                        "custoUnitario": "25.00",
+                        "subtotal": "250.00",
+                        "unidade": "QUILOGRAMA",
+                        "quantidadeRecebida": "4.000",
+                        "createdAt": "2026-12-17T14:30:00.000Z",
+                        "updatedAt": "2026-12-17T14:30:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Compra criada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCompra"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Número já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_NUMERO_DUPLICADO",
+                    "message": "Já existe uma compra com este número."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Regra de negócio ou referência inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compras/{id}": {
+      "get": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Busca uma compra",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compra encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "numero": "NF-1234",
+                    "fornecedorId": 3,
+                    "dataCompra": "2026-12-17T14:30:00.000Z",
+                    "dataRecebimento": null,
+                    "status": "PENDENTE",
+                    "valorTotal": "250.00",
+                    "desconto": "0.00",
+                    "acrescimo": "0.00",
+                    "observacoes": null,
+                    "usuarioId": 2,
+                    "motivoCancelamento": null,
+                    "canceladaEm": null,
+                    "canceladoPorId": null,
+                    "createdAt": "2026-12-17T14:30:00.000Z",
+                    "updatedAt": "2026-12-17T14:30:00.000Z",
+                    "fornecedor": {
+                      "id": 3,
+                      "razaoSocial": "Distribuidora Pet Ltda",
+                      "nomeFantasia": "Pet Distribuidora",
+                      "cnpj": "11222333000181",
+                      "ativo": true
+                    },
+                    "itens": [
+                      {
+                        "id": 11,
+                        "produtoId": 8,
+                        "produto": {
+                          "id": 8,
+                          "nome": "Ração premium 15 kg",
+                          "unidade": "QUILOGRAMA"
+                        },
+                        "quantidade": "10.000",
+                        "custoUnitario": "25.00",
+                        "subtotal": "250.00",
+                        "unidade": "QUILOGRAMA",
+                        "quantidadeRecebida": "4.000",
+                        "createdAt": "2026-12-17T14:30:00.000Z",
+                        "updatedAt": "2026-12-17T14:30:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Compra encontrada."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCompra"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compra não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_NAO_ENCONTRADO",
+                    "message": "Compra não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Atualiza parcialmente uma compra",
+        "description": "Só compra PENDENTE é editável. Após o primeiro recebimento, itens e valores financeiros ficam travados.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar.",
+          "content": {
+            "application/json": {
+              "example": {
+                "observacoes": "Entrega às terças.",
+                "desconto": "10.00"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fornecedorId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "itens": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "produtoId": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "quantidade": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$"
+                        },
+                        "custoUnitario": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$"
+                        }
+                      },
+                      "required": [
+                        "produtoId",
+                        "quantidade",
+                        "custoUnitario"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "desconto": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "acrescimo": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "observacoes": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compra atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "numero": "NF-1234",
+                    "fornecedorId": 3,
+                    "dataCompra": "2026-12-17T14:30:00.000Z",
+                    "dataRecebimento": null,
+                    "status": "PENDENTE",
+                    "valorTotal": "250.00",
+                    "desconto": "0.00",
+                    "acrescimo": "0.00",
+                    "observacoes": null,
+                    "usuarioId": 2,
+                    "motivoCancelamento": null,
+                    "canceladaEm": null,
+                    "canceladoPorId": null,
+                    "createdAt": "2026-12-17T14:30:00.000Z",
+                    "updatedAt": "2026-12-17T14:30:00.000Z",
+                    "fornecedor": {
+                      "id": 3,
+                      "razaoSocial": "Distribuidora Pet Ltda",
+                      "nomeFantasia": "Pet Distribuidora",
+                      "cnpj": "11222333000181",
+                      "ativo": true
+                    },
+                    "itens": [
+                      {
+                        "id": 11,
+                        "produtoId": 8,
+                        "produto": {
+                          "id": 8,
+                          "nome": "Ração premium 15 kg",
+                          "unidade": "QUILOGRAMA"
+                        },
+                        "quantidade": "10.000",
+                        "custoUnitario": "25.00",
+                        "subtotal": "250.00",
+                        "unidade": "QUILOGRAMA",
+                        "quantidadeRecebida": "4.000",
+                        "createdAt": "2026-12-17T14:30:00.000Z",
+                        "updatedAt": "2026-12-17T14:30:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Compra atualizada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCompra"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio ou inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compra não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_NAO_ENCONTRADO",
+                    "message": "Compra não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Status não editável.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_STATUS_CONFLITO",
+                    "message": "A operação não é permitida para o status atual da compra."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Regra de negócio ou referência inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compras/{id}/recebimentos": {
+      "post": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Registra um recebimento",
+        "description": "Recebimento total ou parcial, atômico: grava o recebimento, itens, movimentações de ENTRADA e atualiza o status da compra. Não cria pagamento.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Chave opcional de idempotência da operação."
+            },
+            "required": false,
+            "description": "Chave opcional de idempotência da operação.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "description": "Itens e quantidades recebidas.",
+          "content": {
+            "application/json": {
+              "example": {
+                "itens": [
+                  {
+                    "itemCompraId": 11,
+                    "quantidade": "4.000"
+                  }
+                ]
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itens": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "itemCompraId": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "quantidade": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$"
+                        }
+                      },
+                      "required": [
+                        "itemCompraId",
+                        "quantidade"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "itens"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recebimento registrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 15,
+                    "compraId": 7,
+                    "dataRecebimento": "2026-12-17T15:00:00.000Z",
+                    "usuarioId": 2,
+                    "createdAt": "2026-12-17T15:00:00.000Z",
+                    "updatedAt": "2026-12-17T15:00:00.000Z",
+                    "itens": [
+                      {
+                        "id": 21,
+                        "itemCompraId": 11,
+                        "produtoId": 8,
+                        "quantidade": "4.000",
+                        "custoUnitario": "25.00",
+                        "createdAt": "2026-12-17T15:00:00.000Z",
+                        "updatedAt": "2026-12-17T15:00:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Recebimento registrado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaRecebimento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compra não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_NAO_ENCONTRADO",
+                    "message": "Compra não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Status incompatível ou chave de idempotência reutilizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "IDEMPOTENCIA_CONFLITO",
+                    "message": "A chave de idempotência já foi usada com um conteúdo diferente."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Quantidade ou item inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Lista o histórico de recebimentos",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Histórico de recebimentos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 15,
+                      "compraId": 7,
+                      "dataRecebimento": "2026-12-17T15:00:00.000Z",
+                      "usuarioId": 2,
+                      "createdAt": "2026-12-17T15:00:00.000Z",
+                      "updatedAt": "2026-12-17T15:00:00.000Z",
+                      "itens": [
+                        {
+                          "id": 21,
+                          "itemCompraId": 11,
+                          "produtoId": 8,
+                          "quantidade": "4.000",
+                          "custoUnitario": "25.00",
+                          "createdAt": "2026-12-17T15:00:00.000Z",
+                          "updatedAt": "2026-12-17T15:00:00.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaRecebimentos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id ou paginação inválidos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compra não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_NAO_ENCONTRADO",
+                    "message": "Compra não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compras/{id}/cancelamentos": {
+      "post": {
+        "tags": [
+          "Compras"
+        ],
+        "summary": "Cancela uma compra",
+        "description": "Cancela logicamente a compra com motivo obrigatório. Compra recebida ou com recebimento não pode ser cancelada.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Chave opcional de idempotência da operação."
+            },
+            "required": false,
+            "description": "Chave opcional de idempotência da operação.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "description": "Motivo do cancelamento.",
+          "content": {
+            "application/json": {
+              "example": {
+                "motivo": "Fornecedor não tem o produto em estoque."
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compra cancelada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "numero": "NF-1234",
+                    "fornecedorId": 3,
+                    "dataCompra": "2026-12-17T14:30:00.000Z",
+                    "dataRecebimento": null,
+                    "status": "CANCELADA",
+                    "valorTotal": "250.00",
+                    "desconto": "0.00",
+                    "acrescimo": "0.00",
+                    "observacoes": null,
+                    "usuarioId": 2,
+                    "motivoCancelamento": "Fornecedor não tem o produto em estoque.",
+                    "canceladaEm": "2026-12-17T16:00:00.000Z",
+                    "canceladoPorId": null,
+                    "createdAt": "2026-12-17T14:30:00.000Z",
+                    "updatedAt": "2026-12-17T14:30:00.000Z",
+                    "fornecedor": {
+                      "id": 3,
+                      "razaoSocial": "Distribuidora Pet Ltda",
+                      "nomeFantasia": "Pet Distribuidora",
+                      "cnpj": "11222333000181",
+                      "ativo": true
+                    },
+                    "itens": [
+                      {
+                        "id": 11,
+                        "produtoId": 8,
+                        "produto": {
+                          "id": 8,
+                          "nome": "Ração premium 15 kg",
+                          "unidade": "QUILOGRAMA"
+                        },
+                        "quantidade": "10.000",
+                        "custoUnitario": "25.00",
+                        "subtotal": "250.00",
+                        "unidade": "QUILOGRAMA",
+                        "quantidadeRecebida": "4.000",
+                        "createdAt": "2026-12-17T14:30:00.000Z",
+                        "updatedAt": "2026-12-17T14:30:00.000Z"
+                      }
+                    ]
+                  },
+                  "message": "Compra cancelada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCompra"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compra não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_NAO_ENCONTRADO",
+                    "message": "Compra não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Status incompatível.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "COMPRA_STATUS_CONFLITO",
+                    "message": "A operação não é permitida para o status atual da compra."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Motivo inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "itens",
+                        "message": "A compra deve possuir pelo menos um item."
+                      }
+                    ]
                   }
                 },
                 "schema": {

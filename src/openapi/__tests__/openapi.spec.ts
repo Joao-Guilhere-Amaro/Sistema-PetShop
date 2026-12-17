@@ -78,11 +78,11 @@ describe("documento OpenAPI", () => {
     }
 
     expect(publicas).toBe(1);
-    // 66 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
+    // 73 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
     // 5 de Funcionários + 6 de Usuários + Empresa/configurações/horários +
     // 5 de Fornecedores + 4 de Categorias + 6 de Produtos +
-    // 13 de Agendamentos/bloqueios.
-    expect(operacoes).toBe(66);
+    // 13 de Agendamentos/bloqueios + 7 de Compras.
+    expect(operacoes).toBe(73);
   });
 
   it("documenta o login como rota pública com token de saída", () => {
@@ -453,6 +453,68 @@ describe("documento OpenAPI", () => {
       caminhos[`${API_PREFIX}/agendamentos/{id}`]?.get?.responses?.["200"]
         ?.content?.["application/json"]?.example;
     expect(exemplo200?.data?.status).toBe("AGENDADO");
+  });
+
+  it("registra as sete operações de Compras", () => {
+    expect(caminhos[`${API_PREFIX}/compras`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/compras`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/compras/{id}`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/compras/{id}`]?.patch).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/compras/{id}/recebimentos`]?.post,
+    ).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/compras/{id}/recebimentos`]?.get,
+    ).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/compras/{id}/cancelamentos`]?.post,
+    ).toBeDefined();
+  });
+
+  it("inclui os componentes e códigos de erro de Compras", () => {
+    for (const nome of [
+      "CompraResumoSaida",
+      "CompraSaida",
+      "CompraItemSaida",
+      "FornecedorResumoCompra",
+      "RecebimentoSaida",
+      "RecebimentoItemSaida",
+      "RespostaCompra",
+      "RespostaListaCompras",
+      "RespostaRecebimento",
+      "RespostaListaRecebimentos",
+    ]) {
+      expect(schemas[nome], nome).toBeDefined();
+    }
+    const codigoErro = schemas.CodigoErro as { enum?: string[] };
+    for (const codigo of [
+      "COMPRA_NAO_ENCONTRADO",
+      "COMPRA_NUMERO_DUPLICADO",
+      "COMPRA_STATUS_CONFLITO",
+      "ITEM_COMPRA_NAO_ENCONTRADO",
+      "QUANTIDADE_RECEBIDA_EXCEDE_ITEM",
+      "IDEMPOTENCIA_CONFLITO",
+    ]) {
+      expect(codigoErro.enum, codigo).toContain(codigo);
+    }
+  });
+
+  it("documenta 400, 404, 409 e 422 no PATCH de compra e exemplos", () => {
+    const patch =
+      caminhos[`${API_PREFIX}/compras/{id}`]?.patch?.responses ?? {};
+    expect(patch["400"]).toBeDefined();
+    expect(patch["404"]).toBeDefined();
+    expect(patch["409"]).toBeDefined();
+    expect(patch["422"]).toBeDefined();
+
+    const exemplo200 =
+      caminhos[`${API_PREFIX}/compras/{id}`]?.get?.responses?.["200"]
+        ?.content?.["application/json"]?.example;
+    const exemplo404 =
+      caminhos[`${API_PREFIX}/compras/{id}`]?.get?.responses?.["404"]
+        ?.content?.["application/json"]?.example;
+    expect(exemplo200?.data?.valorTotal).toBe("250.00");
+    expect(exemplo404?.error?.code).toBe("COMPRA_NAO_ENCONTRADO");
   });
 
 });

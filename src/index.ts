@@ -19,6 +19,7 @@ import {
   tratarErrosDeAgendamento,
 } from './modules/agendamentos';
 import { criarModuloClientes, tratarErrosDeCliente } from './modules/clientes';
+import { criarModuloCompras, tratarErrosDeCompra } from './modules/compras';
 import {
   criarModuloFuncionarios,
   tratarErrosDeFuncionario,
@@ -97,6 +98,7 @@ export function criarApp({
   const categoriasProdutos = criarModuloCategoriasProdutos();
   const produtos = criarModuloProdutos();
   const agendamentos = criarModuloAgendamentos();
+  const compras = criarModuloCompras();
 
   // A rota aninhada de animais do cliente vem antes do router de Clientes.
   app.use(`${API_PREFIX}/animais`, animais.router, tratarErrosDeAnimais);
@@ -163,6 +165,12 @@ export function criarApp({
     `${API_PREFIX}/bloqueios-agenda`,
     agendamentos.routerBloqueios,
     tratarErrosDeAgendamento,
+  );
+
+  app.use(
+    `${API_PREFIX}/compras`,
+    compras.router,
+    tratarErrosDeCompra,
   );
 
   return app;

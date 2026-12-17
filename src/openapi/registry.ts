@@ -4,6 +4,7 @@ import { registrarRotasDeAnimais } from "../modules/animais/http/animal.openapi"
 import { registrarRotasDeAgendamentos } from "../modules/agendamentos/http/agendamento.openapi";
 import { registrarRotasDeAutenticacao } from "../modules/auth/http/auth.openapi";
 import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.openapi";
+import { registrarRotasDeCompras } from "../modules/compras/http/compra.openapi";
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
 import { registrarRotasDeFuncionarios } from "../modules/funcionarios/http/funcionario.openapi";
 import { registrarRotasDeFornecedores } from "../modules/produtos/fornecedores/http/fornecedor.openapi";
@@ -44,5 +45,6 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
   registrarRotasDeCategoriasProdutos(registro);
   registrarRotasDeProdutos(registro);
   registrarRotasDeAgendamentos(registro);
+  registrarRotasDeCompras(registro);
   return registro;
 }

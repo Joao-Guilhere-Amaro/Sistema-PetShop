@@ -62,6 +62,13 @@ const ESPERADO: Array<[Recurso, Acao, Papel[]]> = [
   ["agendamentos", "ler", TODOS],
   ["agendamentos", "criar", ["ADMIN", "GERENTE", "ATENDENTE"]],
   ["agendamentos", "editar", ["ADMIN", "GERENTE", "ATENDENTE"]],
+
+  ["compras", "ler", ["ADMIN", "GERENTE"]],
+  ["compras", "criar", ["ADMIN", "GERENTE"]],
+  ["compras", "editar", ["ADMIN", "GERENTE"]],
+  ["compras", "cancelar", ["ADMIN", "GERENTE"]],
+  ["compras", "receber", ["ADMIN", "GERENTE"]],
+  ["compras", "ler-historico", ["ADMIN", "GERENTE"]],
 ];
 
 describe("matriz de permissões", () => {
@@ -164,11 +171,14 @@ describe("matriz de permissões", () => {
       Object.values(RECURSOS).sort(),
     );
     expect(Object.values(ACOES).sort()).toEqual([
+      "cancelar",
       "criar",
       "desativar",
       "editar",
       "ler",
+      "ler-historico",
       "ler-proprio",
+      "receber",
     ]);
   });
 });

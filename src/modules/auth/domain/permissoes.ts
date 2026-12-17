@@ -45,6 +45,7 @@ export const RECURSOS = {
   PRODUTOS: "produtos",
   CATEGORIAS_PRODUTOS: "categorias-produtos",
   AGENDAMENTOS: "agendamentos",
+  COMPRAS: "compras",
 } as const;
 
 export type Recurso = (typeof RECURSOS)[keyof typeof RECURSOS];
@@ -60,6 +61,9 @@ export const ACOES = {
   EDITAR: "editar",
   DESATIVAR: "desativar",
   LER_PROPRIO: "ler-proprio",
+  CANCELAR: "cancelar",
+  RECEBER: "receber",
+  LER_HISTORICO: "ler-historico",
 } as const;
 
 export type Acao = (typeof ACOES)[keyof typeof ACOES];
@@ -151,6 +155,15 @@ export const MATRIZ_DE_PERMISSOES = {
     ler: { papeis: ["ADMIN", "GERENTE", "ATENDENTE", "TOSADOR", "VETERINARIO"] },
     criar: { papeis: ["ADMIN", "GERENTE", "ATENDENTE"] },
     editar: { papeis: ["ADMIN", "GERENTE", "ATENDENTE"] },
+  },
+  // Compras (D7 do contrato): todas as ações apenas para ADMIN/GERENTE.
+  compras: {
+    ler: { papeis: ["ADMIN", "GERENTE"] },
+    criar: { papeis: ["ADMIN", "GERENTE"] },
+    editar: { papeis: ["ADMIN", "GERENTE"] },
+    cancelar: { papeis: ["ADMIN", "GERENTE"] },
+    receber: { papeis: ["ADMIN", "GERENTE"] },
+    "ler-historico": { papeis: ["ADMIN", "GERENTE"] },
   },
 } as const satisfies Record<Recurso, Partial<Record<Acao, RegraDeAcesso>>>;
 

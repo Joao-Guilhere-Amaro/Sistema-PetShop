@@ -1,0 +1,1809 @@
+[
+  {
+    "id": "table.ChaveIdempotencia",
+    "label": "Create table \"ChaveIdempotencia\"",
+    "summary": "Creates table \"ChaveIdempotencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ChaveIdempotencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ChaveIdempotencia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ChaveIdempotencia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ChaveIdempotencia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ChaveIdempotencia\"",
+        "sql": "CREATE TABLE \"public\".\"ChaveIdempotencia\" (\n  \"chave\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"escopo\" text,\n  \"hashRequisicao\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"operacao\" text NOT NULL,\n  \"resposta\" jsonb NOT NULL,\n  \"statusCode\" int4 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ChaveIdempotencia\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ChaveIdempotencia\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ChaveIdempotencia\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PurchaseReceipt",
+    "label": "Create table \"PurchaseReceipt\"",
+    "summary": "Creates table \"PurchaseReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PurchaseReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PurchaseReceipt\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PurchaseReceipt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PurchaseReceipt\"",
+        "sql": "CREATE TABLE \"public\".\"PurchaseReceipt\" (\n  \"compraId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataRecebimento\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"usuarioId\" int4,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PurchaseReceipt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PurchaseReceipt\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PurchaseReceiptItem",
+    "label": "Create table \"PurchaseReceiptItem\"",
+    "summary": "Creates table \"PurchaseReceiptItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PurchaseReceiptItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PurchaseReceiptItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceiptItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PurchaseReceiptItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PurchaseReceiptItem\"",
+        "sql": "CREATE TABLE \"public\".\"PurchaseReceiptItem\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"itemCompraId\" int4 NOT NULL,\n  \"quantidade\" numeric(12,3) NOT NULL,\n  \"recebimentoId\" int4 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"purchase_receipt_item_quantidade_positiva_83eeadeb\" CHECK (quantidade > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PurchaseReceiptItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceiptItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PurchaseReceiptItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Compra.additionAmount",
+    "label": "Add column \"additionAmount\" to \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "additionAmount",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"additionAmount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "additionAmount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"additionAmount\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"additionAmount\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD COLUMN \"additionAmount\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"additionAmount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "additionAmount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"additionAmount\" on \"Compra\""
+        }
+      },
+      {
+        "description": "verify column \"additionAmount\" has type \"numeric(12,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "additionAmount",
+          "numeric(12,2)"
+        ]
+      },
+      {
+        "description": "verify column \"additionAmount\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "additionAmount",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Compra.cancellationReason",
+    "label": "Add column \"cancellationReason\" to \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancellationReason",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancellationReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancellationReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancellationReason\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancellationReason\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD COLUMN \"cancellationReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancellationReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancellationReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancellationReason\" on \"Compra\""
+        }
+      },
+      {
+        "description": "verify column \"cancellationReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancellationReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Compra.cancelledAt",
+    "label": "Add column \"cancelledAt\" to \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledAt",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledAt\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledAt\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD COLUMN \"cancelledAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledAt\" on \"Compra\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancelledAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Compra.cancelledById",
+    "label": "Add column \"cancelledById\" to \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledById",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledById\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledById\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD COLUMN \"cancelledById\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledById\" on \"Compra\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledById\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "cancelledById",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Compra.discountAmount",
+    "label": "Add column \"discountAmount\" to \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "discountAmount",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discountAmount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "discountAmount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discountAmount\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discountAmount\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD COLUMN \"discountAmount\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discountAmount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "discountAmount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discountAmount\" on \"Compra\""
+        }
+      },
+      {
+        "description": "verify column \"discountAmount\" has type \"numeric(12,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "discountAmount",
+          "numeric(12,2)"
+        ]
+      },
+      {
+        "description": "verify column \"discountAmount\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Compra",
+          "discountAmount",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ItemCompra.quantidadeRecebida",
+    "label": "Add column \"quantidadeRecebida\" to \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "quantidadeRecebida",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"quantidadeRecebida\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "quantidadeRecebida"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"quantidadeRecebida\" on \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"quantidadeRecebida\"",
+        "sql": "ALTER TABLE \"public\".\"ItemCompra\" ADD COLUMN \"quantidadeRecebida\" numeric(12,3) DEFAULT '0.000'::numeric(12,3) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"quantidadeRecebida\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "quantidadeRecebida"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"quantidadeRecebida\" on \"ItemCompra\""
+        }
+      },
+      {
+        "description": "verify column \"quantidadeRecebida\" has type \"numeric(12,3)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "quantidadeRecebida",
+          "numeric(12,3)"
+        ]
+      },
+      {
+        "description": "verify column \"quantidadeRecebida\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "quantidadeRecebida",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ItemCompra.unidade",
+    "label": "Add column \"unidade\" to \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unidade",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unidade\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "unidade"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unidade\" on \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"unidade\"",
+        "sql": "ALTER TABLE \"public\".\"ItemCompra\" ADD COLUMN \"unidade\" text DEFAULT 'UNIDADE' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unidade\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "unidade"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unidade\" on \"ItemCompra\""
+        }
+      },
+      {
+        "description": "verify column \"unidade\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "unidade",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"unidade\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ItemCompra",
+          "unidade",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MovimentacaoEstoque.itemRecebimentoId",
+    "label": "Add column \"itemRecebimentoId\" to \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "itemRecebimentoId",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"itemRecebimentoId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "itemRecebimentoId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"itemRecebimentoId\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"itemRecebimentoId\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\" ADD COLUMN \"itemRecebimentoId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"itemRecebimentoId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "itemRecebimentoId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"itemRecebimentoId\" on \"MovimentacaoEstoque\""
+        }
+      },
+      {
+        "description": "verify column \"itemRecebimentoId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "itemRecebimentoId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MovimentacaoEstoque.recebimentoId",
+    "label": "Add column \"recebimentoId\" to \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "recebimentoId",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"recebimentoId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "recebimentoId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"recebimentoId\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"recebimentoId\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\" ADD COLUMN \"recebimentoId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"recebimentoId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "recebimentoId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"recebimentoId\" on \"MovimentacaoEstoque\""
+        }
+      },
+      {
+        "description": "verify column \"recebimentoId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "MovimentacaoEstoque",
+          "recebimentoId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ChaveIdempotencia.ChaveIdempotencia_chave_key",
+    "label": "Add unique constraint on \"ChaveIdempotencia\" (chave)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ChaveIdempotencia_chave_key",
+        "table": "ChaveIdempotencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ChaveIdempotencia_chave_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ChaveIdempotencia_chave_key",
+          "public",
+          "\"public\".\"ChaveIdempotencia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ChaveIdempotencia_chave_key\" on \"ChaveIdempotencia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ChaveIdempotencia_chave_key\"",
+        "sql": "ALTER TABLE \"public\".\"ChaveIdempotencia\" ADD CONSTRAINT \"ChaveIdempotencia_chave_key\" UNIQUE (\"chave\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ChaveIdempotencia_chave_key\" exists on (chave)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ChaveIdempotencia_chave_key",
+          "public",
+          "\"public\".\"ChaveIdempotencia\"",
+          "u",
+          "[\"chave\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Compra.compra_acrescimo_nao_negativo_80b6da92",
+    "label": "Add check constraint \"compra_acrescimo_nao_negativo_80b6da92\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "compra_acrescimo_nao_negativo_80b6da92",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"compra_acrescimo_nao_negativo_80b6da92\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "compra_acrescimo_nao_negativo_80b6da92",
+          "public",
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"compra_acrescimo_nao_negativo_80b6da92\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"compra_acrescimo_nao_negativo_80b6da92\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD CONSTRAINT \"compra_acrescimo_nao_negativo_80b6da92\" CHECK (\"additionAmount\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"compra_acrescimo_nao_negativo_80b6da92\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "compra_acrescimo_nao_negativo_80b6da92",
+          "public",
+          "\"public\".\"Compra\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Compra.compra_desconto_nao_negativo_f2689c28",
+    "label": "Add check constraint \"compra_desconto_nao_negativo_f2689c28\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "compra_desconto_nao_negativo_f2689c28",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"compra_desconto_nao_negativo_f2689c28\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "compra_desconto_nao_negativo_f2689c28",
+          "public",
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"compra_desconto_nao_negativo_f2689c28\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"compra_desconto_nao_negativo_f2689c28\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\" ADD CONSTRAINT \"compra_desconto_nao_negativo_f2689c28\" CHECK (\"discountAmount\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"compra_desconto_nao_negativo_f2689c28\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "compra_desconto_nao_negativo_f2689c28",
+          "public",
+          "\"public\".\"Compra\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ItemCompra.ItemCompra_unidade_check_9f6b19e4",
+    "label": "Add check constraint \"ItemCompra_unidade_check_9f6b19e4\" on \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ItemCompra_unidade_check_9f6b19e4",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ItemCompra_unidade_check_9f6b19e4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ItemCompra_unidade_check_9f6b19e4",
+          "public",
+          "\"public\".\"ItemCompra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ItemCompra_unidade_check_9f6b19e4\" on \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ItemCompra_unidade_check_9f6b19e4\"",
+        "sql": "ALTER TABLE \"public\".\"ItemCompra\" ADD CONSTRAINT \"ItemCompra_unidade_check_9f6b19e4\" CHECK (\"unidade\" IN ('UNIDADE', 'CAIXA', 'PACOTE', 'FRASCO', 'QUILOGRAMA', 'GRAMA', 'LITRO', 'MILILITRO', 'OUTRO'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ItemCompra_unidade_check_9f6b19e4\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ItemCompra_unidade_check_9f6b19e4",
+          "public",
+          "\"public\".\"ItemCompra\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ItemCompra.item_compra_quantidade_recebida_valida_a4a758bb",
+    "label": "Add check constraint \"item_compra_quantidade_recebida_valida_a4a758bb\" on \"ItemCompra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "item_compra_quantidade_recebida_valida_a4a758bb",
+        "table": "ItemCompra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"item_compra_quantidade_recebida_valida_a4a758bb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "item_compra_quantidade_recebida_valida_a4a758bb",
+          "public",
+          "\"public\".\"ItemCompra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"item_compra_quantidade_recebida_valida_a4a758bb\" on \"ItemCompra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"item_compra_quantidade_recebida_valida_a4a758bb\"",
+        "sql": "ALTER TABLE \"public\".\"ItemCompra\" ADD CONSTRAINT \"item_compra_quantidade_recebida_valida_a4a758bb\" CHECK (\"quantidadeRecebida\" >= 0 AND \"quantidadeRecebida\" <= \"quantidade\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"item_compra_quantidade_recebida_valida_a4a758bb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "item_compra_quantidade_recebida_valida_a4a758bb",
+          "public",
+          "\"public\".\"ItemCompra\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MovimentacaoEstoque.MovimentacaoEstoque_itemRecebimentoId_key",
+    "label": "Add unique constraint on \"MovimentacaoEstoque\" (itemRecebimentoId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MovimentacaoEstoque_itemRecebimentoId_key",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MovimentacaoEstoque_itemRecebimentoId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_itemRecebimentoId_key",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MovimentacaoEstoque_itemRecebimentoId_key\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MovimentacaoEstoque_itemRecebimentoId_key\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\" ADD CONSTRAINT \"MovimentacaoEstoque_itemRecebimentoId_key\" UNIQUE (\"itemRecebimentoId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MovimentacaoEstoque_itemRecebimentoId_key\" exists on (itemRecebimentoId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_itemRecebimentoId_key",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "u",
+          "[\"itemRecebimentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PurchaseReceiptItem.PurchaseReceiptItem_recebimentoId_itemCompraId_key",
+    "label": "Add unique constraint on \"PurchaseReceiptItem\" (recebimentoId, itemCompraId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PurchaseReceiptItem_recebimentoId_itemCompraId_key",
+        "table": "PurchaseReceiptItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PurchaseReceiptItem_recebimentoId_itemCompraId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PurchaseReceiptItem_recebimentoId_itemCompraId_key",
+          "public",
+          "\"public\".\"PurchaseReceiptItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PurchaseReceiptItem_recebimentoId_itemCompraId_key\" on \"PurchaseReceiptItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PurchaseReceiptItem_recebimentoId_itemCompraId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PurchaseReceiptItem\" ADD CONSTRAINT \"PurchaseReceiptItem_recebimentoId_itemCompraId_key\" UNIQUE (\"recebimentoId\", \"itemCompraId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PurchaseReceiptItem_recebimentoId_itemCompraId_key\" exists on (recebimentoId, itemCompraId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PurchaseReceiptItem_recebimentoId_itemCompraId_key",
+          "public",
+          "\"public\".\"PurchaseReceiptItem\"",
+          "u",
+          "[\"recebimentoId\",\"itemCompraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ChaveIdempotencia.ChaveIdempotencia_operacao_idx_5dcbb0f9",
+    "label": "Create index \"ChaveIdempotencia_operacao_idx_5dcbb0f9\" on \"ChaveIdempotencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ChaveIdempotencia_operacao_idx_5dcbb0f9",
+        "table": "ChaveIdempotencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ChaveIdempotencia_operacao_idx_5dcbb0f9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ChaveIdempotencia_operacao_idx_5dcbb0f9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ChaveIdempotencia_operacao_idx_5dcbb0f9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ChaveIdempotencia_operacao_idx_5dcbb0f9\"",
+        "sql": "CREATE INDEX \"ChaveIdempotencia_operacao_idx_5dcbb0f9\" ON \"public\".\"ChaveIdempotencia\" (\"operacao\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ChaveIdempotencia_operacao_idx_5dcbb0f9\" exists on \"ChaveIdempotencia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ChaveIdempotencia_operacao_idx_5dcbb0f9\"",
+          "i",
+          "I",
+          "\"public\".\"ChaveIdempotencia\"",
+          "btree",
+          "[\"operacao\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Compra.Compra_cancelledById_idx_03ce7bea",
+    "label": "Create index \"Compra_cancelledById_idx_03ce7bea\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Compra_cancelledById_idx_03ce7bea",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Compra_cancelledById_idx_03ce7bea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_cancelledById_idx_03ce7bea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Compra_cancelledById_idx_03ce7bea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Compra_cancelledById_idx_03ce7bea\"",
+        "sql": "CREATE INDEX \"Compra_cancelledById_idx_03ce7bea\" ON \"public\".\"Compra\" (\"cancelledById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Compra_cancelledById_idx_03ce7bea\" exists on \"Compra\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Compra_cancelledById_idx_03ce7bea\"",
+          "i",
+          "I",
+          "\"public\".\"Compra\"",
+          "btree",
+          "[\"cancelledById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MovimentacaoEstoque.MovimentacaoEstoque_recebimentoId_idx_7a36af6e",
+    "label": "Create index \"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MovimentacaoEstoque_recebimentoId_idx_7a36af6e",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\"",
+        "sql": "CREATE INDEX \"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\" ON \"public\".\"MovimentacaoEstoque\" (\"recebimentoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\" exists on \"MovimentacaoEstoque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MovimentacaoEstoque_recebimentoId_idx_7a36af6e\"",
+          "i",
+          "I",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "btree",
+          "[\"recebimentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PurchaseReceipt.PurchaseReceipt_compraId_idx_d088a211",
+    "label": "Create index \"PurchaseReceipt_compraId_idx_d088a211\" on \"PurchaseReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PurchaseReceipt_compraId_idx_d088a211",
+        "table": "PurchaseReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PurchaseReceipt_compraId_idx_d088a211\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt_compraId_idx_d088a211\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PurchaseReceipt_compraId_idx_d088a211\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PurchaseReceipt_compraId_idx_d088a211\"",
+        "sql": "CREATE INDEX \"PurchaseReceipt_compraId_idx_d088a211\" ON \"public\".\"PurchaseReceipt\" (\"compraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PurchaseReceipt_compraId_idx_d088a211\" exists on \"PurchaseReceipt\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt_compraId_idx_d088a211\"",
+          "i",
+          "I",
+          "\"public\".\"PurchaseReceipt\"",
+          "btree",
+          "[\"compraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PurchaseReceipt.PurchaseReceipt_dataRecebimento_idx_e6fcdd16",
+    "label": "Create index \"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\" on \"PurchaseReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PurchaseReceipt_dataRecebimento_idx_e6fcdd16",
+        "table": "PurchaseReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\"",
+        "sql": "CREATE INDEX \"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\" ON \"public\".\"PurchaseReceipt\" (\"dataRecebimento\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\" exists on \"PurchaseReceipt\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt_dataRecebimento_idx_e6fcdd16\"",
+          "i",
+          "I",
+          "\"public\".\"PurchaseReceipt\"",
+          "btree",
+          "[\"dataRecebimento\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PurchaseReceipt.PurchaseReceipt_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"PurchaseReceipt_usuarioId_idx_5f01c7d6\" on \"PurchaseReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PurchaseReceipt_usuarioId_idx_5f01c7d6",
+        "table": "PurchaseReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PurchaseReceipt_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PurchaseReceipt_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PurchaseReceipt_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"PurchaseReceipt_usuarioId_idx_5f01c7d6\" ON \"public\".\"PurchaseReceipt\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PurchaseReceipt_usuarioId_idx_5f01c7d6\" exists on \"PurchaseReceipt\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceipt_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"PurchaseReceipt\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PurchaseReceiptItem.PurchaseReceiptItem_itemCompraId_idx_69985a9b",
+    "label": "Create index \"PurchaseReceiptItem_itemCompraId_idx_69985a9b\" on \"PurchaseReceiptItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PurchaseReceiptItem_itemCompraId_idx_69985a9b",
+        "table": "PurchaseReceiptItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PurchaseReceiptItem_itemCompraId_idx_69985a9b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceiptItem_itemCompraId_idx_69985a9b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PurchaseReceiptItem_itemCompraId_idx_69985a9b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PurchaseReceiptItem_itemCompraId_idx_69985a9b\"",
+        "sql": "CREATE INDEX \"PurchaseReceiptItem_itemCompraId_idx_69985a9b\" ON \"public\".\"PurchaseReceiptItem\" (\"itemCompraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PurchaseReceiptItem_itemCompraId_idx_69985a9b\" exists on \"PurchaseReceiptItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceiptItem_itemCompraId_idx_69985a9b\"",
+          "i",
+          "I",
+          "\"public\".\"PurchaseReceiptItem\"",
+          "btree",
+          "[\"itemCompraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PurchaseReceiptItem.PurchaseReceiptItem_recebimentoId_idx_7a36af6e",
+    "label": "Create index \"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\" on \"PurchaseReceiptItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PurchaseReceiptItem_recebimentoId_idx_7a36af6e",
+        "table": "PurchaseReceiptItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\"",
+        "sql": "CREATE INDEX \"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\" ON \"public\".\"PurchaseReceiptItem\" (\"recebimentoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\" exists on \"PurchaseReceiptItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PurchaseReceiptItem_recebimentoId_idx_7a36af6e\"",
+          "i",
+          "I",
+          "\"public\".\"PurchaseReceiptItem\"",
+          "btree",
+          "[\"recebimentoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Compra.Compra_cancelledById_fkey",
+    "label": "Add foreign key \"Compra_cancelledById_fkey\" on \"Compra\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Compra_cancelledById_fkey",
+        "table": "Compra"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Compra_cancelledById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Compra_cancelledById_fkey",
+          "public",
+          "\"public\".\"Compra\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Compra_cancelledById_fkey\" on \"Compra\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Compra_cancelledById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Compra\"\nADD CONSTRAINT \"Compra_cancelledById_fkey\"\nFOREIGN KEY (\"cancelledById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Compra_cancelledById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Compra_cancelledById_fkey",
+          "public",
+          "\"public\".\"Compra\"",
+          "f",
+          "[\"cancelledById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PurchaseReceipt.PurchaseReceipt_compraId_fkey",
+    "label": "Add foreign key \"PurchaseReceipt_compraId_fkey\" on \"PurchaseReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PurchaseReceipt_compraId_fkey",
+        "table": "PurchaseReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PurchaseReceipt_compraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PurchaseReceipt_compraId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceipt\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PurchaseReceipt_compraId_fkey\" on \"PurchaseReceipt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PurchaseReceipt_compraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PurchaseReceipt\"\nADD CONSTRAINT \"PurchaseReceipt_compraId_fkey\"\nFOREIGN KEY (\"compraId\")\nREFERENCES \"public\".\"Compra\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PurchaseReceipt_compraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PurchaseReceipt_compraId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceipt\"",
+          "f",
+          "[\"compraId\"]",
+          "\"public\".\"Compra\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PurchaseReceipt.PurchaseReceipt_usuarioId_fkey",
+    "label": "Add foreign key \"PurchaseReceipt_usuarioId_fkey\" on \"PurchaseReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PurchaseReceipt_usuarioId_fkey",
+        "table": "PurchaseReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PurchaseReceipt_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PurchaseReceipt_usuarioId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceipt\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PurchaseReceipt_usuarioId_fkey\" on \"PurchaseReceipt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PurchaseReceipt_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PurchaseReceipt\"\nADD CONSTRAINT \"PurchaseReceipt_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PurchaseReceipt_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PurchaseReceipt_usuarioId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceipt\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoEstoque.MovimentacaoEstoque_recebimentoId_fkey",
+    "label": "Add foreign key \"MovimentacaoEstoque_recebimentoId_fkey\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoEstoque_recebimentoId_fkey",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoEstoque_recebimentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_recebimentoId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoEstoque_recebimentoId_fkey\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoEstoque_recebimentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\"\nADD CONSTRAINT \"MovimentacaoEstoque_recebimentoId_fkey\"\nFOREIGN KEY (\"recebimentoId\")\nREFERENCES \"public\".\"PurchaseReceipt\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoEstoque_recebimentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_recebimentoId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "f",
+          "[\"recebimentoId\"]",
+          "\"public\".\"PurchaseReceipt\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PurchaseReceiptItem.PurchaseReceiptItem_itemCompraId_fkey",
+    "label": "Add foreign key \"PurchaseReceiptItem_itemCompraId_fkey\" on \"PurchaseReceiptItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PurchaseReceiptItem_itemCompraId_fkey",
+        "table": "PurchaseReceiptItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PurchaseReceiptItem_itemCompraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PurchaseReceiptItem_itemCompraId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceiptItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PurchaseReceiptItem_itemCompraId_fkey\" on \"PurchaseReceiptItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PurchaseReceiptItem_itemCompraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PurchaseReceiptItem\"\nADD CONSTRAINT \"PurchaseReceiptItem_itemCompraId_fkey\"\nFOREIGN KEY (\"itemCompraId\")\nREFERENCES \"public\".\"ItemCompra\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PurchaseReceiptItem_itemCompraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PurchaseReceiptItem_itemCompraId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceiptItem\"",
+          "f",
+          "[\"itemCompraId\"]",
+          "\"public\".\"ItemCompra\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PurchaseReceiptItem.PurchaseReceiptItem_recebimentoId_fkey",
+    "label": "Add foreign key \"PurchaseReceiptItem_recebimentoId_fkey\" on \"PurchaseReceiptItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PurchaseReceiptItem_recebimentoId_fkey",
+        "table": "PurchaseReceiptItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PurchaseReceiptItem_recebimentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PurchaseReceiptItem_recebimentoId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceiptItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PurchaseReceiptItem_recebimentoId_fkey\" on \"PurchaseReceiptItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PurchaseReceiptItem_recebimentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PurchaseReceiptItem\"\nADD CONSTRAINT \"PurchaseReceiptItem_recebimentoId_fkey\"\nFOREIGN KEY (\"recebimentoId\")\nREFERENCES \"public\".\"PurchaseReceipt\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PurchaseReceiptItem_recebimentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PurchaseReceiptItem_recebimentoId_fkey",
+          "public",
+          "\"public\".\"PurchaseReceiptItem\"",
+          "f",
+          "[\"recebimentoId\"]",
+          "\"public\".\"PurchaseReceipt\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MovimentacaoEstoque.MovimentacaoEstoque_itemRecebimentoId_fkey",
+    "label": "Add foreign key \"MovimentacaoEstoque_itemRecebimentoId_fkey\" on \"MovimentacaoEstoque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MovimentacaoEstoque_itemRecebimentoId_fkey",
+        "table": "MovimentacaoEstoque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MovimentacaoEstoque_itemRecebimentoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_itemRecebimentoId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MovimentacaoEstoque_itemRecebimentoId_fkey\" on \"MovimentacaoEstoque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MovimentacaoEstoque_itemRecebimentoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MovimentacaoEstoque\"\nADD CONSTRAINT \"MovimentacaoEstoque_itemRecebimentoId_fkey\"\nFOREIGN KEY (\"itemRecebimentoId\")\nREFERENCES \"public\".\"PurchaseReceiptItem\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MovimentacaoEstoque_itemRecebimentoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MovimentacaoEstoque_itemRecebimentoId_fkey",
+          "public",
+          "\"public\".\"MovimentacaoEstoque\"",
+          "f",
+          "[\"itemRecebimentoId\"]",
+          "\"public\".\"PurchaseReceiptItem\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  }
+]
