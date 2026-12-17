@@ -99,7 +99,7 @@ export function montarItensDosServicos(
 }
 
 export function validarMotivoCancelamento(valor: unknown): string {
-  return motivoObrigatorio(valor, "motivoCancelamento");
+  return motivoObrigatorio(valor, "motivo");
 }
 
 export function intervalosSobrepoem(
