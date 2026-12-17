@@ -1,9 +1,9 @@
 # Contrato de API — Agendamentos
 
-> **Status:** contrato aprovado (Fase 1). Fase 2 em andamento: passos 1 e 2 em
-> implementação; ainda não existem rotas, Prisma, migration, OpenAPI nem
-> composição da aplicação. Este arquivo é a fonte de verdade para a
-> implementação.
+> **Status:** contrato aprovado (Fase 1). Fase 2 em andamento: passos 1 e 2
+> concluídos (porta, DTOs, casos de uso e testes em memória). Ainda não existem
+> Prisma, migration, rotas, OpenAPI nem composição da aplicação. Este arquivo
+> é a fonte de verdade para a implementação.
 >
 > **Escopo:** os 13 endpoints do documento de endpoints colado nesta tarefa:
 > 10 de agendamentos e 3 de bloqueios de agenda. **Os bloqueios dependem de
