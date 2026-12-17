@@ -1,17 +1,17 @@
 # Contrato de API — Agendamentos
 
-> **Status:** contrato aprovado (Fase 1). Fase 2 em andamento: passos 1 e 2
-> concluídos (porta, DTOs, casos de uso e testes em memória). Ainda não existem
-> Prisma, migration, rotas, OpenAPI nem composição da aplicação. Este arquivo
-> é a fonte de verdade para a implementação.
+> **Status:** contrato aprovado e implementado (Fase 2 completa, passos 1–7):
+> porta/DTOs, casos de uso, repositórios Prisma, migration `BloqueioAgenda`,
+> Zod/controller/rotas, mapeamento de erros, composition root, testes e
+> OpenAPI. Este arquivo é a fonte de verdade do módulo.
 >
 > **Escopo:** os 13 endpoints do documento de endpoints colado nesta tarefa:
-> 10 de agendamentos e 3 de bloqueios de agenda. **Os bloqueios dependem de
-> model/tabela `BloqueioAgenda`**, cuja criação foi aprovada em D1 (a migration
-> entra na fase de Prisma); o contrato deles está nas seções 3.11–3.13 e 6.
+> 10 de agendamentos e 3 de bloqueios de agenda. Os bloqueios usam o model
+> `BloqueioAgenda`, criado em D1 pela migration
+> `20261217T1523_agendamentos_bloqueios`.
 >
-> **Onde o módulo vive:** `src/modules/agendamentos/` (novo módulo; ainda não
-> existe). O módulo **não** altera o agregado clássico
+> **Onde o módulo vive:** `src/modules/agendamentos/`. O módulo **não** altera
+> o agregado clássico
 > `src/domain/agendamento/` nem a porta antiga
 > `src/domain/ports/agendamento-repository.ts`; a porta nova é local e usa
 > `id: Int`. Reaproveita os tipos derivados do Prisma já existentes em
@@ -230,8 +230,8 @@ observação; a proposta de usar `observacoes` para elas está na seção 6.
   padrões, `docs/modelo-de-dados.md:366`).
 - `ConfiguracaoSistema.fusoHorario`: `String` livre no banco; o valor IANA
   válido é garantido pela API de configurações (`:34`).
-- Bloqueios de agenda não têm model no Prisma (seção 6); enquanto isso a
-  disponibilidade não consegue excluir bloqueios.
+- Bloqueios de agenda usam o model `BloqueioAgenda` (D1) e entram na
+  disponibilidade.
 - Regras propostas de geração de horários e o uso de `permiteEncaixe`,
   `confirmacaoAutomatica` e `limiteCancelamentoHoras` estão em D6/D8.
 
@@ -728,10 +728,10 @@ Cancela um agendamento, registrando o motivo e o instante do servidor.
 
 | HTTP | Código | Condição |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` | `id`/body inválido, campo desconhecido, `motivo` ausente ou não string |
+| 400 | `VALIDATION_ERROR` | `id`/body inválido, campo desconhecido, `motivo` ausente/não string ou acima de 500 caracteres |
 | 404 | `AGENDAMENTO_NAO_ENCONTRADO` | `id` inexistente |
 | 409 | `AGENDAMENTO_STATUS_INVALIDO` | status atual não permite cancelar (`CONCLUIDO`, `CANCELADO`, `NAO_COMPARECEU`) |
-| 422 | `VALIDATION_ERROR` | `motivo` com menos de 3 ou acima de 500 caracteres |
+| 422 | `VALIDATION_ERROR` | `motivo` com menos de 3 caracteres |
 | 401 | `NAO_AUTENTICADO` | sem credencial válida |
 | 403 | `SEM_PERMISSAO` | papel fora de `agendamentos.editar` |
 | 500 | `ERRO_INTERNO` | falha inesperada |
@@ -950,7 +950,8 @@ Regras propostas:
 - `servicoId` inexistente/inativo → 422 `SERVICO_NAO_ENCONTRADO` /
   `SERVICO_INATIVO`; `funcionarioId` inexistente/desligado → 422
   `FUNCIONARIO_NAO_ENCONTRADO` / `FUNCIONARIO_DESLIGADO`.
-- Bloqueios de agenda não entram enquanto não houver model (seção 6).
+- Bloqueios de agenda são descontados da disponibilidade (model
+  `BloqueioAgenda`).
 
 **Resposta 200:**
 
@@ -984,14 +985,12 @@ Regras propostas:
 
 ---
 
-### 3.11–3.13 Bloqueios de agenda — **bloqueados por lacuna no Prisma**
+### 3.11–3.13 Bloqueios de agenda — implementados com o model `BloqueioAgenda`
 
-> **Não implementar antes da decisão D1.** Não existe model nem tabela
-> `BloqueioAgenda` em `prisma/contract/*.prisma` (busca nos arquivos de
-> contrato não encontra `bloqueio`; os models existentes estão listados em
-> `prisma/contract/`). O contrato abaixo é a proposta para o caso de o model
-> ser criado por migration; os campos não existem hoje no Prisma e, por isso,
-> estão na seção 6.
+> **Implementado em D1:** o model/tabela `BloqueioAgenda` foi criado em
+> `prisma/contract/40-servicos.prisma` pela migration
+> `20261217T1523_agendamentos_bloqueios`, com `id`, `funcionarioId`, `inicio`,
+> `fim`, `motivo` e timestamps.
 
 Objeto proposto de `BloqueioAgenda`:
 
@@ -1119,7 +1118,7 @@ podem ser implementados sem inventar schema.
 
 | Item | Onde aparece | Situação no Prisma | Decisão proposta | Precisa da sua decisão |
 |---|---|---|---|---|
-| Model/tabela `BloqueioAgenda` | `GET/POST /bloqueios-agenda`, `DELETE /bloqueios-agenda/:id`; exclusão de bloqueios na disponibilidade | **não existe** model nem tabela; nenhum arquivo de `prisma/contract/*.prisma` define bloqueio de agenda | criar model/tabela com `id`, `funcionarioId`, `inicio`, `fim`, `motivo`, `+Timestamps` e relação com `Funcionario` (migration), **ou** retirar as rotas de bloqueio desta frente | **sim (D1)** |
+| Model/tabela `BloqueioAgenda` | `GET/POST /bloqueios-agenda`, `DELETE /bloqueios-agenda/:id`; exclusão de bloqueios na disponibilidade | existia como lacuna; criado `BloqueioAgenda` com `id`, `funcionarioId`, `inicio`, `fim`, `motivo`, `+Timestamps` e relação com `Funcionario` | **implementado (D1)** | não (resolvida) |
 | `observacao` própria de confirmação/conclusão/não comparecimento | `POST /:id/confirmacoes` ("observação opcional"), `POST /:id/conclusao` ("informações da conclusão"), `POST /:id/nao-comparecimento` ("observação opcional") | só existe `Agendamento.observacoes` genérica (`prisma/contract/40-servicos.prisma:80`); não há coluna por ação nem histórico | usar `observacoes` como texto único (substitui o valor quando enviado), sem histórico por ação; **ou** criar colunas/tabela de histórico em migration | **sim (D2)** |
 | `iniciadoEm` / `iniciadoPor` (identificação do início) | `POST /:id/inicio` ("identificação do início do atendimento") | não existe `iniciadoEm`/`iniciadoPor`; só `inicio` (agendado), `funcionarioId` e `updatedAt` | nesta versão a ação só muda `status` para `EM_ANDAMENTO` e `updatedAt`; usar `funcionarioId` já existente para identificar o profissional; corpo vazio (`{}`) | **sim (D2)** |
 | `confirmadoEm` / `concluidoEm` / `naoCompareceuEm` | ações de status | não existem; só `canceladoEm` (`:81`) e timestamps genéricos | não criar colunas nesta versão; usar `updatedAt`/`status`; se precisar de histórico, migration futura | **sim (D2)** |
