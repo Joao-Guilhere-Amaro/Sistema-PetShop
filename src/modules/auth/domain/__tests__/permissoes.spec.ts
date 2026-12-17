@@ -51,6 +51,14 @@ const ESPERADO: Array<[Recurso, Acao, Papel[]]> = [
   ["fornecedores", "criar", ["ADMIN", "GERENTE"]],
   ["fornecedores", "editar", ["ADMIN", "GERENTE"]],
 
+  ["produtos", "ler", TODOS],
+  ["produtos", "criar", ["ADMIN", "GERENTE"]],
+  ["produtos", "editar", ["ADMIN", "GERENTE"]],
+
+  ["categorias-produtos", "ler", TODOS],
+  ["categorias-produtos", "criar", ["ADMIN", "GERENTE"]],
+  ["categorias-produtos", "editar", ["ADMIN", "GERENTE"]],
+
   ["agendamentos", "ler", TODOS],
   ["agendamentos", "criar", ["ADMIN", "GERENTE", "ATENDENTE"]],
   ["agendamentos", "editar", ["ADMIN", "GERENTE", "ATENDENTE"]],

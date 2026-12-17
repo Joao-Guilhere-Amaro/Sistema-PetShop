@@ -78,10 +78,11 @@ describe("documento OpenAPI", () => {
     }
 
     expect(publicas).toBe(1);
-    // 56 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
+    // 66 operações: login + 5 de Clientes + 6 de Animais + 4 de Serviços +
     // 5 de Funcionários + 6 de Usuários + Empresa/configurações/horários +
-    // 5 de Fornecedores + 13 de Agendamentos/bloqueios.
-    expect(operacoes).toBe(56);
+    // 5 de Fornecedores + 4 de Categorias + 6 de Produtos +
+    // 13 de Agendamentos/bloqueios.
+    expect(operacoes).toBe(66);
   });
 
   it("documenta o login como rota pública com token de saída", () => {
@@ -303,6 +304,80 @@ describe("documento OpenAPI", () => {
     expect(respostas["404"]).toBeDefined();
     expect(respostas["409"]).toBeDefined();
     expect(respostas["422"]).toBeDefined();
+  });
+
+  it("registra as quatro rotas de Categorias e as seis de Produtos", () => {
+    expect(caminhos[`${API_PREFIX}/categorias-produtos`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/categorias-produtos`]?.post).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/categorias-produtos/{id}`]?.get,
+    ).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/categorias-produtos/{id}`]?.patch,
+    ).toBeDefined();
+
+    expect(caminhos[`${API_PREFIX}/produtos`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/produtos`]?.post).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/produtos/{id}`]?.get).toBeDefined();
+    expect(caminhos[`${API_PREFIX}/produtos/{id}`]?.patch).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/produtos/{id}/status`]?.patch,
+    ).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/produtos/{id}/movimentacoes`]?.get,
+    ).toBeDefined();
+    expect(
+      caminhos[`${API_PREFIX}/produtos/{id}/fornecedores`],
+    ).toBeUndefined();
+  });
+
+  it("reutiliza os componentes e códigos de erro de Categorias e Produtos", () => {
+    for (const nome of [
+      "CategoriaProdutoSaida",
+      "RespostaCategoriaProduto",
+      "RespostaListaCategoriasProdutos",
+      "ProdutoSaida",
+      "AlterarStatusProdutoSaida",
+      "MovimentacaoEstoqueSaida",
+      "RespostaProduto",
+      "RespostaListaProdutos",
+      "RespostaStatusProduto",
+      "RespostaListaMovimentacoesProduto",
+      "CategoriaResumoProduto",
+      "FornecedorResumoProduto",
+    ]) {
+      expect(schemas[nome], nome).toBeDefined();
+    }
+
+    const codigoErro = schemas.CodigoErro as { enum?: string[] };
+    for (const codigo of [
+      "CATEGORIA_NAO_ENCONTRADA",
+      "CATEGORIA_INATIVA",
+      "CATEGORIA_NOME_DUPLICADO",
+      "PRODUTO_NAO_ENCONTRADO",
+      "PRODUTO_SKU_DUPLICADO",
+      "PRODUTO_CODIGO_BARRAS_DUPLICADO",
+      "PRODUTO_INATIVO",
+      "FORNECEDOR_INATIVO",
+    ]) {
+      expect(codigoErro.enum, codigo).toContain(codigo);
+    }
+  });
+
+  it("documenta 400, 404, 409 e 422 no PATCH de produto e o histórico de movimentações", () => {
+    const patchProduto =
+      caminhos[`${API_PREFIX}/produtos/{id}`]?.patch?.responses ?? {};
+    expect(patchProduto["400"]).toBeDefined();
+    expect(patchProduto["404"]).toBeDefined();
+    expect(patchProduto["409"]).toBeDefined();
+    expect(patchProduto["422"]).toBeDefined();
+
+    const movimentacoes =
+      caminhos[`${API_PREFIX}/produtos/{id}/movimentacoes`]?.get
+        ?.responses ?? {};
+    expect(movimentacoes["400"]).toBeDefined();
+    expect(movimentacoes["404"]).toBeDefined();
+    expect(movimentacoes["422"]).toBeDefined();
   });
 
   it("inclui exemplos de sucesso e de erro em Fornecedores", () => {
