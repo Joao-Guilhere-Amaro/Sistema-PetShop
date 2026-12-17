@@ -2,6 +2,7 @@ import type { Models } from '../../../../prisma/contract';
 
 import type { Produto } from '../../produtos/domain/produto.entity';
 import type { Compra } from './compra.entity';
+import type { PurchaseReceiptItem } from './recebimento.entity';
 
 /**
  * Dados escalares do model Prisma `ItemCompra`.
@@ -11,7 +12,15 @@ import type { Compra } from './compra.entity';
  */
 export type ItemCompraData = Pick<
   Models.public_ItemCompra,
-  'id' | 'compraId' | 'produtoId' | 'quantidade' | 'custoUnitario' | 'createdAt' | 'updatedAt'
+  | 'id'
+  | 'compraId'
+  | 'produtoId'
+  | 'quantidade'
+  | 'custoUnitario'
+  | 'unidade'
+  | 'quantidadeRecebida'
+  | 'createdAt'
+  | 'updatedAt'
 >;
 
 /**
@@ -25,6 +34,8 @@ export interface ItemCompraRelacionamentos {
   compra: Compra;
   /** N:1; alvo: `Produto`. */
   produto: Produto;
+  /** 1:N; alvo: `PurchaseReceiptItem`. */
+  recebimentos: PurchaseReceiptItem[];
 }
 
 export type ItemCompraProps = ItemCompraData & Partial<ItemCompraRelacionamentos>;
@@ -43,10 +54,13 @@ export class ItemCompra implements ItemCompraProps {
   produtoId: ItemCompraData['produtoId'];
   quantidade: ItemCompraData['quantidade'];
   custoUnitario: ItemCompraData['custoUnitario'];
+  unidade: ItemCompraData['unidade'];
+  quantidadeRecebida: ItemCompraData['quantidadeRecebida'];
   createdAt: ItemCompraData['createdAt'];
   updatedAt: ItemCompraData['updatedAt'];
   compra?: Compra;
   produto?: Produto;
+  recebimentos?: PurchaseReceiptItem[];
 
   constructor(props: ItemCompraProps) {
     this.id = props.id;
@@ -54,9 +68,12 @@ export class ItemCompra implements ItemCompraProps {
     this.produtoId = props.produtoId;
     this.quantidade = props.quantidade;
     this.custoUnitario = props.custoUnitario;
+    this.unidade = props.unidade;
+    this.quantidadeRecebida = props.quantidadeRecebida;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
     this.compra = props.compra;
     this.produto = props.produto;
+    this.recebimentos = props.recebimentos;
   }
 }
