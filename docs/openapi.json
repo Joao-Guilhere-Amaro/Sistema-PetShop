@@ -154,7 +154,15 @@
           "ULTIMO_ADMIN",
           "FUNCIONARIO_JA_VINCULADO",
           "FORNECEDOR_NAO_ENCONTRADO",
+          "FORNECEDOR_INATIVO",
           "DOCUMENTO_DUPLICADO",
+          "CATEGORIA_NAO_ENCONTRADA",
+          "CATEGORIA_INATIVA",
+          "CATEGORIA_NOME_DUPLICADO",
+          "PRODUTO_NAO_ENCONTRADO",
+          "PRODUTO_SKU_DUPLICADO",
+          "PRODUTO_CODIGO_BARRAS_DUPLICADO",
+          "PRODUTO_INATIVO",
           "AGENDAMENTO_NAO_ENCONTRADO",
           "AGENDAMENTO_CONFLITO_HORARIO",
           "AGENDAMENTO_STATUS_INVALIDO",
@@ -1858,6 +1866,461 @@
           "updatedAt"
         ],
         "description": "Resultado de PATCH /fornecedores/:id/status."
+      },
+      "RespostaListaCategoriasProdutos": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoriaProdutoSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de categorias."
+      },
+      "CategoriaProdutoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "nome": {
+            "type": "string",
+            "example": "Rações"
+          },
+          "descricao": {
+            "type": "string",
+            "nullable": true,
+            "example": "Alimentos secos e úmidos."
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T13:27:24.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T13:27:24.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "ativo",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Categoria de produto no formato do contrato."
+      },
+      "RespostaCategoriaProduto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CategoriaProdutoSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Categoria encontrada."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com uma categoria."
+      },
+      "RespostaListaProdutos": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutoSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada de produtos."
+      },
+      "ProdutoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 8
+          },
+          "nome": {
+            "type": "string",
+            "example": "Ração Premium 15 kg"
+          },
+          "descricao": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ração seca para cães adultos."
+          },
+          "sku": {
+            "type": "string",
+            "nullable": true,
+            "example": "RAC-015"
+          },
+          "codigoBarras": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "unidade": {
+            "type": "string",
+            "enum": [
+              "UNIDADE",
+              "CAIXA",
+              "PACOTE",
+              "FRASCO",
+              "QUILOGRAMA",
+              "GRAMA",
+              "LITRO",
+              "MILILITRO",
+              "OUTRO"
+            ],
+            "example": "PACOTE"
+          },
+          "precoCusto": {
+            "type": "string",
+            "example": "120.00"
+          },
+          "precoVenda": {
+            "type": "string",
+            "example": "179.90"
+          },
+          "estoqueMinimo": {
+            "type": "string",
+            "example": "5.000"
+          },
+          "estoqueAtual": {
+            "type": "string",
+            "example": "12.000"
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          },
+          "categoriaId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaResumoProduto"
+          },
+          "fornecedorId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12
+          },
+          "fornecedor": {
+            "$ref": "#/components/schemas/FornecedorResumoProduto"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-17T13:27:24.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T13:27:24.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "descricao",
+          "sku",
+          "codigoBarras",
+          "unidade",
+          "precoCusto",
+          "precoVenda",
+          "estoqueMinimo",
+          "estoqueAtual",
+          "ativo",
+          "categoriaId",
+          "categoria",
+          "fornecedorId",
+          "fornecedor",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Produto no formato do contrato."
+      },
+      "CategoriaResumoProduto": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "nome": {
+            "type": "string",
+            "example": "Rações"
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "ativo"
+        ],
+        "description": "Resumo da categoria embutido no produto."
+      },
+      "FornecedorResumoProduto": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "razaoSocial": {
+            "type": "string",
+            "example": "Distribuidora Pet Alimentos Ltda"
+          },
+          "nomeFantasia": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pet Alimentos"
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "razaoSocial",
+          "nomeFantasia",
+          "ativo"
+        ],
+        "description": "Resumo do fornecedor principal embutido no produto."
+      },
+      "RespostaProduto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProdutoSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Produto encontrado."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso com um produto."
+      },
+      "RespostaStatusProduto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AlterarStatusProdutoSaida"
+          },
+          "message": {
+            "type": "string",
+            "example": "Produto inativado com sucesso."
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "description": "Envelope de sucesso da alteração de situação do produto."
+      },
+      "AlterarStatusProdutoSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 8
+          },
+          "ativo": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-17T14:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "ativo",
+          "updatedAt"
+        ],
+        "description": "Resultado de PATCH /produtos/:id/status."
+      },
+      "RespostaListaMovimentacoesProduto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimentacaoEstoqueSaida"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPaginacao"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "description": "Envelope de listagem paginada do histórico de estoque."
+      },
+      "MovimentacaoEstoqueSaida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 41
+          },
+          "produtoId": {
+            "type": "integer",
+            "example": 8
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ENTRADA",
+              "SAIDA",
+              "AJUSTE_ENTRADA",
+              "AJUSTE_SAIDA"
+            ],
+            "example": "ENTRADA"
+          },
+          "quantidade": {
+            "type": "string",
+            "example": "10.000"
+          },
+          "custoUnitario": {
+            "type": "string",
+            "nullable": true,
+            "example": "120.00"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "observacoes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Recebimento da compra 7."
+          },
+          "dataHora": {
+            "type": "string",
+            "example": "2026-12-16T18:00:00.000Z"
+          },
+          "usuarioId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "compraId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 7
+          },
+          "vendaId": {
+            "type": "integer",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-16T18:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-12-16T18:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "produtoId",
+          "tipo",
+          "quantidade",
+          "custoUnitario",
+          "motivo",
+          "observacoes",
+          "dataHora",
+          "usuarioId",
+          "compraId",
+          "vendaId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Movimentação de estoque no formato do contrato."
       },
       "RespostaListaAgendamentos": {
         "type": "object",
@@ -9845,6 +10308,1828 @@
                   "error": {
                     "code": "FORNECEDOR_NAO_ENCONTRADO",
                     "message": "Fornecedor não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/categorias-produtos": {
+      "get": {
+        "tags": [
+          "Categorias de Produtos"
+        ],
+        "summary": "Lista categorias de produtos",
+        "description": "Listagem paginada com busca por nome/descrição e filtro por situação.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de categorias.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 3,
+                      "nome": "Rações",
+                      "descricao": "Alimentos secos e úmidos.",
+                      "ativo": true,
+                      "createdAt": "2026-12-17T13:27:24.000Z",
+                      "updatedAt": "2026-12-17T13:27:24.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaCategoriasProdutos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "nome",
+                        "message": "O nome deve ter entre 2 e 120 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Categorias de Produtos"
+        ],
+        "summary": "Cria uma categoria de produto",
+        "description": "A categoria nasce ativa; o nome é único inclusive entre inativas.",
+        "requestBody": {
+          "description": "Dados da categoria.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Rações",
+                "descricao": "Alimentos secos e úmidos."
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "nome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Categoria criada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "nome": "Rações",
+                    "descricao": "Alimentos secos e úmidos.",
+                    "ativo": true,
+                    "createdAt": "2026-12-17T13:27:24.000Z",
+                    "updatedAt": "2026-12-17T13:27:24.000Z"
+                  },
+                  "message": "Categoria criada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCategoriaProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, campo desconhecido ou JSON malformado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "nome",
+                        "message": "O nome deve ter entre 2 e 120 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Já existe categoria com este nome.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CATEGORIA_NOME_DUPLICADO",
+                    "message": "Já existe uma categoria com este nome."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio: nome fora de 2..120.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "nome",
+                        "message": "O nome deve ter entre 2 e 120 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/categorias-produtos/{id}": {
+      "get": {
+        "tags": [
+          "Categorias de Produtos"
+        ],
+        "summary": "Busca uma categoria de produto",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoria encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "nome": "Rações",
+                    "descricao": "Alimentos secos e úmidos.",
+                    "ativo": true,
+                    "createdAt": "2026-12-17T13:27:24.000Z",
+                    "updatedAt": "2026-12-17T13:27:24.000Z"
+                  },
+                  "message": "Categoria encontrada."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCategoriaProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "nome",
+                        "message": "O nome deve ter entre 2 e 120 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CATEGORIA_NAO_ENCONTRADA",
+                    "message": "Categoria não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Categorias de Produtos"
+        ],
+        "summary": "Atualiza parcialmente uma categoria de produto",
+        "description": "Aceita nome, descrição e ativo; corpo vazio é rejeitado com 400.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Alimentos",
+                "descricao": null,
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 500
+                  },
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Categoria atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 3,
+                    "nome": "Rações",
+                    "descricao": "Alimentos secos e úmidos.",
+                    "ativo": true,
+                    "createdAt": "2026-12-17T13:27:24.000Z",
+                    "updatedAt": "2026-12-17T13:27:24.000Z"
+                  },
+                  "message": "Categoria atualizada com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaCategoriaProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio/inválido ou campo imutável/desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "nome",
+                        "message": "O nome deve ter entre 2 e 120 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria não encontrada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CATEGORIA_NAO_ENCONTRADA",
+                    "message": "Categoria não encontrada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Novo nome já pertence a outra categoria.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CATEGORIA_NOME_DUPLICADO",
+                    "message": "Já existe uma categoria com este nome."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio: nome fora de 2..120.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "nome",
+                        "message": "O nome deve ter entre 2 e 120 caracteres."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/produtos": {
+      "get": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Lista produtos",
+        "description": "Listagem paginada com busca, filtro por categoria e situação e filtro por `estoque` calculado a partir das movimentações. O saldo (`estoqueAtual`) é sempre derivado pelo backend.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "busca",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "categoriaId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COM_ESTOQUE",
+                "SEM_ESTOQUE",
+                "ABAIXO_MINIMO"
+              ]
+            },
+            "required": false,
+            "name": "estoque",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "ativo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nome",
+                "precoVenda",
+                "precoCusto",
+                "createdAt"
+              ]
+            },
+            "required": false,
+            "name": "ordenarPor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "ordem",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de produtos.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 8,
+                      "nome": "Ração Premium 15 kg",
+                      "descricao": "Ração seca para cães adultos.",
+                      "sku": "RAC-015",
+                      "codigoBarras": null,
+                      "unidade": "PACOTE",
+                      "precoCusto": "120.00",
+                      "precoVenda": "179.90",
+                      "estoqueMinimo": "5.000",
+                      "estoqueAtual": "12.000",
+                      "ativo": true,
+                      "categoriaId": 3,
+                      "categoria": {
+                        "id": 3,
+                        "nome": "Rações",
+                        "ativo": true
+                      },
+                      "fornecedorId": 12,
+                      "fornecedor": {
+                        "id": 12,
+                        "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                        "nomeFantasia": "Pet Alimentos",
+                        "ativo": true
+                      },
+                      "createdAt": "2026-12-17T13:27:24.000Z",
+                      "updatedAt": "2026-12-17T13:27:24.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaProdutos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query inválida.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Cria um produto",
+        "description": "`nome`, `precoCusto`, `precoVenda` e `unidade` são obrigatórios. O produto nasce ativo e com saldo `\"0.000\"`; `estoqueAtual` não é aceito no corpo. Categoria e fornecedor informados precisam existir e estar ativos.",
+        "requestBody": {
+          "description": "Dados do produto.",
+          "content": {
+            "application/json": {
+              "example": {
+                "nome": "Ração Premium 15 kg",
+                "descricao": "Ração seca para cães adultos.",
+                "sku": "RAC-015",
+                "codigoBarras": null,
+                "unidade": "PACOTE",
+                "precoCusto": "120.00",
+                "precoVenda": "179.90",
+                "estoqueMinimo": "5.000",
+                "categoriaId": 3,
+                "fornecedorId": 12
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  },
+                  "sku": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 64
+                  },
+                  "codigoBarras": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 64
+                  },
+                  "unidade": {
+                    "type": "string",
+                    "enum": [
+                      "UNIDADE",
+                      "CAIXA",
+                      "PACOTE",
+                      "FRASCO",
+                      "QUILOGRAMA",
+                      "GRAMA",
+                      "LITRO",
+                      "MILILITRO",
+                      "OUTRO"
+                    ]
+                  },
+                  "precoCusto": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "precoVenda": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "estoqueMinimo": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "categoriaId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  },
+                  "fornecedorId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "nome",
+                  "unidade",
+                  "precoCusto",
+                  "precoVenda"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Produto criado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 8,
+                    "nome": "Ração Premium 15 kg",
+                    "descricao": "Ração seca para cães adultos.",
+                    "sku": "RAC-015",
+                    "codigoBarras": null,
+                    "unidade": "PACOTE",
+                    "precoCusto": "120.00",
+                    "precoVenda": "179.90",
+                    "estoqueMinimo": "5.000",
+                    "estoqueAtual": "12.000",
+                    "ativo": true,
+                    "categoriaId": 3,
+                    "categoria": {
+                      "id": 3,
+                      "nome": "Rações",
+                      "ativo": true
+                    },
+                    "fornecedorId": 12,
+                    "fornecedor": {
+                      "id": 12,
+                      "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                      "nomeFantasia": "Pet Alimentos",
+                      "ativo": true
+                    },
+                    "createdAt": "2026-12-17T13:27:24.000Z",
+                    "updatedAt": "2026-12-17T13:27:24.000Z"
+                  },
+                  "message": "Produto criado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo inválido, campo desconhecido, enum fora da lista ou JSON malformado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SKU ou código de barras já cadastrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "PRODUTO_SKU_DUPLICADO",
+                    "message": "Já existe um produto com este SKU."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio: nome, preços, estoque mínimo ou referências inexistentes/inativas.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "CATEGORIA_NAO_ENCONTRADA",
+                    "message": "Categoria não encontrada.",
+                    "details": [
+                      {
+                        "field": "categoriaId",
+                        "message": "Categoria não encontrada."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/produtos/{id}": {
+      "get": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Busca um produto",
+        "description": "Retorna o produto completo, com `estoqueAtual` derivado e os resumos de categoria e fornecedor.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produto encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 8,
+                    "nome": "Ração Premium 15 kg",
+                    "descricao": "Ração seca para cães adultos.",
+                    "sku": "RAC-015",
+                    "codigoBarras": null,
+                    "unidade": "PACOTE",
+                    "precoCusto": "120.00",
+                    "precoVenda": "179.90",
+                    "estoqueMinimo": "5.000",
+                    "estoqueAtual": "12.000",
+                    "ativo": true,
+                    "categoriaId": 3,
+                    "categoria": {
+                      "id": 3,
+                      "nome": "Rações",
+                      "ativo": true
+                    },
+                    "fornecedorId": 12,
+                    "fornecedor": {
+                      "id": 12,
+                      "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                      "nomeFantasia": "Pet Alimentos",
+                      "ativo": true
+                    },
+                    "createdAt": "2026-12-17T13:27:24.000Z",
+                    "updatedAt": "2026-12-17T13:27:24.000Z"
+                  },
+                  "message": "Produto encontrado."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id inválido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "PRODUTO_NAO_ENCONTRADO",
+                    "message": "Produto não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Atualiza parcialmente um produto",
+        "description": "`ativo` é rejeitado aqui (use `/status`) e `unidade` é imutável após a criação. Alterar preços não reescreve valores históricos.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a alterar; `ativo`, `unidade`, `id`, `estoqueAtual`, `createdAt`, `updatedAt` e `empresaId` são rejeitados.",
+          "content": {
+            "application/json": {
+              "example": {
+                "precoVenda": "189.90"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  },
+                  "sku": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 64
+                  },
+                  "codigoBarras": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 64
+                  },
+                  "precoCusto": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "precoVenda": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "estoqueMinimo": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$"
+                  },
+                  "categoriaId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  },
+                  "fornecedorId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Produto atualizado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 8,
+                    "nome": "Ração Premium 15 kg",
+                    "descricao": "Ração seca para cães adultos.",
+                    "sku": "RAC-015",
+                    "codigoBarras": null,
+                    "unidade": "PACOTE",
+                    "precoCusto": "120.00",
+                    "precoVenda": "189.90",
+                    "estoqueMinimo": "5.000",
+                    "estoqueAtual": "12.000",
+                    "ativo": true,
+                    "categoriaId": 3,
+                    "categoria": {
+                      "id": 3,
+                      "nome": "Rações",
+                      "ativo": true
+                    },
+                    "fornecedorId": 12,
+                    "fornecedor": {
+                      "id": 12,
+                      "razaoSocial": "Distribuidora Pet Alimentos Ltda",
+                      "nomeFantasia": "Pet Alimentos",
+                      "ativo": true
+                    },
+                    "createdAt": "2026-12-17T13:27:24.000Z",
+                    "updatedAt": "2026-12-17T13:27:24.000Z"
+                  },
+                  "message": "Produto atualizado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo vazio/inválido ou campo imutável/desconhecido.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "PRODUTO_NAO_ENCONTRADO",
+                    "message": "Produto não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SKU ou código de barras já pertence a outro produto.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "PRODUTO_CODIGO_BARRAS_DUPLICADO",
+                    "message": "Já existe um produto com este código de barras."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação de domínio ou referência inexistente/inativa.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "FORNECEDOR_INATIVO",
+                    "message": "Fornecedor inativo.",
+                    "details": [
+                      {
+                        "field": "fornecedorId",
+                        "message": "Fornecedor inativo não pode ser utilizado em novas compras."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/produtos/{id}/status": {
+      "patch": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Altera a situação do produto",
+        "description": "Idempotente: repetir o valor atual devolve 200 sem regravar `updatedAt`. Não aceita `motivo`; o produto inativo preserva o histórico.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Nova situação do produto.",
+          "content": {
+            "application/json": {
+              "example": {
+                "ativo": false
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ativo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Situação atualizada.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 8,
+                    "ativo": false,
+                    "updatedAt": "2026-12-17T14:20:00.000Z"
+                  },
+                  "message": "Produto inativado com sucesso."
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaStatusProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`ativo` ausente ou não booleano.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "PRODUTO_NAO_ENCONTRADO",
+                    "message": "Produto não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/produtos/{id}/movimentacoes": {
+      "get": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Lista o histórico de estoque do produto",
+        "description": "Somente leitura; entradas e saídas vêm de Compras/Vendas e ajustes manuais. Ordenação fixa por `dataHora` e `id` decrescentes.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "de",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "ate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ENTRADA",
+                "SAIDA",
+                "AJUSTE_ENTRADA",
+                "AJUSTE_SAIDA"
+              ]
+            },
+            "required": false,
+            "name": "tipo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Histórico paginado de movimentações.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 41,
+                      "produtoId": 8,
+                      "tipo": "ENTRADA",
+                      "quantidade": "10.000",
+                      "custoUnitario": "120.00",
+                      "motivo": null,
+                      "observacoes": "Recebimento da compra 7.",
+                      "dataHora": "2026-12-16T18:00:00.000Z",
+                      "usuarioId": 2,
+                      "compraId": 7,
+                      "vendaId": null,
+                      "createdAt": "2026-12-16T18:00:00.000Z",
+                      "updatedAt": "2026-12-16T18:00:00.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 1,
+                    "totalPages": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaListaMovimentacoesProduto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id/query inválidos ou enum fora da lista.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial ausente ou inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "NAO_AUTENTICADO",
+                    "message": "Credencial ausente ou inválida."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para a operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "SEM_PERMISSAO",
+                    "message": "Seu perfil não tem permissão para esta operação."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "PRODUTO_NAO_ENCONTRADO",
+                    "message": "Produto não encontrado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período invertido (`de > ate`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Um ou mais campos são inválidos.",
+                    "details": [
+                      {
+                        "field": "precoCusto",
+                        "message": "O valor informado em \"precoCusto\" é inválido."
+                      }
+                    ]
                   }
                 },
                 "schema": {

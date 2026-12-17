@@ -7,6 +7,8 @@ import { registrarRotasDeClientes } from "../modules/clientes/http/cliente.opena
 import { registrarRotasDeEmpresaConfiguracoes } from "../modules/empresa-configuracoes/http/empresa-configuracoes.openapi";
 import { registrarRotasDeFuncionarios } from "../modules/funcionarios/http/funcionario.openapi";
 import { registrarRotasDeFornecedores } from "../modules/produtos/fornecedores/http/fornecedor.openapi";
+import { registrarRotasDeCategoriasProdutos } from "../modules/produtos/categorias/http/categoria-produto.openapi";
+import { registrarRotasDeProdutos } from "../modules/produtos/produtos/http/produto.openapi";
 import { registrarRotasDeServicos } from "../modules/servicos/http/servico.openapi";
 import { registrarRotasDeUsuarios } from "../modules/usuarios/http/usuario.openapi";
 
@@ -39,6 +41,8 @@ export function criarRegistroOpenApi(): OpenAPIRegistry {
   registrarRotasDeUsuarios(registro);
   registrarRotasDeEmpresaConfiguracoes(registro);
   registrarRotasDeFornecedores(registro);
+  registrarRotasDeCategoriasProdutos(registro);
+  registrarRotasDeProdutos(registro);
   registrarRotasDeAgendamentos(registro);
   return registro;
 }
